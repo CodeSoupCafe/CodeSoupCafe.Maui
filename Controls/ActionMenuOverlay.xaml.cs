@@ -1,0 +1,390 @@
+namespace CodeSoupCafe.Maui.Controls;
+
+using CodeSoupCafe.Maui.Models;
+
+/// <summary>The one popover menu a page uses. Place it last in a root grid, spanning every row. A tap or a drag outside the menu, or leaving the page, closes it. After a rotation or a resize it moves back to its anchor.</summary>
+public partial class ActionMenuOverlay : Grid
+{
+  // Used only when the menu measures to nothing before it shows.
+  private const double FallbackMenuWidth = 220;
+  private const double FallbackRowHeight = 56;
+
+  public static readonly BindableProperty ItemsProperty = BindableProperty.Create(
+    nameof(Items),
+    typeof(IReadOnlyList<ActionMenuItem>),
+    typeof(ActionMenuOverlay));
+
+  private Page? hostPage;
+  private VisualElement? observedRoot;
+  private WeakReference<VisualElement>? anchorReference;
+  private object? anchorBindingContext;
+  private MenuPlacement placement;
+  private Point positionInAnchor;
+
+  public ActionMenuOverlay()
+  {
+    InitializeComponent();
+    Loaded += OnLoaded;
+    Unloaded += OnUnloaded;
+  }
+
+  public IReadOnlyList<ActionMenuItem>? Items
+  {
+    get => (IReadOnlyList<ActionMenuItem>?)GetValue(ItemsProperty);
+    set => SetValue(ItemsProperty, value);
+  }
+
+  /// <summary>What the open menu is about, such as a card or a message. Null while closed.</summary>
+  public object? Context { get; private set; }
+
+  public bool IsOpen => IsVisible;
+
+  /// <summary>Raised once per close, with the context the menu was open for.</summary>
+  public event EventHandler<ActionMenuClosedEventArgs>? Closed;
+
+  /// <summary>The page's overlay for an element: the last one in the nearest layout up the tree. It also finds one from inside a component.</summary>
+  public static ActionMenuOverlay? FindFor(Element element)
+  {
+    ArgumentNullException.ThrowIfNull(element);
+    for (var current = element.Parent; current is not null; current = current.Parent)
+    {
+      if (current is Layout layout && layout.Children.OfType<ActionMenuOverlay>().LastOrDefault() is { } overlay)
+      {
+        return overlay;
+      }
+    }
+
+    return null;
+  }
+
+  /// <summary>Opens at the finger, below and to the right of the tap, flipped above where the screen ends. Without a tap position it anchors to the view.</summary>
+  public void Open(TappedEventArgs tap, VisualElement anchor, IReadOnlyList<ActionMenuItem> items, object? context = null)
+  {
+    ArgumentNullException.ThrowIfNull(tap);
+    ArgumentNullException.ThrowIfNull(anchor);
+    // The overlay is collapsed until it shows, so the tap is read against its parent, which is always laid out.
+    if (tap.GetPosition(Root) is not Point touchInRoot)
+    {
+      Open(anchor, items, context);
+      return;
+    }
+
+    var anchorInRoot = AnchorBoundsInRoot(anchor);
+    var pointInAnchor = new Point(touchInRoot.X - anchorInRoot.X, touchInRoot.Y - anchorInRoot.Y);
+    Show(anchor, MenuPlacement.TouchPoint, pointInAnchor, items, context);
+  }
+
+  /// <summary>Opens at a position that the anchor reports in its own units, such as under the start of a text selection.</summary>
+  public void Open(Point positionInAnchor, VisualElement anchor, IReadOnlyList<ActionMenuItem> items, object? context = null)
+  {
+    ArgumentNullException.ThrowIfNull(anchor);
+    Show(anchor, MenuPlacement.TouchPoint, positionInAnchor, items, context);
+  }
+
+  /// <summary>Opens next to the anchor, top edges lined up, and moves to its other side at the screen edges, so it never covers it. For a button, which has no tap position.</summary>
+  public void Open(VisualElement anchor, IReadOnlyList<ActionMenuItem> items, object? context = null)
+  {
+    ArgumentNullException.ThrowIfNull(anchor);
+    Show(anchor, MenuPlacement.AnchorEdge, Point.Zero, items, context);
+  }
+
+  public void Close()
+  {
+    if (!IsVisible)
+    {
+      return;
+    }
+
+    IsVisible = false;
+    StopWatchingRoot();
+    anchorReference = null;
+    anchorBindingContext = null;
+    var context = Context;
+    Context = null;
+    Closed?.Invoke(this, new ActionMenuClosedEventArgs(context));
+  }
+
+  // The parent grid the overlay fills; its size and position are valid while the overlay is collapsed.
+  private VisualElement Root => Parent as VisualElement ?? this;
+
+  private bool IsLaidOut => Root.Width > 0 && Root.Height > 0;
+
+  // Keeps what the menu was opened with, so a resize can run the same placement again.
+  private void Show(VisualElement anchor, MenuPlacement menuPlacement, Point pointInAnchor, IReadOnlyList<ActionMenuItem> items, object? context)
+  {
+    SetMenu(items, context);
+    anchorReference = new WeakReference<VisualElement>(anchor);
+    anchorBindingContext = anchor.BindingContext;
+    placement = menuPlacement;
+    positionInAnchor = pointInAnchor;
+    WatchRoot();
+    Place();
+  }
+
+  // Menus on one page share the overlay, so a menu for another context first closes the open one and its owner hears it.
+  private void SetMenu(IReadOnlyList<ActionMenuItem> items, object? context)
+  {
+    ArgumentNullException.ThrowIfNull(items);
+    if (IsVisible && !Equals(Context, context))
+    {
+      Close();
+    }
+
+    Items = items;
+    Context = context;
+  }
+
+  // The one placement path, for an open and for a resize.
+  private void Place()
+  {
+    if (!IsLaidOut || anchorReference is null || !anchorReference.TryGetTarget(out var anchor))
+    {
+      ShowAtTop();
+      return;
+    }
+
+    var menuSize = MenuSize();
+    var rootSize = new Size(Root.Width, Root.Height);
+    var anchorInRoot = AnchorBoundsInRoot(anchor);
+    var topLeft = placement == MenuPlacement.TouchPoint
+      ? MenuPlacementCalculator.AtTouch(new Point(anchorInRoot.X + positionInAnchor.X, anchorInRoot.Y + positionInAnchor.Y), menuSize, rootSize)
+      : MenuPlacementCalculator.BesideAnchor(anchorInRoot, menuSize, rootSize);
+    menu.Margin = new Thickness(topLeft.X, topLeft.Y, 0, 0);
+    IsVisible = true;
+  }
+
+  // Not laid out yet: show it at the top; the first root size change places it.
+  private void ShowAtTop()
+  {
+    menu.Margin = new Thickness(0);
+    IsVisible = true;
+  }
+
+  // The rows exist as soon as Items is set, so the menu measures before it shows; a zero measure falls back to the row estimate.
+  private Size MenuSize()
+  {
+    // A measure includes the margin, so the last position must not inflate it.
+    menu.Margin = new Thickness(0);
+    menu.MaximumHeightRequest = Root.Height;
+    var measured = menu.Measure(Root.Width, Root.Height);
+    if (measured.Width > 0 && measured.Height > 0)
+    {
+      return measured;
+    }
+
+    return new Size(FallbackMenuWidth, Math.Min(Root.Height, (Items?.Count ?? 0) * FallbackRowHeight + menu.Padding.VerticalThickness));
+  }
+
+  private Rect AnchorBoundsInRoot(VisualElement anchor)
+  {
+    var anchorPosition = GetWindowPosition(anchor);
+    var rootPosition = GetWindowPosition(Root);
+    return new Rect(anchorPosition.X - rootPosition.X, anchorPosition.Y - rootPosition.Y, anchor.Width, anchor.Height);
+  }
+
+  private void WatchRoot()
+  {
+    if (ReferenceEquals(observedRoot, Root))
+    {
+      return;
+    }
+
+    StopWatchingRoot();
+    observedRoot = Root;
+    observedRoot.SizeChanged += OnRootSizeChanged;
+  }
+
+  private void StopWatchingRoot()
+  {
+    if (observedRoot is not null)
+    {
+      observedRoot.SizeChanged -= OnRootSizeChanged;
+      observedRoot = null;
+    }
+  }
+
+  // Dispatch lets the layout pass finish, so the anchor has its new position.
+  private void OnRootSizeChanged(object? sender, EventArgs e) => Dispatcher.Dispatch(PlaceAfterResize);
+
+  // A recycled list cell holds another row now, so the menu closes instead of moving to it.
+  private void PlaceAfterResize()
+  {
+    if (!IsOpen)
+    {
+      return;
+    }
+
+    if (anchorReference is null
+      || !anchorReference.TryGetTarget(out var anchor)
+      || anchor.Handler is null
+      || !Equals(anchor.BindingContext, anchorBindingContext))
+    {
+      Close();
+      return;
+    }
+
+    Place();
+  }
+
+  // A tap on another button closes this menu and presses that button, so its menu opens in one tap. A tap on this menu's own anchor only closes.
+  private void OnBackdropTapped(object? sender, TappedEventArgs e)
+  {
+    var anchor = anchorReference is not null && anchorReference.TryGetTarget(out var target) ? target : null;
+    var button = e.GetPosition(Root) is Point pointInRoot ? FindButtonAt(pointInRoot) : null;
+    Close();
+    switch (button)
+    {
+      case Button pressed when !ReferenceEquals(pressed, anchor):
+        ((IButton)pressed).Clicked();
+        break;
+      case SvgButton pressed when !ReferenceEquals(pressed, anchor):
+        _ = pressed.PressAsync();
+        break;
+    }
+  }
+
+  // The top-most enabled button under a point in root units; the overlay and hidden views are skipped.
+  private VisualElement? FindButtonAt(Point pointInRoot) =>
+    VisibleDescendants(Root)
+      .Where(element => element is Button or SvgButton)
+      .LastOrDefault(element => element.IsEnabled
+        && element.Handler is not null
+        && element.Width > 0
+        && element.Height > 0
+        && AnchorBoundsInRoot(element).Contains(pointInRoot)
+        && IsInsideScrollViewports(element, pointInRoot));
+
+  // A button scrolled out of its list or scroll view must not catch a tap on what now covers that spot.
+  private bool IsInsideScrollViewports(Element element, Point pointInRoot)
+  {
+    for (var ancestor = element.Parent; ancestor is not null && !ReferenceEquals(ancestor, Root); ancestor = ancestor.Parent)
+    {
+      if (ancestor is ScrollView or ItemsView && !AnchorBoundsInRoot((VisualElement)ancestor).Contains(pointInRoot))
+      {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  // Hidden and input-transparent views cannot take a tap, so they and their cascading children are skipped.
+  private IEnumerable<VisualElement> VisibleDescendants(IVisualTreeElement parent)
+  {
+    foreach (var child in parent.GetVisualChildren().OfType<VisualElement>())
+    {
+      if (ReferenceEquals(child, this) || !child.IsVisible || child.Opacity == 0 || (child.InputTransparent && child is not Layout { CascadeInputTransparent: false }))
+      {
+        continue;
+      }
+
+      yield return child;
+      foreach (var descendant in VisibleDescendants(child))
+      {
+        yield return descendant;
+      }
+    }
+  }
+
+  private void OnBackdropPanned(object? sender, PanUpdatedEventArgs e) => Close();
+
+  // The page that holds the overlay can change between loads, so the hook follows each load.
+  private void OnLoaded(object? sender, EventArgs e)
+  {
+    DetachFromHostPage();
+    hostPage = FindHostPage();
+    if (hostPage is not null)
+    {
+      hostPage.Disappearing += OnHostPageDisappearing;
+    }
+  }
+
+  private void OnUnloaded(object? sender, EventArgs e)
+  {
+    DetachFromHostPage();
+    Close();
+    StopWatchingRoot();
+  }
+
+  private void OnHostPageDisappearing(object? sender, EventArgs e) => Close();
+
+  private void DetachFromHostPage()
+  {
+    if (hostPage is not null)
+    {
+      hostPage.Disappearing -= OnHostPageDisappearing;
+      hostPage = null;
+    }
+  }
+
+  private Page? FindHostPage()
+  {
+    for (var element = Parent; element is not null; element = element.Parent)
+    {
+      if (element is Page page)
+      {
+        return page;
+      }
+    }
+
+    return null;
+  }
+
+  private void OnItemTapped(object? sender, TappedEventArgs e)
+  {
+    if (e.Parameter is ActionMenuItem item)
+    {
+      Run(item);
+    }
+  }
+
+  private void OnItemClicked(object? sender, EventArgs e)
+  {
+    if (sender is SvgButton { CommandParameter: ActionMenuItem item })
+    {
+      Run(item);
+    }
+  }
+
+  // The row and its icon both handle a tap; only the first one runs the command.
+  private void Run(ActionMenuItem item)
+  {
+    if (!IsOpen)
+    {
+      return;
+    }
+
+    Close();
+    if (item.Command.CanExecute(item.CommandParameter))
+    {
+      item.Command.Execute(item.CommandParameter);
+    }
+  }
+
+  /// <summary>Top-left of an element in window units. Works inside a CollectionView cell.</summary>
+  private static Point GetWindowPosition(VisualElement element)
+  {
+#if ANDROID
+    if (element.Handler?.PlatformView is Android.Views.View view)
+    {
+      var location = new int[2];
+      view.GetLocationInWindow(location);
+      var density = view.Context?.Resources?.DisplayMetrics?.Density ?? 1;
+      return new Point(location[0] / density, location[1] / density);
+    }
+#elif WINDOWS
+    if (element.Handler?.PlatformView is Microsoft.UI.Xaml.UIElement view)
+    {
+      var point = view.TransformToVisual(null).TransformPoint(new Windows.Foundation.Point(0, 0));
+      return new Point(point.X, point.Y);
+    }
+#elif IOS || MACCATALYST
+    if (element.Handler?.PlatformView is UIKit.UIView view)
+    {
+      var point = view.ConvertPointToView(CoreGraphics.CGPoint.Empty, null);
+      return new Point(point.X, point.Y);
+    }
+#endif
+    return Point.Zero;
+  }
+}

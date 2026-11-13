@@ -1,0 +1,93 @@
+using CodeSoupCafe.Maui.Controls;
+
+namespace CodeSoupCafe.Maui.Tests.Controls;
+
+public class MenuPlacementCalculatorTests
+{
+  private const double Gap = MenuPlacementCalculator.AnchorGap;
+  private static readonly Size Menu = new(200, 150);
+
+  [Fact]
+  public void BesideAnchor_FitsRight_MenuTopLeftMeetsAnchorTopRight()
+  {
+    var anchor = new Rect(0, 100, 80, 60);
+
+    var topLeft = MenuPlacementCalculator.BesideAnchor(anchor, Menu, new Size(400, 800));
+
+    topLeft.Should().Be(new Point(80, 100));
+  }
+
+  [Fact]
+  public void BesideAnchor_NoRoomRight_MovesToTheAnchorsLeftSide()
+  {
+    var anchor = new Rect(300, 100, 40, 40);
+
+    var topLeft = MenuPlacementCalculator.BesideAnchor(anchor, Menu, new Size(400, 800));
+
+    topLeft.Should().Be(new Point(300 - 200, 100));
+  }
+
+  [Fact]
+  public void BesideAnchor_NoRoomBelow_BottomLinesUpWithTheAnchorBottom()
+  {
+    var anchor = new Rect(0, 700, 80, 60);
+
+    var topLeft = MenuPlacementCalculator.BesideAnchor(anchor, Menu, new Size(400, 800));
+
+    topLeft.Should().Be(new Point(80, 760 - 150));
+  }
+
+  [Fact]
+  public void BesideAnchor_AnchorInTheBottomRightCorner_MenuBottomRightMeetsAnchorBottomLeft()
+  {
+    var anchor = new Rect(360, 760, 40, 40);
+
+    var topLeft = MenuPlacementCalculator.BesideAnchor(anchor, Menu, new Size(400, 800));
+
+    topLeft.Should().Be(new Point(360 - 200, 800 - 150));
+  }
+
+  [Fact]
+  public void AtTouch_NearRightEdge_ClampsInsideTheRoot()
+  {
+    var topLeft = MenuPlacementCalculator.AtTouch(new Point(390, 100), Menu, new Size(400, 800));
+
+    topLeft.X.Should().Be(400 - 200);
+    topLeft.Y.Should().Be(100 + Gap);
+  }
+
+  [Fact]
+  public void AtTouch_TouchBelowTheViewport_IsPulledOnScreen()
+  {
+    var topLeft = MenuPlacementCalculator.AtTouch(new Point(10, 5000), Menu, new Size(400, 800));
+
+    topLeft.Y.Should().BeInRange(0, 800 - 150);
+  }
+
+  [Fact]
+  public void TopFor_MenuTallerThanTheRoot_PinsToTheTop()
+  {
+    MenuPlacementCalculator.TopFor(100, 140, 900, 800).Should().Be(0);
+  }
+
+  [Fact]
+  public void BesideAnchor_RootShrinksAfterRotation_MenuStaysInsideAndBesideTheAnchor()
+  {
+    var portrait = MenuPlacementCalculator.BesideAnchor(new Rect(300, 600, 40, 40), Menu, new Size(400, 800));
+    var landscape = MenuPlacementCalculator.BesideAnchor(new Rect(700, 300, 40, 40), Menu, new Size(800, 400));
+
+    portrait.Should().Be(new Point(100, 600));
+    landscape.Should().Be(new Point(500, 340 - 150));
+    (landscape.X + 200).Should().BeLessThanOrEqualTo(700, "the menu sits beside the anchor and does not cover it");
+  }
+
+  [Fact]
+  public void AtTouch_RootNarrowsAfterResize_MenuMovesLeftToStayInside()
+  {
+    var wide = MenuPlacementCalculator.AtTouch(new Point(500, 100), Menu, new Size(1000, 800));
+    var narrow = MenuPlacementCalculator.AtTouch(new Point(500, 100), Menu, new Size(600, 800));
+
+    wide.X.Should().Be(500);
+    narrow.X.Should().Be(600 - 200);
+  }
+}

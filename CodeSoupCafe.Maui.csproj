@@ -1,0 +1,83 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<!-- net10.0 has no platform code. The unit tests use it. -->
+		<TargetFrameworks>net10.0;net10.0-android;net10.0-ios;net10.0-maccatalyst;net10.0-windows10.0.19041.0</TargetFrameworks>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">14.2</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">14.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.19041.0</SupportedOSPlatformVersion>
+		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.19041.0</TargetPlatformMinVersion>
+
+		<!-- The archived menu and the test project are not part of the library. -->
+		<DefaultItemExcludes>$(DefaultItemExcludes);archive\**;tests\**</DefaultItemExcludes>
+
+		<RootNamespace>CodeSoupCafe.Maui</RootNamespace>
+		<AssemblyName>CodeSoupCafe.Maui</AssemblyName>
+		<Version>3.0.2</Version>
+		<Authors>CodeSoupCafe</Authors>
+		<Description>Reusable MAUI controls: gallery, popover menu, SVG icon, snapshot canvas, a scroll settle gate for lists, shared infrastructure, and touch drawing</Description>
+		<!-- The moved Infrastructure code still uses obsolete MAUI APIs such as ViewCell and Device. -->
+		<NoWarn>$(NoWarn);CS0618</NoWarn>
+		<PackageProjectUrl>https://github.com/codesoupcafe/CodeSoupCafe.Maui</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/codesoupcafe/CodeSoupCafe.Maui</RepositoryUrl>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageTags>maui;gallery;carousel;controls;ui;skiasharp;svg;menu</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- ReactiveUI.Maui 26.0.1 needs Controls 10.0.110 or later. -->
+		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
+		<PackageReference Include="CommunityToolkit.Maui" Version="13.0.0" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+		<PackageReference Include="System.Reactive" Version="6.0.1" />
+		<PackageReference Include="ReactiveUI" Version="26.0.1" />
+		<PackageReference Include="ReactiveUI.Maui" Version="26.0.1" />
+		<PackageReference Include="ReactiveUI.SourceGenerators" Version="4.2.0" PrivateAssets="all" />
+		<PackageReference Include="SkiaSharp" Version="3.116.1" />
+		<PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="3.116.1" />
+		<!-- 4.8.0 is the newest Svg.Skia that runs on SkiaSharp 3.116.1. 4.9.0 needs SkiaSharp 3.119.2. -->
+		<PackageReference Include="Svg.Skia" Version="4.8.0" />
+		<PackageReference Include="AsyncAwaitBestPractices.MVVM" Version="6.0.4" />
+		<PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="8.0.1" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+		<PackageReference Include="Plugin.InAppBilling" Version="10.0.0" />
+		<PackageReference Include="TimeZoneConverter" Version="5.0.0" />
+		<!-- QR share kit (spec 007). Same versions as free-friend. -->
+		<PackageReference Include="QRCoder" Version="1.6.0" />
+		<PackageReference Include="BarcodeScanning.Native.Maui" Version="3.0.3" />
+	</ItemGroup>
+
+	<!-- These Infrastructure files were not compiled in CodeSoupCafe.Xamarin either. -->
+	<ItemGroup>
+		<Compile Remove="Infrastructure\Threading\**;Infrastructure\Views\Validators\**;Infrastructure\Registration\**;Infrastructure\Types\IARViewLauncher.cs" />
+		<None Include="Infrastructure\Threading\**;Infrastructure\Views\Validators\**;Infrastructure\Registration\**;Infrastructure\Types\IARViewLauncher.cs" Pack="false" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Update="Infrastructure\Resources\GlobalStrings.Designer.cs">
+			<DesignTime>True</DesignTime>
+			<AutoGen>True</AutoGen>
+			<DependentUpon>GlobalStrings.resx</DependentUpon>
+		</Compile>
+		<EmbeddedResource Update="Infrastructure\Resources\GlobalStrings.resx">
+			<Generator>ResXFileCodeGenerator</Generator>
+			<LastGenOutput>GlobalStrings.Designer.cs</LastGenOutput>
+		</EmbeddedResource>
+	</ItemGroup>
+
+	<!-- Shared icons ship inside the DLL, so a NuGet consumer gets them with no app asset step. Read through CscIcons. -->
+	<ItemGroup>
+		<EmbeddedResource Include="Resources\Icons\*.svg" LogicalName="CodeSoupCafe.Maui.Icons.%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="CodeSoupCafe.Maui.Tests" />
+	</ItemGroup>
+
+</Project>

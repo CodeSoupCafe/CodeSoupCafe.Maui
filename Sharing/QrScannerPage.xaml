@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Full-screen QR scanner from the free-friend Marketplace. Open it with QrScannerPage.ScanAsync. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:scanner="clr-namespace:BarcodeScanning;assembly=BarcodeScanning.Native.Maui"
+             xmlns:controls="clr-namespace:CodeSoupCafe.Maui.Controls"
+             xmlns:graphics="clr-namespace:CodeSoupCafe.Maui.Graphics"
+             xmlns:sharing="clr-namespace:CodeSoupCafe.Maui.Sharing"
+             x:Class="CodeSoupCafe.Maui.Sharing.QrScannerPage"
+             x:DataType="sharing:QrScannerViewModel"
+             BackgroundColor="Black">
+
+  <Grid>
+    <scanner:CameraView CameraEnabled="{Binding IsCameraEnabled}"
+                        OnDetectionFinishedCommand="{Binding DetectionFinishedCommand}"
+                        BarcodeSymbologies="QRCode"
+                        HorizontalOptions="Fill"
+                        VerticalOptions="Fill"/>
+
+    <Border HorizontalOptions="Center"
+            VerticalOptions="Center"
+            WidthRequest="240"
+            HeightRequest="240"
+            StrokeShape="RoundRectangle 12"
+            StrokeThickness="3"
+            Stroke="White"
+            BackgroundColor="Transparent"/>
+
+    <controls:SvgButton Command="{Binding CancelCommand}"
+                        Source="{x:Static graphics:CscIcons.Close}"
+                        TintColor="White"
+                        BackgroundColor="#80000000"
+                        Padding="10"
+                        Margin="16"
+                        WidthRequest="44"
+                        HeightRequest="44"
+                        HorizontalOptions="End"
+                        VerticalOptions="Start"/>
+
+    <Label Text="{Binding Instruction}"
+           HorizontalOptions="Center"
+           VerticalOptions="End"
+           Margin="0,0,0,60"
+           FontSize="15"
+           TextColor="White"
+           HorizontalTextAlignment="Center"
+           Padding="16,10"
+           BackgroundColor="#80000000"/>
+  </Grid>
+
+</ContentPage>

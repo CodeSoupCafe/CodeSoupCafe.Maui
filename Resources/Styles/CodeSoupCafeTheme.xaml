@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Merge into App.xaml. An app overrides a key by defining the same key in its own resources. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:controls="clr-namespace:CodeSoupCafe.Maui.Controls"
+                    x:Class="CodeSoupCafe.Maui.Resources.Styles.CodeSoupCafeTheme">
+
+  <Color x:Key="CscMenuSurfaceLight">#FFFFFF</Color>
+  <Color x:Key="CscMenuSurfaceDark">#2C2C2E</Color>
+  <SolidColorBrush x:Key="CscMenuStrokeLight" Color="#E5E5EA"/>
+  <SolidColorBrush x:Key="CscMenuStrokeDark" Color="#3A3A3C"/>
+  <SolidColorBrush x:Key="CscMenuShadow" Color="#000000"/>
+  <Color x:Key="CscMenuTextLight">#000000</Color>
+  <Color x:Key="CscMenuTextDark">#FFFFFF</Color>
+  <Color x:Key="CscIconTintLight">#242424</Color>
+  <Color x:Key="CscIconTintDark">#E1E1E1</Color>
+
+  <Style x:Key="CscActionMenuStyle" TargetType="Border">
+    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CscMenuSurfaceLight}, Dark={StaticResource CscMenuSurfaceDark}}"/>
+    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource CscMenuStrokeLight}, Dark={StaticResource CscMenuStrokeDark}}"/>
+    <Setter Property="StrokeShape" Value="RoundRectangle 12"/>
+    <Setter Property="StrokeThickness" Value="1"/>
+    <Setter Property="Padding" Value="4"/>
+    <Setter Property="Shadow">
+      <Setter.Value>
+        <Shadow Brush="{StaticResource CscMenuShadow}"
+                Offset="0,4"
+                Radius="12"
+                Opacity="0.15"/>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="CscActionMenuLabelStyle" TargetType="Label">
+    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CscMenuTextLight}, Dark={StaticResource CscMenuTextDark}}"/>
+  </Style>
+
+  <Style x:Key="CscIconButtonStyle" TargetType="controls:SvgButton">
+    <Setter Property="TintColor" Value="{AppThemeBinding Light={StaticResource CscIconTintLight}, Dark={StaticResource CscIconTintDark}}"/>
+  </Style>
+
+  <Style x:Key="CscIconStyle" TargetType="controls:SvgIcon">
+    <Setter Property="TintColor" Value="{AppThemeBinding Light={StaticResource CscIconTintLight}, Dark={StaticResource CscIconTintDark}}"/>
+  </Style>
+
+  <!-- Share popup (spec 007). Same colors as the free-friend agent share popup. -->
+  <Color x:Key="CscPopupSurfaceLight">#FFFFFF</Color>
+  <Color x:Key="CscPopupSurfaceDark">#1C1C1E</Color>
+  <Color x:Key="CscCaptionText">#8E8E93</Color>
+  <Color x:Key="CscAccentLight">#007AFF</Color>
+  <Color x:Key="CscAccentDark">#0A84FF</Color>
+  <Color x:Key="CscSecondaryButtonLight">#E5E5EA</Color>
+  <Color x:Key="CscSecondaryButtonDark">#2C2C2E</Color>
+
+  <Style x:Key="CscPrimaryButtonStyle" TargetType="Button">
+    <Setter Property="CornerRadius" Value="12"/>
+    <Setter Property="FontAttributes" Value="Bold"/>
+    <Setter Property="TextColor" Value="White"/>
+    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CscAccentLight}, Dark={StaticResource CscAccentDark}}"/>
+  </Style>
+
+  <Style x:Key="CscSecondaryButtonStyle" TargetType="Button">
+    <Setter Property="CornerRadius" Value="12"/>
+    <Setter Property="FontAttributes" Value="Bold"/>
+    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CscAccentLight}, Dark={StaticResource CscAccentDark}}"/>
+    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CscSecondaryButtonLight}, Dark={StaticResource CscSecondaryButtonDark}}"/>
+  </Style>
+
+</ResourceDictionary>

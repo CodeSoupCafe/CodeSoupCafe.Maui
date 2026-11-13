@@ -1,0 +1,44 @@
+namespace CodeSoupCafe.Maui.Controls;
+
+/// <summary>Where a popover menu goes inside its root. All values are in root units; the result is the menu's top-left corner.</summary>
+internal static class MenuPlacementCalculator
+{
+  internal const double AnchorGap = 4;
+
+  /// <summary>Next to the anchor, never over it: the menu's top-left meets the anchor's top-right. Off the right edge it moves to the anchor's left side; off the bottom its bottom lines up with the anchor's bottom.</summary>
+  internal static Point BesideAnchor(Rect anchorInRoot, Size menu, Size root)
+  {
+    var anchorTop = Math.Clamp(anchorInRoot.Top, 0, root.Height);
+    var anchorBottom = Math.Clamp(anchorInRoot.Bottom, 0, root.Height);
+    var left = anchorInRoot.Right + menu.Width <= root.Width ? anchorInRoot.Right : anchorInRoot.Left - menu.Width;
+    var top = anchorTop + menu.Height <= root.Height ? anchorTop : anchorBottom - menu.Height;
+    return new Point(
+      ClampLeft(left, menu.Width, root.Width),
+      Math.Clamp(top, 0, Math.Max(0, root.Height - menu.Height)));
+  }
+
+  /// <summary>Just below and to the right of the touch, flipped above where the root ends. A touch off screen is pulled onto it.</summary>
+  internal static Point AtTouch(Point touchInRoot, Size menu, Size root)
+  {
+    var touchTop = Math.Clamp(touchInRoot.Y, 0, root.Height);
+    return new Point(
+      ClampLeft(touchInRoot.X, menu.Width, root.Width),
+      TopFor(touchTop, touchTop, menu.Height, root.Height));
+  }
+
+  // Below when the menu fits there, else above; a menu taller than the free space is pushed on screen.
+  internal static double TopFor(double anchorTop, double anchorBottom, double menuHeight, double rootHeight)
+  {
+    var below = anchorBottom + AnchorGap;
+    if (below + menuHeight <= rootHeight)
+    {
+      return below;
+    }
+
+    var above = anchorTop - AnchorGap - menuHeight;
+    return Math.Max(0, Math.Min(above, rootHeight - menuHeight));
+  }
+
+  internal static double ClampLeft(double left, double menuWidth, double rootWidth) =>
+    Math.Clamp(left, 0, Math.Max(0, rootWidth - menuWidth));
+}

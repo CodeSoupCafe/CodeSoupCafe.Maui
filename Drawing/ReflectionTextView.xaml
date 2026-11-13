@@ -1,0 +1,8 @@
+<skiasharp:SKCanvasView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                        xmlns:d="http://schemas.microsoft.com/dotnet/2021/maui/design"
+                        xmlns:skiasharp="clr-namespace:SkiaSharp.Views.Maui.Controls;assembly=SkiaSharp.Views.Maui.Controls"
+                        mc:Ignorable="d"
+             x:Class="CodeSoupCafe.Maui.Drawing.ReflectionTextView"
+             HorizontalOptions="FillAndExpand" VerticalOptions="FillAndExpand" />

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Grid xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+      xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+      xmlns:controls="clr-namespace:CodeSoupCafe.Maui.Controls"
+      x:Class="CodeSoupCafe.Maui.Controls.ActionMenuOverlay"
+      x:Name="thisOverlay"
+      IsVisible="False">
+
+  <!-- A tap or a drag anywhere outside the menu closes it. -->
+  <Grid BackgroundColor="Transparent">
+    <Grid.GestureRecognizers>
+      <TapGestureRecognizer Tapped="OnBackdropTapped"/>
+      <PanGestureRecognizer PanUpdated="OnBackdropPanned"/>
+    </Grid.GestureRecognizers>
+  </Grid>
+
+  <!-- Floats over the parent grid. The theme keys come from CodeSoupCafeTheme. -->
+  <Border x:Name="menu"
+          HorizontalOptions="Start"
+          VerticalOptions="Start"
+          MaximumWidthRequest="280"
+          Style="{DynamicResource CscActionMenuStyle}">
+    <!-- A long list scrolls; Place caps the menu at the root height. Start, not Fill: on Android a Fill ScrollView measures to the whole page. -->
+    <ScrollView Orientation="Vertical"
+                HorizontalOptions="Start"
+                VerticalOptions="Start">
+    <VerticalStackLayout Spacing="0"
+                         BindableLayout.ItemsSource="{Binding Source={x:Reference thisOverlay}, Path=Items}">
+      <BindableLayout.ItemTemplate>
+        <DataTemplate x:DataType="controls:ActionMenuItem">
+          <!-- Auto, not star: a star column takes the full page width when the menu measures. -->
+          <Grid ColumnDefinitions="44,Auto"
+                Padding="4,6">
+            <Grid.GestureRecognizers>
+              <TapGestureRecognizer Tapped="OnItemTapped"
+                                    CommandParameter="{Binding .}"/>
+            </Grid.GestureRecognizers>
+            <controls:SvgButton Source="{Binding IconSource}"
+                                AutomationId="{Binding AutomationId}"
+                                Clicked="OnItemClicked"
+                                CommandParameter="{Binding .}"
+                                Padding="8"
+                                WidthRequest="44"
+                                HeightRequest="44"
+                                StrokeShape="RoundRectangle 6"
+                                ToolTipProperties.Text="{Binding Label}"
+                                Style="{DynamicResource CscIconButtonStyle}"/>
+            <Label Grid.Column="1"
+                   Text="{Binding Label}"
+                   VerticalOptions="Center"
+                   Margin="8,0,12,0"
+                   Style="{DynamicResource CscActionMenuLabelStyle}"/>
+          </Grid>
+        </DataTemplate>
+      </BindableLayout.ItemTemplate>
+    </VerticalStackLayout>
+    </ScrollView>
+  </Border>
+</Grid>

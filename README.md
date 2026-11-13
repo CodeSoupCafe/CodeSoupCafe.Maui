@@ -1,0 +1,122 @@
+# CodeSoupCafe.Maui
+
+![CodeSoupCafe console banner](assets/banner.svg)
+
+Reusable .NET MAUI controls for SurfaceBurnCalc and free-friend.
+
+| Part | Type | What it does |
+|---|---|---|
+| Popover menu | `Controls.ActionMenuOverlay` | One menu per page. It moves back to its anchor after a rotation or a resize. |
+| SVG icon | `Controls.SvgIcon`, `Controls.SvgButton` | Draws an app-package SVG. Each SVG is parsed once, keyed by a hash of its bytes. |
+| Snapshot canvas | `Controls.SnapshotCanvasView` | Draws a tile once and keeps the image. It does not draw while its list moves. |
+| Scroll settle gate | `Behaviors.ScrollSettleBehavior` | Tells when a list moves and settles. Runs the paging commands at a settle near an edge. |
+| Range collection | `Collections.ObservableRangeCollection<T>` | Sends row notices, not `Reset`, so a CollectionView keeps its rows. |
+
+Packages: ReactiveUI 26.0.1, SkiaSharp 3.116.1, Svg.Skia 4.8.0. Svg.Skia 4.9 and later need SkiaSharp 3.119.2.
+
+## Setup
+
+Merge the theme in `App.xaml`. The controls read their colors and styles with `DynamicResource`.
+
+    <Application.Resources>
+      <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+          <styles:CodeSoupCafeTheme xmlns:styles="clr-namespace:CodeSoupCafe.Maui.Resources.Styles;assembly=CodeSoupCafe.Maui" />
+        </ResourceDictionary.MergedDictionaries>
+      </ResourceDictionary>
+    </Application.Resources>
+
+To change a color or a style, define the same key in your app resources. The keys are:
+
+- Colors: `CscMenuSurfaceLight`, `CscMenuSurfaceDark`, `CscMenuTextLight`, `CscMenuTextDark`, `CscIconTintLight`, `CscIconTintDark`
+- Brushes: `CscMenuStrokeLight`, `CscMenuStrokeDark`, `CscMenuShadow`
+- Styles: `CscActionMenuStyle` (Border), `CscActionMenuLabelStyle` (Label), `CscIconButtonStyle` (SvgButton), `CscIconStyle` (SvgIcon)
+
+The styles use the color keys as static resources. To change only a color, override the style that uses it.
+
+SkiaSharp needs `.UseSkiaSharp()` in `MauiProgram`.
+
+## Popover menu
+
+Put the overlay last in the page root grid, spanning every row.
+
+    <Grid RowDefinitions="Auto,*">
+      ...
+      <controls:ActionMenuOverlay x:Name="actionMenu" Grid.RowSpan="2" />
+    </Grid>
+
+Open it from a button, a tap, or a point inside the anchor:
+
+    actionMenu.Open(moreButton, items, context: moreButton);
+    actionMenu.Open(tappedEventArgs, rowView, items, context: message);
+    actionMenu.Open(pointInAnchor, editor, items, context: message);
+
+The menu closes on a tap or drag outside it, and when the page disappears. After a rotation, an unfold, or a window resize it moves back to its anchor. If the anchor is a recycled list cell that now shows another row, the menu closes.
+
+`ItemGalleryView` uses the same overlay. Give it the rows and the SVG for its "more" button. Each row's command gets the tapped item as its parameter. The page must have an overlay.
+
+    <controls:ItemGalleryView ItemContextCommands="{Binding ItemMenuRows}"
+                              MoreIconSource="more_options_icon.svg" />
+
+## SVG icon
+
+    <controls:SvgButton Source="add_round_icon.svg"
+                        Command="{Binding AddCommand}"
+                        Style="{DynamicResource CscIconButtonStyle}" />
+
+The SVG file must be in the app package (`MauiAsset`).
+
+## Scroll settle gate and paging
+
+Attach the behavior to a CollectionView. Remove `RemainingItemsThreshold`; the settle check replaces it.
+
+    <CollectionView ItemsSource="{Binding Recordings}">
+      <CollectionView.Behaviors>
+        <behaviors:ScrollSettleBehavior x:Name="listSettle"
+                                        EdgeThreshold="5"
+                                        LoadNewerCommand="{Binding LoadNewerCommand}"
+                                        LoadOlderCommand="{Binding LoadOlderCommand}" />
+      </CollectionView.Behaviors>
+    </CollectionView>
+
+- `IsMoving` is true from the first `Scrolled` event of a gesture until the list settles. Do not change the list and do not start heavy work while it is true.
+- At a settle, `LoadNewerCommand` runs once when the first visible index is `EdgeThreshold` or less. `LoadOlderCommand` runs once when the last visible index is within `EdgeThreshold` of the end.
+- `SettledRange` is the visible range at the last settle. Load per-row data for that range only.
+- `Phases` sends `ScrollPhase.Moving` and `ScrollPhase.Settled` once per gesture.
+- The offset poll stops at the settle. Nothing runs while the list is idle.
+
+## Snapshot canvas
+
+Subclass it and draw in `DrawContent`. It runs once per snapshot.
+
+    public sealed class ChartTile : SnapshotCanvasView
+    {
+      protected override bool DrawContent(SKCanvas canvas, SKImageInfo info) { ... }
+    }
+
+- Return false from `DrawContent` when the data is not ready. Then no snapshot is kept, and the next paint draws again.
+- `EncodeSnapshot()` gives the last snapshot as PNG data, for example to share it.
+- A recreated surface of the same size draws the snapshot again, with no new draw.
+- A new `BindingContext` or `InvalidateContent()` drops the snapshot of this view only.
+- Inside a list with a `ScrollSettleBehavior`, the tile waits for the settle before it draws.
+- The snapshot is freed on unbind, when the handler is removed, and in `Dispose`.
+
+## Infrastructure and Drawing
+
+These folders came from SurfaceBurnCalc (`CodeSoupCafe.Infrastructure` and `CodeSoupCafe.Xamarin.Drawing`) on 2026-11-12.
+
+| Folder | Namespace | Contents |
+| --- | --- | --- |
+| `Infrastructure/` | `CodeSoupCafe.Maui.Infrastructure.*` | Extensions, messaging, caching, in-app purchase models, converters, behaviors, navigation icons and `NavigationIconViewCell` |
+| `Drawing/` | `CodeSoupCafe.Maui.Drawing.*` | Touch pan, zoom, and crosshair code; `BitmapInfo`, `Mandelbrot` |
+
+- The old slide-out more menu is in `archive/CodeSoupCafe.Maui/UI/MoreMenu/`. `ActionMenuOverlay` replaces it.
+
+- `Infrastructure/Threading`, `Infrastructure/Registration`, `Infrastructure/Views/Validators`, and `Infrastructure/Types/IARViewLauncher.cs` are not compiled, as before.
+- Errors go to the Splat logger (`LogHost.Default`). AppCenter is gone.
+
+## Tests
+
+    dotnet test tests/CodeSoupCafe.Maui.Tests --filter "FullyQualifiedName~CodeSoupCafe.Maui.Tests"
+
+The library has a plain `net10.0` target for these tests. It has no platform code.
