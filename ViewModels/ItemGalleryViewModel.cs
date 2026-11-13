@@ -3,6 +3,8 @@ namespace CodeSoupCafe.Maui.ViewModels;
 using CommunityToolkit.Mvvm.Input;
 using CodeSoupCafe.Maui.Collections;
 using CodeSoupCafe.Maui.Infrastructure;
+using CodeSoupCafe.Maui.Infrastructure.Extensions;
+using CodeSoupCafe.Maui.Infrastructure.Messaging;
 using CodeSoupCafe.Maui.Models;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -265,9 +267,9 @@ public class ItemGalleryViewModel : NotifyPropertyChanged, IDisposable
     var tempAction = new Action<Unit>((x) =>
     {
       if (lastScrollValue == e.VerticalDelta)
-        _ = GlobalBroadcaster.Broadcast(new ImageLoadingState(ImageLoadingType.ForceRedraw), AppMessageStateType.ImageLoadingState);
+        _ = GlobalBroadcaster.Broadcast(AppMessageStateType.ImageLoadingState, new ImageLoadingState(ImageLoadingType.ForceRedraw));
     });
-    refreshImagesFromScroll = Infrastructure.ReactiveExtensions.Debounce(tempAction, TimeSpan.FromMilliseconds(440));
+    refreshImagesFromScroll = tempAction.Debounce(TimeSpan.FromMilliseconds(440));
 
     lastScrollValue = e.VerticalDelta;
 
@@ -282,7 +284,7 @@ public class ItemGalleryViewModel : NotifyPropertyChanged, IDisposable
         if (refreshFromScroll == null)
           return;
       });
-      refreshFromScroll = Infrastructure.ReactiveExtensions.Debounce(tempAction2, TimeSpan.FromMilliseconds(220));
+      refreshFromScroll = tempAction2.Debounce(TimeSpan.FromMilliseconds(220));
     }
   }
 

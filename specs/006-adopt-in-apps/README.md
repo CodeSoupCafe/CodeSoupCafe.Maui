@@ -39,7 +39,11 @@ User decisions: port to SkiaSharp 3 now, BurnCalc uses the local NuGet package, 
 - [x] Library csproj: added AsyncAwaitBestPractices.MVVM 6.0.4, Microsoft.Extensions.Caching.Memory, Newtonsoft.Json, Plugin.InAppBilling, TimeZoneConverter, `NoWarn CS0618`, the old `Compile Remove` list.
 - [x] BurnCalc: `PackageReference CodeSoupCafe.Maui 3.0.0`, `nuget.config` with `..\LocalNuGetPackages`, SkiaSharp 3.116.1, Splat 21.0.0, System.Reactive 6.0.1, no SkiaSharp.Svg or SkiaSharp.Extended, `UseMauiCommunityToolkit()`, 89 files changed to the new namespaces, both projects removed from the sln, the signing pfx kept in `archive/`.
 - [ ] Deferred (user, 2026-11-12: skip the device steps and NuGet for now): pack 3.0.0 into `LocalNuGetPackages`, build BurnCalc, check the chart pan and zoom, the navigation icons, and the menu on the device.
-- [ ] Duplicates to merge: `Infrastructure/NotifyPropertyChanged` and `Infrastructure/Views/NotifyPropertyChanged`, the two `ReactiveExtensions.Debounce`, the two `GlobalBroadcaster` classes (WeakReferenceMessenger and MessagingCenter), the two `DataTemplateTyped` classes.
+- [x] Duplicates merged (2026-11-13). The kept copy is the one BurnCalc already uses. The other copy moved to `archive/CodeSoupCafe.Maui/`.
+  - `GlobalBroadcaster`: kept `Infrastructure.Messaging` (the MessagingCenter bus, `Broadcast(type, sender, delay)`, `Action<T>` callbacks). It now uses `MainThread`, not `Device`. Not WeakReferenceMessenger: `TouchManipulationView` subscribes without disposing, and WeakReferenceMessenger throws on a second register. `ItemGalleryViewModel` moved to it. Nothing subscribes to its `ImageLoadingState`.
+  - `Debounce`: kept `Infrastructure.Extensions.ReactiveExtensions`.
+  - `DataTemplateTyped`: kept `Infrastructure` (the BurnCalc XAML `infrastructure:` prefix). `Helpers/` is now empty.
+  - `NotifyPropertyChanged`: the `Infrastructure.Views` copy was already gone in 3.0.3 (same members). Five BurnCalc view models and the `UserLoginView` alias now import `CodeSoupCafe.Maui.Infrastructure`. Without this, BurnCalc does not build against 3.0.3 or later.
 
 ## SurfaceBurnCalc - adoption
 

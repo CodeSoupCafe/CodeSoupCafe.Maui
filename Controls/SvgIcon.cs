@@ -115,7 +115,7 @@ public class SvgIcon : SKCanvasView
     }
   }
 
-  private static async Task<SKPicture?> LoadPictureAsync(string path)
+  internal static async Task<SKPicture?> LoadPictureAsync(string path)
   {
     await using var stream = CscIcons.IsLibraryIcon(path) ? CscIcons.Open(path) : await FileSystem.OpenAppPackageFileAsync(path);
     using var memory = new MemoryStream();

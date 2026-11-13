@@ -43,7 +43,7 @@ public partial class ItemGalleryView : ContentView
   public static readonly BindableProperty RemainingItemsThresholdReachedCommandProperty =
       BindableProperty.Create(nameof(RemainingItemsThresholdReachedCommand), typeof(ICommand), typeof(ItemGalleryView), null);
   public static readonly BindableProperty ItemContextCommandsProperty =
-      BindableProperty.Create(nameof(ItemContextCommands), typeof(IReadOnlyList<ActionMenuItem>), typeof(ItemGalleryView), null, propertyChanged: OnItemContextCommandsChanged);
+      BindableProperty.Create(nameof(ItemContextCommands), typeof(IReadOnlyList<NavigationLink>), typeof(ItemGalleryView), null, propertyChanged: OnItemContextCommandsChanged);
 
   public static readonly BindableProperty MoreIconSourceProperty =
       BindableProperty.Create(nameof(MoreIconSource), typeof(string), typeof(ItemGalleryView), null);
@@ -137,9 +137,9 @@ public partial class ItemGalleryView : ContentView
     set => SetValue(RemainingItemsThresholdReachedCommandProperty, value);
   }
   /// <summary>The rows of each item's menu. When the menu opens, each row runs its command with the item as the parameter.</summary>
-  public IReadOnlyList<ActionMenuItem>? ItemContextCommands
+  public IReadOnlyList<NavigationLink>? ItemContextCommands
   {
-    get => (IReadOnlyList<ActionMenuItem>?)GetValue(ItemContextCommandsProperty);
+    get => (IReadOnlyList<NavigationLink>?)GetValue(ItemContextCommandsProperty);
     set => SetValue(ItemContextCommandsProperty, value);
   }
 
@@ -262,7 +262,7 @@ public partial class ItemGalleryView : ContentView
     }
 
     var itemRows = rows
-      .Select(row => new ActionMenuItem(row.IconSource, row.Label, row.Command, item, row.AutomationId))
+      .Select(row => row.WithParameter(item))
       .ToList();
     menu.Open(button, itemRows, item);
   }

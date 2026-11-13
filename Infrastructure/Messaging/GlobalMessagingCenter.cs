@@ -31,7 +31,7 @@ using global::Microsoft.Maui.Graphics;
       .Throttle(delay.HasValue ? delay.Value : TimeSpan.FromMilliseconds(189))
       .Subscribe(x =>
       {
-        Device.BeginInvokeOnMainThread(() =>
+        MainThread.BeginInvokeOnMainThread(() =>
         {
           try
           {

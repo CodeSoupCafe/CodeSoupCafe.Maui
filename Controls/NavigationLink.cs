@@ -1,0 +1,77 @@
+namespace CodeSoupCafe.Maui.Controls;
+
+using System.Windows.Input;
+using CommunityToolkit.Mvvm.ComponentModel;
+
+/// <summary>One menu item: an icon, a title, and the command a tap runs. The one model for the flyout, the chart bar, the popover rows, and the strip.</summary>
+public partial class NavigationLink : ObservableObject
+{
+  [ObservableProperty]
+  private string? title;
+
+  /// <summary>A font glyph, drawn with the app's Label style named by <see cref="IconStyle"/>. Empty when the icon is an SVG.</summary>
+  [ObservableProperty]
+  private string? icon;
+
+  /// <summary>A CscIcons constant or an SVG file name in the app package. Used when <see cref="Icon"/> is empty.</summary>
+  [ObservableProperty]
+  private string? iconSource;
+
+  [ObservableProperty]
+  private LinkIconStyle iconStyle = LinkIconStyle.NormalIcon;
+
+  [ObservableProperty]
+  private ICommand? command;
+
+  [ObservableProperty]
+  private object? commandParameter;
+
+  [ObservableProperty]
+  private string? automationId;
+
+  [ObservableProperty]
+  private bool isSelected;
+
+  /// <summary>Builds the view a NavigationMenu shows in place for this link. Null: the link only runs its command.</summary>
+  [ObservableProperty]
+  private Func<View>? createContent;
+
+  public NavigationLink()
+  {
+  }
+
+  public NavigationLink(string? iconSource, string title, ICommand command, object? commandParameter = null, string? automationId = null)
+  {
+    this.iconSource = iconSource;
+    this.title = title;
+    this.command = command;
+    this.commandParameter = commandParameter;
+    this.automationId = automationId;
+  }
+
+  /// <summary>The same link with another command parameter, for a per-item menu row.</summary>
+  public NavigationLink WithParameter(object? parameter) => new()
+  {
+    Title = Title,
+    Icon = Icon,
+    IconSource = IconSource,
+    IconStyle = IconStyle,
+    Command = Command,
+    CommandParameter = parameter,
+    AutomationId = AutomationId,
+    IsSelected = IsSelected,
+    CreateContent = CreateContent,
+  };
+
+  public bool HasContent => CreateContent is not null;
+
+  public bool CanRun() => Command?.CanExecute(CommandParameter) == true;
+
+  public void Run()
+  {
+    if (CanRun())
+    {
+      Command!.Execute(CommandParameter);
+    }
+  }
+}

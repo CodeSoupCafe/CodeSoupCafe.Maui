@@ -19,14 +19,15 @@
 
 		<RootNamespace>CodeSoupCafe.Maui</RootNamespace>
 		<AssemblyName>CodeSoupCafe.Maui</AssemblyName>
-		<Version>3.0.2</Version>
+		<Version>3.0.6</Version>
 		<Authors>CodeSoupCafe</Authors>
-		<Description>Reusable MAUI controls: gallery, popover menu, SVG icon, snapshot canvas, a scroll settle gate for lists, shared infrastructure, and touch drawing</Description>
+		<Description>Reusable MAUI controls: one navigation menu item (list, strip, popover), gallery, SVG icon, snapshot canvas, a scroll settle gate for lists, shared infrastructure, and touch drawing</Description>
 		<!-- The moved Infrastructure code still uses obsolete MAUI APIs such as ViewCell and Device. -->
 		<NoWarn>$(NoWarn);CS0618</NoWarn>
 		<PackageProjectUrl>https://github.com/codesoupcafe/CodeSoupCafe.Maui</PackageProjectUrl>
 		<RepositoryUrl>https://github.com/codesoupcafe/CodeSoupCafe.Maui</RepositoryUrl>
-		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<!-- Version 2 is MIT. Version 3 and later use the Attribution Assurance License. -->
+		<PackageLicenseExpression>AAL</PackageLicenseExpression>
 		<PackageTags>maui;gallery;carousel;controls;ui;skiasharp;svg;menu</PackageTags>
 	</PropertyGroup>
 

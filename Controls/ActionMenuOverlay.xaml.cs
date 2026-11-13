@@ -2,7 +2,7 @@ namespace CodeSoupCafe.Maui.Controls;
 
 using CodeSoupCafe.Maui.Models;
 
-/// <summary>The one popover menu a page uses. Place it last in a root grid, spanning every row. A tap or a drag outside the menu, or leaving the page, closes it. After a rotation or a resize it moves back to its anchor.</summary>
+/// <summary>The one popover menu a page uses. Place it last in a root grid, spanning every row. Its rows are NavigationMenuItem in Row size. A tap or a drag outside the menu, or leaving the page, closes it. After a rotation or a resize it moves back to its anchor.</summary>
 public partial class ActionMenuOverlay : Grid
 {
   // Used only when the menu measures to nothing before it shows.
@@ -11,8 +11,9 @@ public partial class ActionMenuOverlay : Grid
 
   public static readonly BindableProperty ItemsProperty = BindableProperty.Create(
     nameof(Items),
-    typeof(IReadOnlyList<ActionMenuItem>),
-    typeof(ActionMenuOverlay));
+    typeof(IReadOnlyList<NavigationLink>),
+    typeof(ActionMenuOverlay),
+    propertyChanged: (bindable, _, value) => ((ActionMenuOverlay)bindable).rows.Items = (IReadOnlyList<NavigationLink>?)value);
 
   private Page? hostPage;
   private VisualElement? observedRoot;
@@ -28,9 +29,9 @@ public partial class ActionMenuOverlay : Grid
     Unloaded += OnUnloaded;
   }
 
-  public IReadOnlyList<ActionMenuItem>? Items
+  public IReadOnlyList<NavigationLink>? Items
   {
-    get => (IReadOnlyList<ActionMenuItem>?)GetValue(ItemsProperty);
+    get => (IReadOnlyList<NavigationLink>?)GetValue(ItemsProperty);
     set => SetValue(ItemsProperty, value);
   }
 
@@ -41,6 +42,9 @@ public partial class ActionMenuOverlay : Grid
 
   /// <summary>Raised once per close, with the context the menu was open for.</summary>
   public event EventHandler<ActionMenuClosedEventArgs>? Closed;
+
+  /// <summary>Raised before a backdrop tap closes the menu. A page can treat that tap as the first tap of a gesture.</summary>
+  public event EventHandler<ActionMenuBackdropTappedEventArgs>? BackdropTapped;
 
   /// <summary>The page's overlay for an element: the last one in the nearest layout up the tree. It also finds one from inside a component.</summary>
   public static ActionMenuOverlay? FindFor(Element element)
@@ -58,7 +62,7 @@ public partial class ActionMenuOverlay : Grid
   }
 
   /// <summary>Opens at the finger, below and to the right of the tap, flipped above where the screen ends. Without a tap position it anchors to the view.</summary>
-  public void Open(TappedEventArgs tap, VisualElement anchor, IReadOnlyList<ActionMenuItem> items, object? context = null)
+  public void Open(TappedEventArgs tap, VisualElement anchor, IReadOnlyList<NavigationLink> items, object? context = null)
   {
     ArgumentNullException.ThrowIfNull(tap);
     ArgumentNullException.ThrowIfNull(anchor);
@@ -75,14 +79,14 @@ public partial class ActionMenuOverlay : Grid
   }
 
   /// <summary>Opens at a position that the anchor reports in its own units, such as under the start of a text selection.</summary>
-  public void Open(Point positionInAnchor, VisualElement anchor, IReadOnlyList<ActionMenuItem> items, object? context = null)
+  public void Open(Point positionInAnchor, VisualElement anchor, IReadOnlyList<NavigationLink> items, object? context = null)
   {
     ArgumentNullException.ThrowIfNull(anchor);
     Show(anchor, MenuPlacement.TouchPoint, positionInAnchor, items, context);
   }
 
   /// <summary>Opens next to the anchor, top edges lined up, and moves to its other side at the screen edges, so it never covers it. For a button, which has no tap position.</summary>
-  public void Open(VisualElement anchor, IReadOnlyList<ActionMenuItem> items, object? context = null)
+  public void Open(VisualElement anchor, IReadOnlyList<NavigationLink> items, object? context = null)
   {
     ArgumentNullException.ThrowIfNull(anchor);
     Show(anchor, MenuPlacement.AnchorEdge, Point.Zero, items, context);
@@ -110,7 +114,7 @@ public partial class ActionMenuOverlay : Grid
   private bool IsLaidOut => Root.Width > 0 && Root.Height > 0;
 
   // Keeps what the menu was opened with, so a resize can run the same placement again.
-  private void Show(VisualElement anchor, MenuPlacement menuPlacement, Point pointInAnchor, IReadOnlyList<ActionMenuItem> items, object? context)
+  private void Show(VisualElement anchor, MenuPlacement menuPlacement, Point pointInAnchor, IReadOnlyList<NavigationLink> items, object? context)
   {
     SetMenu(items, context);
     anchorReference = new WeakReference<VisualElement>(anchor);
@@ -122,7 +126,7 @@ public partial class ActionMenuOverlay : Grid
   }
 
   // Menus on one page share the overlay, so a menu for another context first closes the open one and its owner hears it.
-  private void SetMenu(IReadOnlyList<ActionMenuItem> items, object? context)
+  private void SetMenu(IReadOnlyList<NavigationLink> items, object? context)
   {
     ArgumentNullException.ThrowIfNull(items);
     if (IsVisible && !Equals(Context, context))
@@ -166,13 +170,17 @@ public partial class ActionMenuOverlay : Grid
     // A measure includes the margin, so the last position must not inflate it.
     menu.Margin = new Thickness(0);
     menu.MaximumHeightRequest = Root.Height;
+    var rowCount = Items?.Count ?? 0;
+    var chromeHeight = menu.Padding.VerticalThickness + menu.StrokeThickness * 2;
     var measured = menu.Measure(Root.Width, Root.Height);
-    if (measured.Width > 0 && measured.Height > 0)
-    {
-      return measured;
-    }
+    var size = measured.Width > 0 && measured.Height > 0
+      ? measured
+      : new Size(FallbackMenuWidth, rowCount * FallbackRowHeight + chromeHeight);
 
-    return new Size(FallbackMenuWidth, Math.Min(Root.Height, (Items?.Count ?? 0) * FallbackRowHeight + menu.Padding.VerticalThickness));
+    // A long list stops at MaxVisibleRows and scrolls inside the menu.
+    var height = MenuPlacementCalculator.CappedHeight(size.Height, rowCount, chromeHeight, Root.Height);
+    menu.MaximumHeightRequest = height;
+    return new Size(size.Width, height);
   }
 
   private Rect AnchorBoundsInRoot(VisualElement anchor)
@@ -230,7 +238,13 @@ public partial class ActionMenuOverlay : Grid
   private void OnBackdropTapped(object? sender, TappedEventArgs e)
   {
     var anchor = anchorReference is not null && anchorReference.TryGetTarget(out var target) ? target : null;
-    var button = e.GetPosition(Root) is Point pointInRoot ? FindButtonAt(pointInRoot) : null;
+    var tapInRoot = e.GetPosition(Root);
+    var button = tapInRoot is Point pointInRoot ? FindButtonAt(pointInRoot) : null;
+    if (tapInRoot is Point tapped && button is null)
+    {
+      BackdropTapped?.Invoke(this, new ActionMenuBackdropTappedEventArgs(tapped));
+    }
+
     Close();
     switch (button)
     {
@@ -240,13 +254,16 @@ public partial class ActionMenuOverlay : Grid
       case SvgButton pressed when !ReferenceEquals(pressed, anchor):
         _ = pressed.PressAsync();
         break;
+      case NavigationMenuItem pressed when !ReferenceEquals(pressed, anchor):
+        pressed.Press();
+        break;
     }
   }
 
   // The top-most enabled button under a point in root units; the overlay and hidden views are skipped.
   private VisualElement? FindButtonAt(Point pointInRoot) =>
     VisibleDescendants(Root)
-      .Where(element => element is Button or SvgButton)
+      .Where(element => element is Button or SvgButton or NavigationMenuItem)
       .LastOrDefault(element => element.IsEnabled
         && element.Handler is not null
         && element.Width > 0
@@ -330,36 +347,8 @@ public partial class ActionMenuOverlay : Grid
     return null;
   }
 
-  private void OnItemTapped(object? sender, TappedEventArgs e)
-  {
-    if (e.Parameter is ActionMenuItem item)
-    {
-      Run(item);
-    }
-  }
-
-  private void OnItemClicked(object? sender, EventArgs e)
-  {
-    if (sender is SvgButton { CommandParameter: ActionMenuItem item })
-    {
-      Run(item);
-    }
-  }
-
-  // The row and its icon both handle a tap; only the first one runs the command.
-  private void Run(ActionMenuItem item)
-  {
-    if (!IsOpen)
-    {
-      return;
-    }
-
-    Close();
-    if (item.Command.CanExecute(item.CommandParameter))
-    {
-      item.Command.Execute(item.CommandParameter);
-    }
-  }
+  // The row closes the menu before its command runs, so the command sees a closed menu.
+  private void OnItemTapped(object? sender, NavigationLink link) => Close();
 
   /// <summary>Top-left of an element in window units. Works inside a CollectionView cell.</summary>
   private static Point GetWindowPosition(VisualElement element)

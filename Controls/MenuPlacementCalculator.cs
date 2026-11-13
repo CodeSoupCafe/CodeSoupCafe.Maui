@@ -5,6 +5,17 @@ internal static class MenuPlacementCalculator
 {
   internal const double AnchorGap = 4;
 
+  // Four and a half rows: the half row shows that the list scrolls, and the menu stays in thumb reach.
+  internal const double MaxVisibleRows = 4.5;
+
+  /// <summary>The menu height for a list of rows: all rows up to MaxVisibleRows, then the list scrolls. Never taller than the root.</summary>
+  internal static double CappedHeight(double fullHeight, int rowCount, double chromeHeight, double rootHeight)
+  {
+    var rowsHeight = Math.Max(0, fullHeight - chromeHeight);
+    var cap = rowCount > MaxVisibleRows ? chromeHeight + rowsHeight / rowCount * MaxVisibleRows : fullHeight;
+    return Math.Min(cap, rootHeight);
+  }
+
   /// <summary>Next to the anchor, never over it: the menu's top-left meets the anchor's top-right. Off the right edge it moves to the anchor's left side; off the bottom its bottom lines up with the anchor's bottom.</summary>
   internal static Point BesideAnchor(Rect anchorInRoot, Size menu, Size root)
   {

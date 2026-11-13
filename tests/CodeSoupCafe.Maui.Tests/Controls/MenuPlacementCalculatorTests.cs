@@ -82,6 +82,24 @@ public class MenuPlacementCalculatorTests
   }
 
   [Fact]
+  public void CappedHeight_FourRows_ShowsEveryRow()
+  {
+    MenuPlacementCalculator.CappedHeight(4 * 50 + 10, 4, 10, 800).Should().Be(210);
+  }
+
+  [Fact]
+  public void CappedHeight_TwelveRows_StopsAtFourAndAHalfRows()
+  {
+    MenuPlacementCalculator.CappedHeight(12 * 50 + 10, 12, 10, 800).Should().Be(10 + 4.5 * 50);
+  }
+
+  [Fact]
+  public void CappedHeight_ShortRoot_NeverTallerThanTheRoot()
+  {
+    MenuPlacementCalculator.CappedHeight(12 * 50 + 10, 12, 10, 150).Should().Be(150);
+  }
+
+  [Fact]
   public void AtTouch_RootNarrowsAfterResize_MenuMovesLeftToStayInside()
   {
     var wide = MenuPlacementCalculator.AtTouch(new Point(500, 100), Menu, new Size(1000, 800));

@@ -75,3 +75,7 @@ There are three menus: burn-calc `MoreMenuNavigation` (ListView in a Frame, cust
 - One-tap switch (user decision 2026-11-13): a backdrop tap closes the menu and presses the `Button` or `SvgButton` under the tap, so another menu button opens its menu in one tap. A tap on the open menu's own button only closes it. The hit test uses `AnchorBoundsInRoot` and skips hidden views. `SvgButton.PressAsync` is internal.
 - Theme: the menu follows `AppThemeBinding`. SurfaceBurnCalc now sets `UserAppTheme = AppTheme.Light`, because its native theme is light only.
 - Open: repack the NuGet so SurfaceBurnCalc gets the fix. The user checks the chart menus on the device.
+
+### Backdrop tap event (2026-11-13)
+
+- New `BackdropTapped` event, raised with the tap position in the parent grid's units before `Close()`. It does not fire when the tap lands on a button, because that tap presses the button instead. SurfaceBurnCalc spec 006 uses it as the first tap of the tap-then-slide zoom. Library version 3.0.3.

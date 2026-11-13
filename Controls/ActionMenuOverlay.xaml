@@ -20,40 +20,13 @@
           VerticalOptions="Start"
           MaximumWidthRequest="280"
           Style="{DynamicResource CscActionMenuStyle}">
-    <!-- A long list scrolls; Place caps the menu at the root height. Start, not Fill: on Android a Fill ScrollView measures to the whole page. -->
-    <ScrollView Orientation="Vertical"
-                HorizontalOptions="Start"
-                VerticalOptions="Start">
-    <VerticalStackLayout Spacing="0"
-                         BindableLayout.ItemsSource="{Binding Source={x:Reference thisOverlay}, Path=Items}">
-      <BindableLayout.ItemTemplate>
-        <DataTemplate x:DataType="controls:ActionMenuItem">
-          <!-- Auto, not star: a star column takes the full page width when the menu measures. -->
-          <Grid ColumnDefinitions="44,Auto"
-                Padding="4,6">
-            <Grid.GestureRecognizers>
-              <TapGestureRecognizer Tapped="OnItemTapped"
-                                    CommandParameter="{Binding .}"/>
-            </Grid.GestureRecognizers>
-            <controls:SvgButton Source="{Binding IconSource}"
-                                AutomationId="{Binding AutomationId}"
-                                Clicked="OnItemClicked"
-                                CommandParameter="{Binding .}"
-                                Padding="8"
-                                WidthRequest="44"
-                                HeightRequest="44"
-                                StrokeShape="RoundRectangle 6"
-                                ToolTipProperties.Text="{Binding Label}"
-                                Style="{DynamicResource CscIconButtonStyle}"/>
-            <Label Grid.Column="1"
-                   Text="{Binding Label}"
-                   VerticalOptions="Center"
-                   Margin="8,0,12,0"
-                   Style="{DynamicResource CscActionMenuLabelStyle}"/>
-          </Grid>
-        </DataTemplate>
-      </BindableLayout.ItemTemplate>
-    </VerticalStackLayout>
-    </ScrollView>
+    <!-- The rows are the shared menu items in Row size. A long list scrolls; Place caps the menu at the root height. Start, not Fill: on Android a Fill scroll measures to the whole page. -->
+    <controls:NavigationMenuList x:Name="rows"
+                                 SizeMode="Row"
+                                 SelectionMode="None"
+                                 ItemSpacing="4"
+                                 HorizontalOptions="Start"
+                                 VerticalOptions="Start"
+                                 ItemTapped="OnItemTapped"/>
   </Border>
 </Grid>

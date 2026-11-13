@@ -1,5 +1,6 @@
 # launcher-console engine. Copied verbatim from ~/.claude/skills/launcher-console/scripts. Do not edit the copy.
 # A project theme file sets $script:Console* and $script:Mascot* and then dot-sources this file.
+# A mascot is either MascotRows (one palette cell per character) or MascotPixelRows (two rows and two columns per cell, plain colors).
 # The source stays ASCII so Windows PowerShell 5.1 reads it without a BOM. Glyphs come from code points.
 
 if (-not $script:ConsoleTitle)   { $script:ConsoleTitle = 'LAUNCHER' }
@@ -13,6 +14,8 @@ if (-not $script:Muted)   { $script:Muted   = @(150, 160, 185) }
 if (-not $script:Dim)     { $script:Dim     = @(95, 105, 130) }
 if (-not $script:MascotPalette) { $script:MascotPalette = @{} }
 if (-not $script:MascotRows)    { $script:MascotRows = @() }
+if (-not $script:MascotPixelRows) { $script:MascotPixelRows = @() }
+if (-not $script:MascotRowsPerCell) { $script:MascotRowsPerCell = 2 }
 if (-not $script:TargetNoun)    { $script:TargetNoun = 'device' }
 
 $script:Esc = [char]27
@@ -119,6 +122,68 @@ function Format-MascotRow([string]$Row) {
     return $builder.ToString()
 }
 
+# Quadrant glyphs by sub-pixel bits: 8 top-left, 4 top-right, 2 bottom-left, 1 bottom-right.
+$script:QuadrantGlyphs = @{ 15 = 0x2588; 12 = 0x2580; 3 = 0x2584; 10 = 0x258C; 5 = 0x2590; 8 = 0x2598; 4 = 0x259D; 2 = 0x2596; 1 = 0x2597; 9 = 0x259A; 6 = 0x259E; 14 = 0x259B; 13 = 0x259C; 11 = 0x2599; 7 = 0x259F }
+
+# Sextant glyph for a 2 x 3 cell. Bits: 1 top-left, 2 top-right, 4 middle-left, 8 middle-right, 16 bottom-left, 32 bottom-right.
+function Get-SextantGlyph([int]$Bits) {
+    switch ($Bits) {
+        63 { return [string][char]0x2588 }
+        21 { return [string][char]0x258C }
+        42 { return [string][char]0x2590 }
+    }
+    $index = $Bits - 1
+    if ($Bits -gt 21) { $index-- }
+    if ($Bits -gt 42) { $index-- }
+    return [char]::ConvertFromUtf32(0x1FB00 + $index)
+}
+
+# Pixel mascots: MascotRowsPerCell pixel rows (2 or 3) and two columns make one cell. The first color draws the glyph, a second fills the rest.
+function Format-MascotPixelRows([string[]]$Rows) {
+    $builder = New-Object Text.StringBuilder
+    $perCell = $Rows.Count
+    for ($column = 0; $column -lt $Rows[0].Length; $column += 2) {
+        $cells = @(foreach ($row in $Rows) { $row[$column]; $row[$column + 1] })
+        $colors = @($cells | Where-Object { $script:MascotPalette.ContainsKey([string]$_) } | Select-Object -Unique)
+        if ($colors.Count -eq 0) { [void]$builder.Append(' '); continue }
+        $background = if ($colors.Count -gt 1) { $script:MascotPalette[[string]$colors[1]] } else { $null }
+        $foreground = $script:MascotPalette[[string]$colors[0]]
+        if ($perCell -eq 3) {
+            $bits = 0
+            for ($index = 0; $index -lt 6; $index++) { if ($cells[$index] -eq $colors[0]) { $bits = $bits -bor (1 -shl $index) } }
+            [void]$builder.Append((Format-Color (Get-SextantGlyph $bits) $foreground $background))
+        } else {
+            $bits = 0
+            for ($index = 0; $index -lt 4; $index++) { if ($cells[$index] -eq $colors[0]) { $bits = $bits -bor (8 -shr $index) } }
+            [void]$builder.Append((Format-Color ([string][char]$script:QuadrantGlyphs[$bits]) $foreground $background))
+        }
+    }
+    return $builder.ToString()
+}
+
+# Mascot width in cells: pixel rows when the theme has them, cell rows otherwise.
+function Get-MascotWidth {
+    if ($script:MascotPixelRows.Count -gt 0) { return [int][Math]::Ceiling(($script:MascotPixelRows | Measure-Object -Property Length -Maximum).Maximum / 2) }
+    if ($script:MascotRows.Count -eq 0) { return 0 }
+    return [int](($script:MascotRows | Measure-Object -Property Length -Maximum).Maximum)
+}
+
+# The mascot as colored console lines, one per cell row.
+function Get-MascotLines {
+    $width = Get-MascotWidth
+    if ($script:MascotPixelRows.Count -gt 0) {
+        $perCell = [Math]::Max(2, [Math]::Min(3, [int]$script:MascotRowsPerCell))
+        return @(for ($index = 0; $index -lt $script:MascotPixelRows.Count; $index += $perCell) {
+            $group = @(for ($offset = 0; $offset -lt $perCell; $offset++) {
+                $row = if ($index + $offset -lt $script:MascotPixelRows.Count) { $script:MascotPixelRows[$index + $offset] } else { '' }
+                $row.PadRight($width * 2)
+            })
+            Format-MascotPixelRows $group
+        })
+    }
+    return @($script:MascotRows | ForEach-Object { Format-MascotRow $_.PadRight($width) })
+}
+
 function Get-ConsoleWidth {
     try {
         $width = $Host.UI.RawUI.WindowSize.Width
@@ -141,8 +206,8 @@ function Show-LaunchBanner {
     param([string[]]$Subtitle, [string]$Title = $script:ConsoleTitle, [string]$Tagline = $script:ConsoleTagline)
 
     $width = Get-ConsoleWidth
-    $mascotWidth = [int](($script:MascotRows | Measure-Object -Property Length -Maximum).Maximum)
-    $mascot = @($script:MascotRows | ForEach-Object { Format-MascotRow $_.PadRight($mascotWidth) })
+    $mascotWidth = Get-MascotWidth
+    $mascot = @(Get-MascotLines)
     $dot = " $([char]0x00B7) "
     $information = @('')
     if ($Tagline) { $information += (Format-Color $Tagline $script:Muted) }

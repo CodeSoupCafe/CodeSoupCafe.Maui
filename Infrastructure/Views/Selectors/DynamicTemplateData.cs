@@ -1,4 +1,4 @@
-﻿using CodeSoupCafe.Maui.Infrastructure.Views.Navigation.Models;
+﻿using CodeSoupCafe.Maui.Controls;
 using System;
 
 namespace CodeSoupCafe.Maui.Infrastructure.Views.Selectors

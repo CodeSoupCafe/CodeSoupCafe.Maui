@@ -6,7 +6,11 @@ Reusable .NET MAUI controls for SurfaceBurnCalc and free-friend.
 
 | Part | Type | What it does |
 |---|---|---|
-| Popover menu | `Controls.ActionMenuOverlay` | One menu per page. It moves back to its anchor after a rotation or a resize. |
+| Menu item | `Controls.NavigationMenuItem`, `NavigationLink` | The one menu item: a card with an icon and a title in three sizes (Compact, Row, Card). |
+| Menu list | `Controls.NavigationMenuList` | Vertical list of menu items. In Auto mode it picks the size from its own width. |
+| Menu strip | `Controls.NavigationMenuStrip`, `TabSwipeHost` | Horizontal scrolling menu items with chevrons and a selected item. A swipe on the content moves to the neighbor. |
+| Menu switch | `Controls.NavigationMenu` | Header and list until a link with content is picked, then a strip at the top with that content under it. |
+| Popover menu | `Controls.ActionMenuOverlay` | One menu per page. Its rows are menu items in Row size. It moves back to its anchor after a rotation or a resize. |
 | SVG icon | `Controls.SvgIcon`, `Controls.SvgButton` | Draws an app-package SVG. Each SVG is parsed once, keyed by a hash of its bytes. |
 | Snapshot canvas | `Controls.SnapshotCanvasView` | Draws a tile once and keeps the image. It does not draw while its list moves. |
 | Scroll settle gate | `Behaviors.ScrollSettleBehavior` | Tells when a list moves and settles. Runs the paging commands at a settle near an edge. |
@@ -31,10 +35,37 @@ To change a color or a style, define the same key in your app resources. The key
 - Colors: `CscMenuSurfaceLight`, `CscMenuSurfaceDark`, `CscMenuTextLight`, `CscMenuTextDark`, `CscIconTintLight`, `CscIconTintDark`
 - Brushes: `CscMenuStrokeLight`, `CscMenuStrokeDark`, `CscMenuShadow`
 - Styles: `CscActionMenuStyle` (Border), `CscActionMenuLabelStyle` (Label), `CscIconButtonStyle` (SvgButton), `CscIconStyle` (SvgIcon)
+- Menu item: `CscMenuItemStyle`, `CscMenuItemSelectedStyle` (NavigationMenuItem), `CscMenuItemTitleStyle`, `CscMenuItemCaptionStyle`, `CscMenuStripChevronStyle` (Label)
 
 The styles use the color keys as static resources. To change only a color, override the style that uses it.
 
-SkiaSharp needs `.UseSkiaSharp()` in `MauiProgram`.
+SkiaSharp needs `.UseSkiaSharp()` in `MauiProgram`. The library handlers need `.UseCodeSoupCafeMaui()` (namespace `CodeSoupCafe.Maui.Hosting`).
+
+## Menu items
+
+`NavigationLink` is the one model: `Title`, `Icon` (a font glyph) or `IconSource` (a `CscIcons` constant or an app SVG), `IconStyle`, `Command`, `CommandParameter`, `AutomationId`, `IsSelected`. A glyph is drawn with the app Label style named by `IconStyle`, for example `NormalIcon`.
+
+    var items = new ObservableCollection<NavigationLink>
+    {
+      new(CscIcons.Share, "Share", ShareCommand),
+      new() { Icon = IconStrings.Settings, IconStyle = LinkIconStyle.NavigationIcon, Title = "Preferences", Command = OpenPreferences },
+    };
+
+A vertical list. `SizeMode="Auto"` measures its own width: under `CompactMaxWidth` (96) the items are Compact, from `CardMinWidth` (360) up they wrap as Cards, between they are Rows. `SelectionMode="None"` leaves `Link.IsSelected` to the app, as a tool bar needs.
+
+    <controls:NavigationMenuList Items="{Binding Tools}" SizeMode="Compact" SelectionMode="None" ShowTitles="{Binding ShowIconLabels}" />
+
+A horizontal strip with chevrons. The tapped item is selected and scrolled into view. Put the page content in a `TabSwipeHost` whose swipe commands call `SelectNext` and `SelectPrevious`.
+
+    <controls:NavigationMenuStrip Items="{Binding Tabs}" SelectedItem="{Binding SelectedTab, Mode=TwoWay}" />
+
+The switch shows `Header` and the list. A link with `CreateContent` set is a page: a tap collapses the menu to the strip and shows that view under it. A swipe on the content moves to the neighbor link with content. A second tap on the selected link, `ExpandCommand`, or `SelectedItem = null` shows the list again. A link without `CreateContent` only runs its command. `IsCollapsed` is read only. `CardMinWidth` and `CompactMaxWidth` go to the list, for a narrow side panel that should still show cards.
+
+    <controls:NavigationMenu Items="{Binding MenuItems}" SelectedItem="{Binding Selected, Mode=TwoWay}" CardMinWidth="280">
+      <controls:NavigationMenu.Header>
+        <drawing:ReflectionTextView Text="My App" />
+      </controls:NavigationMenu.Header>
+    </controls:NavigationMenu>
 
 ## Popover menu
 
@@ -45,7 +76,7 @@ Put the overlay last in the page root grid, spanning every row.
       <controls:ActionMenuOverlay x:Name="actionMenu" Grid.RowSpan="2" />
     </Grid>
 
-Open it from a button, a tap, or a point inside the anchor:
+Open it from a button, a tap, or a point inside the anchor. The rows are `NavigationLink` items:
 
     actionMenu.Open(moreButton, items, context: moreButton);
     actionMenu.Open(tappedEventArgs, rowView, items, context: message);
@@ -107,10 +138,11 @@ These folders came from SurfaceBurnCalc (`CodeSoupCafe.Infrastructure` and `Code
 
 | Folder | Namespace | Contents |
 | --- | --- | --- |
-| `Infrastructure/` | `CodeSoupCafe.Maui.Infrastructure.*` | Extensions, messaging, caching, in-app purchase models, converters, behaviors, navigation icons and `NavigationIconViewCell` |
+| `Infrastructure/` | `CodeSoupCafe.Maui.Infrastructure.*` | Extensions, messaging, caching, in-app purchase models, converters, behaviors |
 | `Drawing/` | `CodeSoupCafe.Maui.Drawing.*` | Touch pan, zoom, and crosshair code; `BitmapInfo`, `Mandelbrot` |
 
 - The old slide-out more menu is in `archive/CodeSoupCafe.Maui/UI/MoreMenu/`. `ActionMenuOverlay` replaces it.
+- The old `NavigationIcon`, `NavigationIconViewCell`, and `ActionMenuItem` are in `archive/CodeSoupCafe.Maui/UI/NavigationIcon/`. `NavigationMenuItem` and `NavigationLink` replace them (spec 008).
 
 - `Infrastructure/Threading`, `Infrastructure/Registration`, `Infrastructure/Views/Validators`, and `Infrastructure/Types/IARViewLauncher.cs` are not compiled, as before.
 - Errors go to the Splat logger (`LogHost.Default`). AppCenter is gone.
@@ -120,3 +152,16 @@ These folders came from SurfaceBurnCalc (`CodeSoupCafe.Infrastructure` and `Code
     dotnet test tests/CodeSoupCafe.Maui.Tests --filter "FullyQualifiedName~CodeSoupCafe.Maui.Tests"
 
 The library has a plain `net10.0` target for these tests. It has no platform code.
+
+## License
+
+- Version 3.0.0 and later use the [Attribution Assurance License](LICENSE) (SPDX `AAL`).
+- Version 2.x and earlier stay under the MIT license.
+
+The AAL requires visible credit. Each time an app that uses this library starts, it must show this information in a prominent place, such as a splash screen or banner:
+
+- Name: CodeSoupCafe
+- Professional identification: Developer of CodeSoupCafe.Maui controls
+- URL: https://github.com/codesoupcafe/CodeSoupCafe.Maui
+
+Apps must also include the [LICENSE](LICENSE) text in their documentation.

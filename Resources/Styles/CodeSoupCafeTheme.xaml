@@ -43,6 +43,45 @@
     <Setter Property="TintColor" Value="{AppThemeBinding Light={StaticResource CscIconTintLight}, Dark={StaticResource CscIconTintDark}}"/>
   </Style>
 
+  <!-- Menu item card (spec 008). One Border for the flyout rows, the chart bar, the popover rows, and the strip. -->
+  <Color x:Key="CscMenuItemSelectedLight">#D6E4F7</Color>
+  <Color x:Key="CscMenuItemSelectedDark">#1F3A5F</Color>
+  <Color x:Key="CscMenuItemCaptionLight">#333333</Color>
+  <Color x:Key="CscMenuItemCaptionDark">#CCCCCC</Color>
+  <SolidColorBrush x:Key="CscMenuItemStrokeLight" Color="#C7C7CC"/>
+  <SolidColorBrush x:Key="CscMenuItemStrokeDark" Color="#48484A"/>
+  <SolidColorBrush x:Key="CscMenuItemSelectedStrokeLight" Color="#7FA7DC"/>
+  <SolidColorBrush x:Key="CscMenuItemSelectedStrokeDark" Color="#4A78B5"/>
+
+  <Style x:Key="CscMenuItemStyle" TargetType="controls:NavigationMenuItem">
+    <Setter Property="BackgroundColor" Value="Transparent"/>
+    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource CscMenuItemStrokeLight}, Dark={StaticResource CscMenuItemStrokeDark}}"/>
+    <Setter Property="StrokeShape" Value="RoundRectangle 8"/>
+    <Setter Property="StrokeThickness" Value="1"/>
+    <Setter Property="Padding" Value="0"/>
+  </Style>
+
+  <Style x:Key="CscMenuItemSelectedStyle" TargetType="controls:NavigationMenuItem" BasedOn="{StaticResource CscMenuItemStyle}">
+    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CscMenuItemSelectedLight}, Dark={StaticResource CscMenuItemSelectedDark}}"/>
+    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource CscMenuItemSelectedStrokeLight}, Dark={StaticResource CscMenuItemSelectedStrokeDark}}"/>
+  </Style>
+
+  <Style x:Key="CscMenuItemTitleStyle" TargetType="Label">
+    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CscMenuTextLight}, Dark={StaticResource CscMenuTextDark}}"/>
+    <Setter Property="FontSize" Value="15"/>
+  </Style>
+
+  <Style x:Key="CscMenuItemCaptionStyle" TargetType="Label">
+    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CscMenuItemCaptionLight}, Dark={StaticResource CscMenuItemCaptionDark}}"/>
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="LineBreakMode" Value="NoWrap"/>
+  </Style>
+
+  <Style x:Key="CscMenuStripChevronStyle" TargetType="Label">
+    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CscMenuItemCaptionLight}, Dark={StaticResource CscMenuItemCaptionDark}}"/>
+    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CscMenuSurfaceLight}, Dark={StaticResource CscMenuSurfaceDark}}"/>
+  </Style>
+
   <!-- Share popup (spec 007). Same colors as the free-friend agent share popup. -->
   <Color x:Key="CscPopupSurfaceLight">#FFFFFF</Color>
   <Color x:Key="CscPopupSurfaceDark">#1C1C1E</Color>

@@ -1,0 +1,53 @@
+using CodeSoupCafe.Maui.Controls;
+
+namespace CodeSoupCafe.Maui.Tests.Controls;
+
+public class NavigationMenuSizingTests
+{
+  [Theory]
+  [InlineData(68, NavigationMenuItemSize.Compact)]
+  [InlineData(95.9, NavigationMenuItemSize.Compact)]
+  [InlineData(96, NavigationMenuItemSize.Row)]
+  [InlineData(300, NavigationMenuItemSize.Row)]
+  [InlineData(359.9, NavigationMenuItemSize.Row)]
+  [InlineData(360, NavigationMenuItemSize.Card)]
+  [InlineData(1200, NavigationMenuItemSize.Card)]
+  public void ForWidth_PicksTheSizeFromTheWidthAlone(double width, NavigationMenuItemSize expected)
+  {
+    NavigationMenuSizing.ForWidth(width).Should().Be(expected);
+  }
+
+  [Theory]
+  [InlineData(0)]
+  [InlineData(-1)]
+  public void ForWidth_UnmeasuredWidth_IsRow(double width)
+  {
+    NavigationMenuSizing.ForWidth(width).Should().Be(NavigationMenuItemSize.Row);
+  }
+
+  [Fact]
+  public void ForWidth_UsesTheGivenThresholds()
+  {
+    NavigationMenuSizing.ForWidth(150, compactMaxWidth: 200, cardMinWidth: 500).Should().Be(NavigationMenuItemSize.Compact);
+    NavigationMenuSizing.ForWidth(400, compactMaxWidth: 200, cardMinWidth: 500).Should().Be(NavigationMenuItemSize.Row);
+    NavigationMenuSizing.ForWidth(500, compactMaxWidth: 200, cardMinWidth: 500).Should().Be(NavigationMenuItemSize.Card);
+  }
+
+  [Theory]
+  [InlineData(NavigationMenuSizeMode.Compact, 1000, NavigationMenuItemSize.Compact)]
+  [InlineData(NavigationMenuSizeMode.Row, 50, NavigationMenuItemSize.Row)]
+  [InlineData(NavigationMenuSizeMode.Card, 50, NavigationMenuItemSize.Card)]
+  [InlineData(NavigationMenuSizeMode.Auto, 50, NavigationMenuItemSize.Compact)]
+  [InlineData(NavigationMenuSizeMode.Auto, 1000, NavigationMenuItemSize.Card)]
+  public void Resolve_FixedModeWins_AutoMeasures(NavigationMenuSizeMode mode, double width, NavigationMenuItemSize expected)
+  {
+    NavigationMenuSizing.Resolve(mode, width, NavigationMenuSizing.DefaultCompactMaxWidth, NavigationMenuSizing.DefaultCardMinWidth).Should().Be(expected);
+  }
+
+  [Fact]
+  public void IconSizeFor_CardIsLargerThanRowAndCompact()
+  {
+    NavigationMenuSizing.IconSizeFor(NavigationMenuItemSize.Card).Should().BeGreaterThan(NavigationMenuSizing.IconSizeFor(NavigationMenuItemSize.Row));
+    NavigationMenuSizing.IconSizeFor(NavigationMenuItemSize.Compact).Should().Be(NavigationMenuSizing.IconSizeFor(NavigationMenuItemSize.Row));
+  }
+}

@@ -112,74 +112,18 @@ namespace CodeSoupCafe.Maui.Infrastructure.Extensions
         float overallBlurSize = 15,
         float blurSkewX = 0)
     {
-      void InvalidateSurface(object sender, SKPaintSurfaceEventArgs args)
-      {
-        SKImageInfo info = args.Info;
-        SKSurface surface = args.Surface;
-        SKCanvas canvas = surface.Canvas;
-        float xText = 0, yText = 0;
+      var style = new global::CodeSoupCafe.Maui.Drawing.ReflectionBannerStyle(
+        textToDraw,
+        textColor?.ToSKColor() ?? SKColors.WhiteSmoke,
+        textSize,
+        centerText,
+        blurTextColor?.ToSKColor() ?? SKColors.WhiteSmoke,
+        horizontalBlurSize,
+        overallBlurSize,
+        blurSkewX);
 
-        canvas.Clear();
-
-        using SKPaint paint = new SKPaint();
-        // Set text color
-        paint.Color = textColor != null ? textColor.ToSKColor() : SKColors.WhiteSmoke;
-
-        if (textSize == 0)
-        {
-          // Set text size to fill 90% of width
-          float width = paint.MeasureText(textToDraw);
-          float scale = 0.9f * info.Width / width;
-          paint.TextSize *= scale;
-        }
-        else
-        {
-          paint.TextSize = textSize;
-        }
-
-        // Get text bounds
-        SKRect textBounds = new SKRect();
-        paint.MeasureText(textToDraw, ref textBounds);
-
-        if (centerText)
-        {
-          xText = info.Width / 2 - textBounds.MidX;
-        }
-
-        // Calculate offsets to position text above center
-        yText = info.Height / 4 * 3;
-
-        // Draw unreflected text
-        canvas.DrawText(textToDraw, xText, yText, paint);
-
-        // Shift textBounds to match displayed text
-        textBounds.Offset(xText, yText);
-
-        var blurTextSKColor = blurTextColor != null ? blurTextColor.ToSKColor() : SKColors.WhiteSmoke;
-
-        // Use those offsets to create a gradient for the reflected text
-        paint.Shader = SKShader.CreateLinearGradient(
-                            new SKPoint(0, textBounds.Top),
-                            new SKPoint(0, textBounds.Bottom),
-                            new SKColor[] {
-                                blurTextSKColor.WithAlpha(0),
-                                blurTextSKColor.WithAlpha(horizontalBlurSize)
-                            },
-                            null,
-                            SKShaderTileMode.Clamp);
-
-        // Create a blur mask filter
-        paint.MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, overallBlurSize);
-        paint.TextSkewX = blurSkewX;
-
-        // Scale the canvas to flip upside-down around the vertical center
-        canvas.Scale(1, -0.9f, 0, yText);
-
-        // Draw reflected text
-        canvas.DrawText(textToDraw, xText, yText, paint);
-      };
-
-      return InvalidateSurface;
+      // The resting frame of the banner renderer, with no mascot.
+      return (_, args) => global::CodeSoupCafe.Maui.Drawing.ReflectionBannerRenderer.Draw(args.Surface.Canvas, args.Info, style, null, 1);
     }
   }
 }
