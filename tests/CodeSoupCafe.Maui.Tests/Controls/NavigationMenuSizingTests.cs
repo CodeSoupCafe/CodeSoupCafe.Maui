@@ -50,4 +50,24 @@ public class NavigationMenuSizingTests
     NavigationMenuSizing.IconSizeFor(NavigationMenuItemSize.Card).Should().BeGreaterThan(NavigationMenuSizing.IconSizeFor(NavigationMenuItemSize.Row));
     NavigationMenuSizing.IconSizeFor(NavigationMenuItemSize.Compact).Should().Be(NavigationMenuSizing.IconSizeFor(NavigationMenuItemSize.Row));
   }
+
+  [Theory]
+  [InlineData(-1, 96)]
+  [InlineData(360, 96)]
+  [InlineData(420, 101)]
+  [InlineData(640, 156)]
+  [InlineData(1280, 180)]
+  public void CardSideFor_GrowsWithTheWidth_BetweenMinAndMax(double width, double expected)
+  {
+    NavigationMenuSizing.CardSideFor(width, spacing: 4).Should().Be(expected);
+  }
+
+  [Theory]
+  [InlineData(96, 32)]
+  [InlineData(156, 52)]
+  [InlineData(180, 56)]
+  public void CardIconSizeFor_GrowsWithTheCard_BetweenMinAndMax(double cardSide, double expected)
+  {
+    NavigationMenuSizing.CardIconSizeFor(cardSide).Should().Be(expected);
+  }
 }

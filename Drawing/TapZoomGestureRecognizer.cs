@@ -6,6 +6,7 @@ using SkiaSharp;
 public sealed record TapZoomSettings(TimeSpan Window, float Radius, float Slop, float ScalePerUnit);
 
 /// <summary>What the caller does with a touch. The order is: undo, replay the held press for pointer ReplayId, replay its release, zoom, forward the current touch.</summary>
+/// <remarks>Scale is the total since the slide began, so a caller can sample it and drop the values between.</remarks>
 public sealed record TapZoomResult(
   bool UndoFirstTap = false,
   SKPoint? ReplayPress = null,
@@ -13,12 +14,11 @@ public sealed record TapZoomResult(
   bool ReplayRelease = false,
   float Scale = 1,
   SKPoint Pivot = default,
-  bool ForwardCurrent = false)
+  bool ForwardCurrent = false,
+  bool IsZoom = false)
 {
   public static readonly TapZoomResult Forward = new(ForwardCurrent: true);
   public static readonly TapZoomResult Hold = new();
-
-  public bool IsZoom => Scale != 1;
 }
 
 /// <summary>Tap, press again, then slide up to zoom in or down to zoom out. A pure state machine: the caller owns the touches and the matrix.</summary>
@@ -46,6 +46,9 @@ public sealed class TapZoomGestureRecognizer
 
   /// <summary>True while a finger is down. The caller must not swap the recognizer then.</summary>
   public bool HasActivePointer => activePointerCount > 0;
+
+  /// <summary>True from the first zoom result until release, cancel, or a second finger. Other touches leave it on.</summary>
+  public bool IsZooming => state == TapZoomState.Zooming;
 
   /// <summary>A tap that happened outside the canvas, such as on a menu backdrop, counts as the first tap. It drew nothing.</summary>
   public void ArmFromExternalTap(SKPoint point, TimeSpan time)
@@ -112,7 +115,7 @@ public sealed class TapZoomGestureRecognizer
           lastPoint = point;
           var undo = undoPending;
           undoPending = false;
-          return new TapZoomResult(UndoFirstTap: undo, Scale: ScaleFor(point.Y - heldPoint.Y), Pivot: heldPoint);
+          return new TapZoomResult(UndoFirstTap: undo, Scale: ScaleFor(point.Y - heldPoint.Y), Pivot: heldPoint, IsZoom: true);
         }
 
         if (deltaX >= settings.Slop)
@@ -126,9 +129,8 @@ public sealed class TapZoomGestureRecognizer
         return TapZoomResult.Hold;
 
       case TapZoomState.Zooming when id == heldId:
-        var scale = ScaleFor(point.Y - lastPoint.Y);
         lastPoint = point;
-        return new TapZoomResult(Scale: scale, Pivot: heldPoint);
+        return new TapZoomResult(Scale: ScaleFor(point.Y - heldPoint.Y), Pivot: heldPoint, IsZoom: true);
 
       case TapZoomState.Idle:
         if (!pressMoved && Distance(point, pressStart) > settings.Slop)

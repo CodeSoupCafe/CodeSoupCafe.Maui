@@ -1,8 +1,8 @@
 namespace CodeSoupCafe.Maui.Behaviors;
 
 using System.Collections;
-using System.Reactive.Linq;
-using System.Reactive.Subjects;
+using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Signals;
 using System.Windows.Input;
 using CodeSoupCafe.Maui.Models;
 
@@ -33,7 +33,7 @@ public sealed class ScrollSettleBehavior : Behavior<ItemsView>
     typeof(ICommand),
     typeof(ScrollSettleBehavior));
 
-  private readonly Subject<ScrollPhase> phases = new();
+  private readonly Signal<ScrollPhase> phases = new();
   private readonly IDispatcher? dispatcherOverride;
   private ItemsView? itemsView;
   private ScrollSettleDetector? detector;

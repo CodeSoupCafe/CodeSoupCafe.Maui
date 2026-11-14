@@ -5,9 +5,9 @@ using global::Microsoft.Maui.Controls;
 using global::Microsoft.Maui.Graphics;
   using Splat;
   using System;
-  using System.Reactive;
-  using System.Reactive.Disposables;
-  using System.Reactive.Linq;
+  using ReactiveUI.Primitives;
+  using ReactiveUI.Primitives.Disposables;
+  using ReactiveUI.Primitives.Signals;
 
   public enum AppMessageStateType
   {
@@ -23,10 +23,10 @@ using global::Microsoft.Maui.Graphics;
       TSender? sender = null,
       TimeSpan? delay = null) where TSender : class
     {
-      return Observable.Create<Unit>(x =>
+      return Signal.Create<RxVoid>(x =>
       {
-        x.OnNext(Unit.Default);
-        return Disposable.Create(() => { });
+        x.OnNext(RxVoid.Default);
+        return Scope.Create(() => { });
       })
       .Throttle(delay.HasValue ? delay.Value : TimeSpan.FromMilliseconds(189))
       .Subscribe(x =>
@@ -61,7 +61,7 @@ using global::Microsoft.Maui.Graphics;
         messageCenterType.ToString(),
         callBackAction!);
 
-      return Disposable.Create(() => MessagingCenter.Unsubscribe<T>(subscriber, messageCenterType.ToString()));
+      return Scope.Create(() => MessagingCenter.Unsubscribe<T>(subscriber, messageCenterType.ToString()));
     }
   }
 

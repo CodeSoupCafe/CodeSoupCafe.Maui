@@ -2,7 +2,7 @@ namespace CodeSoupCafe.Maui.Drawing;
 
 using SkiaSharp;
 
-/// <summary>How the banner text and its reflection look. A TextSize of 0 fits the text to the free width.</summary>
+/// <summary>How the banner text and its reflection look. A TextSize of 0 fits the text to the free width. TextSlide is the intro slide in pixels; 0 keeps the text still.</summary>
 public sealed record ReflectionBannerStyle(
   string? Text,
   SKColor TextColor,
@@ -11,7 +11,8 @@ public sealed record ReflectionBannerStyle(
   SKColor ReflectionColor,
   byte ReflectionOpacity,
   float ReflectionBlur,
-  float ReflectionSkewX);
+  float ReflectionSkewX,
+  float TextSlide = 0);
 
 /// <summary>Draws an optional mascot and a title on a surface line, with a blurred mirror under both. Intro progress drives the fade-in.</summary>
 public static class ReflectionBannerRenderer
@@ -37,7 +38,8 @@ public static class ReflectionBannerRenderer
     var mascotRect = mascot is { CullRect: { Width: > 0, Height: > 0 } } ? MascotRect(mascot.CullRect, info.Height, surfaceY) : SKRect.Empty;
     var figures = new Figures(mascot, mascotRect, style.Text, surfaceY);
     using var font = new SKFont(SKTypeface.Default) { Edging = SKFontEdging.Antialias };
-    figures.TextX = LayoutText(info, style, mascotRect, font);
+    // The text starts left of its place and slides right as it fades in. Its glow and reflection move with it.
+    figures.TextX = LayoutText(info, style, mascotRect, font) - style.TextSlide * ReflectionIntroTimeline.TextSlide(introProgress);
 
     DrawGlow(canvas, info, figures, font, ReflectionIntroTimeline.Glow(introProgress));
     DrawContent(canvas, figures, font, style.TextColor, ReflectionIntroTimeline.ContentOpacity(introProgress), ReflectionIntroTimeline.Wash(introProgress));

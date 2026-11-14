@@ -47,9 +47,11 @@ public class NavigationMenuStrip : ContentView
   private readonly ScrollView scroll;
   private readonly Label leftChevron = Chevron(LeftChevronText, LayoutOptions.Start);
   private readonly Label rightChevron = Chevron(RightChevronText, LayoutOptions.End);
+  private readonly NavigationLinkOrderWatcher orderWatcher;
 
   public NavigationMenuStrip()
   {
+    orderWatcher = new NavigationLinkOrderWatcher(Rebuild, () => Dispatcher);
     scroll = new ScrollView { Orientation = ScrollOrientation.Horizontal, HorizontalScrollBarVisibility = ScrollBarVisibility.Never, Padding = new Thickness(8, 8, 8, 4), Content = items };
     scroll.Scrolled += (_, _) => UpdateChevrons();
     scroll.SizeChanged += (_, _) => UpdateChevrons();
@@ -94,6 +96,13 @@ public class NavigationMenuStrip : ContentView
     set => SetValue(ItemSpacingProperty, value);
   }
 
+  /// <summary>The item view for a link. Null when the link is not in Items.</summary>
+  public NavigationMenuItem? ViewFor(NavigationLink link) => items.Children.OfType<NavigationMenuItem>().FirstOrDefault(x => ReferenceEquals(x.Link, link));
+
+  /// <summary>Brings the item into view.</summary>
+  public Task ScrollToAsync(NavigationLink link, bool animate = true) =>
+    ViewFor(link) is { } item ? scroll.ScrollToAsync(item, ScrollToPosition.MakeVisible, animate) : Task.CompletedTask;
+
   /// <summary>Selects the item after the selected one. The last one stays.</summary>
   public void SelectNext() => SelectOffset(1);
 
@@ -116,7 +125,7 @@ public class NavigationMenuStrip : ContentView
 
   private void SelectOffset(int offset)
   {
-    var list = (Items ?? []).ToList();
+    var list = NavigationMenuOrder.Arrange(Items).ToList();
     if (list.Count == 0)
     {
       return;
@@ -144,6 +153,7 @@ public class NavigationMenuStrip : ContentView
 
   private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => Rebuild();
 
+  // The strip shows the links in the same pinned order as the list.
   private void Rebuild()
   {
     foreach (var item in items.Children.OfType<NavigationMenuItem>().ToList())
@@ -153,7 +163,9 @@ public class NavigationMenuStrip : ContentView
     }
 
     items.Clear();
-    foreach (var link in Items ?? [])
+    var arranged = NavigationMenuOrder.Arrange(Items);
+    orderWatcher.Watch(arranged);
+    foreach (var link in arranged)
     {
       var item = new NavigationMenuItem { Link = link, Size = CurrentSize() };
       item.Tapped += OnItemTapped;
@@ -161,6 +173,20 @@ public class NavigationMenuStrip : ContentView
     }
 
     ApplySelection();
+  }
+
+  // A detached strip lets go of its links, so a long-lived view model keeps no closed page alive. A strip attached again watches them again.
+  protected override void OnHandlerChanged()
+  {
+    base.OnHandlerChanged();
+    if (Handler is null)
+    {
+      orderWatcher.Unwatch();
+    }
+    else if (!orderWatcher.IsWatching)
+    {
+      Rebuild();
+    }
   }
 
   private NavigationMenuItemSize CurrentSize() => SizeMode == NavigationMenuSizeMode.Card ? NavigationMenuItemSize.Card : NavigationMenuItemSize.Compact;
@@ -192,8 +218,9 @@ public class NavigationMenuStrip : ContentView
       link.IsSelected = ReferenceEquals(link, SelectedItem);
     }
 
+    // A hidden strip keeps a stale width, so only a visible strip scrolls here.
     var selected = items.Children.OfType<NavigationMenuItem>().FirstOrDefault(x => ReferenceEquals(x.Link, SelectedItem));
-    if (selected is not null && scroll.Width > 0)
+    if (selected is not null && IsVisible && scroll.Width > 0)
     {
       _ = scroll.ScrollToAsync(selected, ScrollToPosition.MakeVisible, true);
     }

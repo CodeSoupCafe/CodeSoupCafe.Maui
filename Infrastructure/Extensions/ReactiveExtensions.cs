@@ -1,7 +1,7 @@
 ﻿using System;
-using System.Reactive;
-using System.Reactive.Disposables;
-using System.Reactive.Linq;
+using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Disposables;
+using ReactiveUI.Primitives.Signals;
 
 namespace CodeSoupCafe.Maui.Infrastructure.Extensions
 {
@@ -9,12 +9,12 @@ namespace CodeSoupCafe.Maui.Infrastructure.Extensions
   {
     public static TimeSpan DefaultDelayInMilliseconds = TimeSpan.FromMilliseconds(80);
 
-    public static IDisposable Debounce(this Action<Unit> action, TimeSpan? timeDelay = null)
+    public static IDisposable Debounce(this Action<RxVoid> action, TimeSpan? timeDelay = null)
     {
-      return Observable.Create<Unit>(x =>
+      return Signal.Create<RxVoid>(x =>
       {
-        x.OnNext(Unit.Default);
-        return Disposable.Create(() => { });
+        x.OnNext(RxVoid.Default);
+        return Scope.Create(() => { });
       })
       .DistinctUntilChanged()
       .Throttle(timeDelay ?? DefaultDelayInMilliseconds)

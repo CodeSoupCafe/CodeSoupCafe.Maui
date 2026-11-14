@@ -1,6 +1,7 @@
 namespace CodeSoupCafe.Maui.Controls;
 
 using System.Collections.Specialized;
+using System.Windows.Input;
 using Microsoft.Maui.Layouts;
 
 /// <summary>A vertical list of NavigationMenuItem. In Auto mode it picks Compact, Row, or Card from its own measured width. Cards wrap; the other sizes stack.</summary>
@@ -60,14 +61,29 @@ public class NavigationMenuList : ContentView
     4d,
     propertyChanged: (bindable, _, _) => ((NavigationMenuList)bindable).ApplySize());
 
+  public static readonly BindableProperty CanPinProperty = BindableProperty.Create(
+    nameof(CanPin),
+    typeof(bool),
+    typeof(NavigationMenuList),
+    false,
+    propertyChanged: (bindable, _, value) => ((NavigationMenuList)bindable).ForEachItem(item => item.CanPin = (bool)value));
+
+  public static readonly BindableProperty PinCommandProperty = BindableProperty.Create(
+    nameof(PinCommand),
+    typeof(ICommand),
+    typeof(NavigationMenuList),
+    propertyChanged: (bindable, _, value) => ((NavigationMenuList)bindable).ForEachItem(item => item.PinCommand = (ICommand?)value));
+
   private readonly ScrollView scroll;
   private readonly List<NavigationMenuItem> items = [];
+  private readonly NavigationLinkOrderWatcher orderWatcher;
   private Layout layout;
   private NavigationMenuItemSize currentSize = NavigationMenuItemSize.Row;
   private double measuredWidth = -1;
 
   public NavigationMenuList()
   {
+    orderWatcher = new NavigationLinkOrderWatcher(Rebuild, () => Dispatcher);
     layout = CreateLayout(isCard: false);
     scroll = new ScrollView { Orientation = ScrollOrientation.Vertical, VerticalScrollBarVisibility = ScrollBarVisibility.Never, Content = layout };
     Content = scroll;
@@ -125,11 +141,25 @@ public class NavigationMenuList : ContentView
     set => SetValue(ItemSpacingProperty, value);
   }
 
+  /// <summary>True shows a pin on Row and Card items. A tap on it runs PinCommand with the link.</summary>
+  public bool CanPin
+  {
+    get => (bool)GetValue(CanPinProperty);
+    set => SetValue(CanPinProperty, value);
+  }
+
+  /// <summary>Runs on a pin tap, with the link. The app sets IsPinned and PinOrder; the list then moves the item.</summary>
+  public ICommand? PinCommand
+  {
+    get => (ICommand?)GetValue(PinCommandProperty);
+    set => SetValue(PinCommandProperty, value);
+  }
+
   /// <summary>The size the items use now.</summary>
   public NavigationMenuItemSize CurrentSize => currentSize;
 
   /// <summary>The item view for a link, for example as a popover anchor. Null when the link is not in Items.</summary>
-  public VisualElement? ViewFor(NavigationLink link) => items.FirstOrDefault(x => ReferenceEquals(x.Link, link));
+  public NavigationMenuItem? ViewFor(NavigationLink link) => items.FirstOrDefault(x => ReferenceEquals(x.Link, link));
 
   /// <summary>Brings the item into view.</summary>
   public Task ScrollToAsync(NavigationLink link, bool animate = true) =>
@@ -183,7 +213,7 @@ public class NavigationMenuList : ContentView
 
   private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => Rebuild();
 
-  // The item views are rebuilt from the links; a rebuild is cheap, the list is short.
+  // The item views are rebuilt from the links in pinned order; a rebuild is cheap, the list is short.
   private void Rebuild()
   {
     foreach (var item in items)
@@ -194,15 +224,31 @@ public class NavigationMenuList : ContentView
 
     items.Clear();
     layout.Clear();
-    foreach (var link in Items ?? [])
+    var arranged = NavigationMenuOrder.Arrange(Items);
+    orderWatcher.Watch(arranged);
+    foreach (var link in arranged)
     {
-      var item = new NavigationMenuItem { Link = link, Size = currentSize, ShowTitle = ShowTitles, Margin = new Thickness(ItemSpacing / 2) };
+      var item = new NavigationMenuItem { Link = link, CardSide = CurrentCardSide(), Size = currentSize, ShowTitle = ShowTitles, CanPin = CanPin, PinCommand = PinCommand, Margin = new Thickness(ItemSpacing / 2) };
       item.Tapped += OnItemTapped;
       items.Add(item);
       layout.Add(item);
     }
 
     ApplySelection();
+  }
+
+  // A detached list lets go of its links, so a long-lived view model keeps no closed page alive. A list attached again watches them again.
+  protected override void OnHandlerChanged()
+  {
+    base.OnHandlerChanged();
+    if (Handler is null)
+    {
+      orderWatcher.Unwatch();
+    }
+    else if (!orderWatcher.IsWatching)
+    {
+      Rebuild();
+    }
   }
 
   private void OnItemTapped(object? sender, NavigationLink link)
@@ -233,7 +279,8 @@ public class NavigationMenuList : ContentView
   {
     var size = NavigationMenuSizing.Resolve(SizeMode, Width, CompactMaxWidth, CardMinWidth);
     var isCard = size == NavigationMenuItemSize.Card;
-    if (size == currentSize && isCard == layout is FlexLayout && items.All(item => item.Size == size && item.Margin.Left == ItemSpacing / 2))
+    var cardSide = CurrentCardSide();
+    if (size == currentSize && isCard == layout is FlexLayout && items.All(item => item.Size == size && item.CardSide == cardSide && item.Margin.Left == ItemSpacing / 2))
     {
       return;
     }
@@ -253,10 +300,13 @@ public class NavigationMenuList : ContentView
 
     ForEachItem(item =>
     {
+      item.CardSide = cardSide;
       item.Size = currentSize;
       item.Margin = new Thickness(ItemSpacing / 2);
     });
   }
+
+  private double CurrentCardSide() => NavigationMenuSizing.CardSideFor(Width, ItemSpacing);
 
   private void ForEachItem(Action<NavigationMenuItem> action)
   {

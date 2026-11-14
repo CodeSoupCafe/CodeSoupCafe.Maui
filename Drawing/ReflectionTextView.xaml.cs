@@ -10,12 +10,16 @@ namespace CodeSoupCafe.Maui.Drawing
   using SkiaSharp.Views.Maui;
   using SkiaSharp.Views.Maui.Controls;
   using System;
-  using System.Reactive.Linq;
-  using System.Reactive.Subjects;
+  using ReactiveUI.Primitives;
+  using ReactiveUI.Primitives.Signals;
 
   [XamlCompilation(XamlCompilationOptions.Compile)]
   public partial class ReflectionTextView : SKCanvasView
   {
+    // The defaults come first: static fields start in source order, and the properties below read them.
+    public const double DefaultTextSlideDistance = 24;
+    public static readonly uint DefaultIntroLength = (uint)Constants.ReactiveTiming.ReflectionIntroDuration.TotalMilliseconds;
+
     public static readonly BindableProperty TextAlignmentProperty = BindableProperty.Create(nameof(TextAlignmentProperty), typeof(bool), typeof(ReflectionTextView), propertyChanged: OnTextPropertyChanged);
     public static readonly BindableProperty TextColorProperty = BindableProperty.Create(nameof(TextColor), typeof(Color), typeof(ReflectionTextView), Colors.WhiteSmoke, propertyChanged: OnTextPropertyChanged);
     public static readonly BindableProperty TextProperty = BindableProperty.Create(nameof(Text), typeof(string), typeof(ReflectionTextView), propertyChanged: OnTextPropertyChanged);
@@ -26,10 +30,12 @@ namespace CodeSoupCafe.Maui.Drawing
     public static readonly BindableProperty TextSizeProperty = BindableProperty.Create(nameof(TextSize), typeof(int), typeof(ReflectionTextView), propertyChanged: OnTextPropertyChanged);
     public static readonly BindableProperty MascotSourceProperty = BindableProperty.Create(nameof(MascotSource), typeof(string), typeof(ReflectionTextView), propertyChanged: (bindable, _, _) => ((ReflectionTextView)bindable).LoadMascot());
     public static readonly BindableProperty WaitsForIntroProperty = BindableProperty.Create(nameof(WaitsForIntro), typeof(bool), typeof(ReflectionTextView), false, propertyChanged: OnTextPropertyChanged);
+    public static readonly BindableProperty TextSlideDistanceProperty = BindableProperty.Create(nameof(TextSlideDistance), typeof(double), typeof(ReflectionTextView), DefaultTextSlideDistance, propertyChanged: OnTextPropertyChanged);
+    public static readonly BindableProperty IntroLengthProperty = BindableProperty.Create(nameof(IntroLength), typeof(uint), typeof(ReflectionTextView), DefaultIntroLength);
 
     private const string IntroAnimationName = nameof(ReflectionTextView) + nameof(PlayIntro);
 
-    public readonly Subject<string> RefreshTrigger = new Subject<string>();
+    public readonly Signal<string> RefreshTrigger = new Signal<string>();
 
     private IDisposable refreshSubscription;
     private SKPicture? mascot;
@@ -110,7 +116,21 @@ namespace CodeSoupCafe.Maui.Drawing
       set => SetValue(WaitsForIntroProperty, value);
     }
 
-    /// <summary>Fades the mascot and the text in with a white glow, then reveals the reflection from the surface down.</summary>
+    /// <summary>How far left of its place the text starts the intro, in device-independent units. It slides right as it fades in. 0 keeps it still.</summary>
+    public double TextSlideDistance
+    {
+      get => (double)GetValue(TextSlideDistanceProperty);
+      set => SetValue(TextSlideDistanceProperty, value);
+    }
+
+    /// <summary>The intro length in milliseconds.</summary>
+    public uint IntroLength
+    {
+      get => (uint)GetValue(IntroLengthProperty);
+      set => SetValue(IntroLengthProperty, value);
+    }
+
+    /// <summary>Fades the mascot and the text in with a white glow, slides the text right, then reveals the reflection from the surface down.</summary>
     public void PlayIntro()
     {
       this.AbortAnimation(IntroAnimationName);
@@ -124,7 +144,7 @@ namespace CodeSoupCafe.Maui.Drawing
           introProgress = (float)progress;
           InvalidateSurface();
         },
-        length: (uint)Constants.ReactiveTiming.ReflectionIntroDuration.TotalMilliseconds,
+        length: IntroLength,
         easing: Easing.Linear,
         finished: (_, _) =>
         {
@@ -141,7 +161,9 @@ namespace CodeSoupCafe.Maui.Drawing
 
     private void OnInvalidateSurface(object sender, SKPaintSurfaceEventArgs e)
     {
-      var style = new ReflectionBannerStyle(Text, TextColor.ToSKColor(), TextSize, TextAlignment, BlurTextColor.ToSKColor(), Convert.ToByte(HorizontalBlurSize), OverallBlurSize, BlurSkewX);
+      // The canvas draws in pixels, so the slide scales by pixels per device-independent unit.
+      var pixelsPerUnit = Width > 0 ? (float)(e.Info.Width / Width) : 1f;
+      var style = new ReflectionBannerStyle(Text, TextColor.ToSKColor(), TextSize, TextAlignment, BlurTextColor.ToSKColor(), Convert.ToByte(HorizontalBlurSize), OverallBlurSize, BlurSkewX, (float)TextSlideDistance * pixelsPerUnit);
       var progress = WaitsForIntro && !introStarted ? 0 : introProgress;
       ReflectionBannerRenderer.Draw(e.Surface.Canvas, e.Info, style, mascot, progress);
     }

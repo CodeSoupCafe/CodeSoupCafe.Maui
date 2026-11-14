@@ -1,0 +1,99 @@
+using CodeSoupCafe.Maui.Controls;
+using Microsoft.Maui.Controls;
+
+namespace CodeSoupCafe.Maui.Tests.Controls;
+
+public class NavigationMenuOrderTests
+{
+  private static NavigationLink Page(string title, bool isPinned = false, int pinOrder = 0) =>
+    new() { Title = title, IsPinned = isPinned, PinOrder = pinOrder, CreateContent = () => new ContentView() };
+
+  [Fact]
+  public void NoPins_KeepsTheSourceOrder()
+  {
+    var voice = Page("Voice");
+    var data = Page("Data");
+    var about = Page("About");
+
+    NavigationMenuOrder.Arrange([voice, data, about]).Should().Equal(voice, data, about);
+  }
+
+  [Fact]
+  public void PinnedLinks_LeadByPinOrder()
+  {
+    var voice = Page("Voice");
+    var data = Page("Data", isPinned: true, pinOrder: 2);
+    var about = Page("About");
+    var recording = Page("Recording", isPinned: true, pinOrder: 1);
+
+    NavigationMenuOrder.Arrange([voice, data, about, recording]).Should().Equal(recording, data, voice, about);
+  }
+
+  [Fact]
+  public void SamePinOrder_KeepsTheSourceOrder()
+  {
+    var voice = Page("Voice", isPinned: true);
+    var data = Page("Data", isPinned: true);
+
+    NavigationMenuOrder.Arrange([voice, data]).Should().Equal(voice, data);
+  }
+
+  [Fact]
+  public void UnpinnedLinks_IgnorePinOrder()
+  {
+    var voice = Page("Voice", pinOrder: 9);
+    var data = Page("Data", pinOrder: 1);
+
+    NavigationMenuOrder.Arrange([voice, data]).Should().Equal(voice, data);
+  }
+
+  [Fact]
+  public void NoLinks_GivesAnEmptyList()
+  {
+    NavigationMenuOrder.Arrange(null).Should().BeEmpty();
+  }
+
+  [Theory]
+  [InlineData(nameof(NavigationLink.IsPinned), true)]
+  [InlineData(nameof(NavigationLink.PinOrder), true)]
+  [InlineData(nameof(NavigationLink.Title), false)]
+  [InlineData(nameof(NavigationLink.IsSelected), false)]
+  [InlineData(null, false)]
+  public void OnlyPinChanges_ChangeTheOrder(string? propertyName, bool expected)
+  {
+    NavigationMenuOrder.ChangesOrder(propertyName).Should().Be(expected);
+  }
+
+  [Fact]
+  public void Swipe_FollowsThePinnedOrder()
+  {
+    var voice = Page("Voice");
+    var data = Page("Data");
+    var about = Page("About", isPinned: true, pinOrder: 1);
+
+    NavigationMenu.NeighborWithContent([voice, data, about], about, 1).Should().BeSameAs(voice);
+    NavigationMenu.NeighborWithContent([voice, data, about], voice, -1).Should().BeSameAs(about);
+  }
+
+  [Fact]
+  public void WithParameter_KeepsThePin()
+  {
+    var about = Page("About", isPinned: true, pinOrder: 3);
+
+    var copy = about.WithParameter("x");
+
+    copy.IsPinned.Should().BeTrue();
+    copy.PinOrder.Should().Be(3);
+  }
+
+  [Theory]
+  [InlineData(true, NavigationMenuItemSize.Row, true)]
+  [InlineData(true, NavigationMenuItemSize.Card, true)]
+  [InlineData(true, NavigationMenuItemSize.Compact, false)]
+  [InlineData(false, NavigationMenuItemSize.Row, false)]
+  [InlineData(false, NavigationMenuItemSize.Card, false)]
+  public void Pin_ShowsOnlyOnRowsAndCardsThatCanPin(bool canPin, NavigationMenuItemSize size, bool expected)
+  {
+    NavigationMenuItem.ShowsPin(canPin, size).Should().Be(expected);
+  }
+}

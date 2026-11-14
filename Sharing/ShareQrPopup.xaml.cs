@@ -3,6 +3,7 @@ namespace CodeSoupCafe.Maui.Sharing;
 using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Extensions;
 using CommunityToolkit.Maui.Views;
+using ReactiveUI.Primitives;
 
 /// <summary>The share popup. Show it with <see cref="ShowAsync"/>; it closes on the close button or a tap outside.</summary>
 public partial class ShareQrPopup : Popup

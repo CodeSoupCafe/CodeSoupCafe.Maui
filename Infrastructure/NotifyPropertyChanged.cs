@@ -1,8 +1,9 @@
 namespace CodeSoupCafe.Maui.Infrastructure;
 
 using System.ComponentModel;
-using System.Reactive.Linq;
 using System.Runtime.CompilerServices;
+using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Signals;
 
 public abstract class NotifyPropertyChanged : INotifyPropertyChanged
 {
@@ -31,7 +32,7 @@ public abstract class NotifyPropertyChanged : INotifyPropertyChanged
 
     public IObservable<string> WhenPropertyChanged
     {
-        get => Observable
+        get => Signal
             .FromEventPattern<PropertyChangedEventHandler, PropertyChangedEventArgs>(
                 h => PropertyChanged += h,
                 h => PropertyChanged -= h)

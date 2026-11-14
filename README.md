@@ -1,6 +1,6 @@
 # CodeSoupCafe.Maui
 
-![CodeSoupCafe console banner](assets/banner.svg)
+![CodeSoupCafe, LLC console banner](assets/banner.svg)
 
 Reusable .NET MAUI controls for SurfaceBurnCalc and free-friend.
 
@@ -66,6 +66,21 @@ The switch shows `Header` and the list. A link with `CreateContent` set is a pag
         <drawing:ReflectionTextView Text="My App" />
       </controls:NavigationMenu.Header>
     </controls:NavigationMenu>
+
+The move. On a tap, the header slides up and away with the list while the items fly into the strip. The content is built after the items land, and it rises into place as it fades in. Back does the reverse. In a drawer, such as a Shell flyout, a sideways drag on the strip or the content scrolls or swipes, and the drawer stays open. A drag on the list still closes the drawer.
+
+Narrow screens. Set `ShowsContentInPlace="False"` to keep the list on a tap on a link with content. The menu then raises `ContentRequested` with the link, and the app shows the content somewhere else, such as on a page. A change to false shows the list again. On that page, a second `NavigationMenu` can show the strip and the content. Set its `BackCommand` to leave the page: the back arrow runs it, and a second tap on the selected item does nothing.
+
+    <controls:NavigationMenu ShowsContentInPlace="{Binding IsWide}" ContentRequested="OnContentRequested" />
+    <controls:NavigationMenu Items="{Binding Tabs}" BackLink="{Binding Back}" BackCommand="{Binding LeavePageCommand}" />
+
+Pins. Set `CanPin="True"` to show a pin on Row and Card items. Compact items and the strip show no pin. The pin is faded on an unpinned link and solid on a pinned link. A tap on the pin runs `PinCommand` with the link, and the item tap does not run. The app sets `IsPinned` and `PinOrder` and stores them. The list and the strip then show pinned links first, by `PinOrder`, then the other links in source order (`NavigationMenuOrder.Arrange`). A swipe follows the same order.
+
+    <controls:NavigationMenu Items="{Binding MenuItems}" CanPin="True" PinCommand="{Binding TogglePinCommand}" />
+
+Banner. `ReflectionTextView` draws an optional mascot (`MascotSource`) and a title on a surface line, with a blurred mirror under both. `PlayIntro()` fades the mascot and the text in with a white glow. The text slides gently from left to right as it fades in, and its glow and reflection move with it. Then the reflection shows from the surface line down. `TextSlideDistance` sets how far left the text starts, in device-independent units (default 24, 0 keeps it still). `IntroLength` sets the intro length in milliseconds (default 1600). `WaitsForIntro="True"` keeps the view empty until `PlayIntro` runs. Call `PlayIntro` the first time the side panel opens.
+
+    <drawing:ReflectionTextView MascotSource="mascot.svg" Text="My App" WaitsForIntro="True" TextSlideDistance="32" IntroLength="1800" />
 
 ## Popover menu
 
@@ -160,7 +175,7 @@ The library has a plain `net10.0` target for these tests. It has no platform cod
 
 The AAL requires visible credit. Each time an app that uses this library starts, it must show this information in a prominent place, such as a splash screen or banner:
 
-- Name: CodeSoupCafe
+- Name: CodeSoupCafe, LLC
 - Professional identification: Developer of CodeSoupCafe.Maui controls
 - URL: https://github.com/codesoupcafe/CodeSoupCafe.Maui
 

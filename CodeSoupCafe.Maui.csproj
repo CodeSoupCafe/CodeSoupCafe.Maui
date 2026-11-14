@@ -19,8 +19,10 @@
 
 		<RootNamespace>CodeSoupCafe.Maui</RootNamespace>
 		<AssemblyName>CodeSoupCafe.Maui</AssemblyName>
-		<Version>3.0.6</Version>
-		<Authors>CodeSoupCafe</Authors>
+		<Version>3.0.13</Version>
+		<Authors>CodeSoupCafe, LLC</Authors>
+		<Company>CodeSoupCafe, LLC</Company>
+		<Copyright>Copyright (c) 2026 CodeSoupCafe, LLC</Copyright>
 		<Description>Reusable MAUI controls: one navigation menu item (list, strip, popover), gallery, SVG icon, snapshot canvas, a scroll settle gate for lists, shared infrastructure, and touch drawing</Description>
 		<!-- The moved Infrastructure code still uses obsolete MAUI APIs such as ViewCell and Device. -->
 		<NoWarn>$(NoWarn);CS0618</NoWarn>
@@ -36,7 +38,7 @@
 		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
 		<PackageReference Include="CommunityToolkit.Maui" Version="13.0.0" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
-		<PackageReference Include="System.Reactive" Version="6.0.1" />
+		<!-- No System.Reactive: its System.ObservableExtensions clashes with ReactiveUI.Primitives in apps. -->
 		<PackageReference Include="ReactiveUI" Version="26.0.1" />
 		<PackageReference Include="ReactiveUI.Maui" Version="26.0.1" />
 		<PackageReference Include="ReactiveUI.SourceGenerators" Version="4.2.0" PrivateAssets="all" />

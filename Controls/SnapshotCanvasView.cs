@@ -1,6 +1,6 @@
 namespace CodeSoupCafe.Maui.Controls;
 
-using System.Reactive.Linq;
+using ReactiveUI.Primitives;
 using CodeSoupCafe.Maui.Behaviors;
 using CodeSoupCafe.Maui.Models;
 using SkiaSharp;

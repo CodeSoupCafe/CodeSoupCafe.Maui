@@ -1,5 +1,6 @@
 using CodeSoupCafe.Maui.Behaviors;
 using CodeSoupCafe.Maui.Models;
+using ReactiveUI.Primitives;
 
 namespace CodeSoupCafe.Maui.Tests.Behaviors;
 

@@ -5,7 +5,9 @@ using global::Android.Content;
 using global::Android.Widget;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
+using AndroidX.DrawerLayout.Widget;
 using AndroidView = global::Android.Views.View;
+using GravityFlags = global::Android.Views.GravityFlags;
 using MotionEvent = global::Android.Views.MotionEvent;
 using MotionEventActions = global::Android.Views.MotionEventActions;
 using ViewGroup = global::Android.Views.ViewGroup;
@@ -43,6 +45,11 @@ public class TabSwipeViewGroup : ContentViewGroup
       case MotionEventActions.Down:
         downRawX = motionEvent.RawX;
         downRawY = motionEvent.RawY;
+        if (CrossPlatformLayout is TabSwipeHost { ClaimsDrawerDrags: true })
+        {
+          ClaimFromOpenDrawer(this);
+        }
+
         // A text box or a sideways scroller owns its horizontal drags.
         isTracking = !OwnsHorizontalDrag(this, (int)downRawX, (int)downRawY);
         break;
@@ -72,6 +79,32 @@ public class TabSwipeViewGroup : ContentViewGroup
 
     return handled;
   }
+
+  /// <summary>Asks the drawer that holds the view open to leave this touch alone. The flag lasts until the finger lifts. A view in a drawer's main content claims nothing.</summary>
+  private static void ClaimFromOpenDrawer(AndroidView view)
+  {
+    var child = view;
+    for (var parent = view.Parent; parent is AndroidView parentView; parent = parentView.Parent)
+    {
+      if (parentView is DrawerLayout drawer)
+      {
+        // IsDrawerOpen throws for the main content, so the side gravity is checked first.
+        if (IsDrawerView(child) && drawer.IsDrawerOpen(child))
+        {
+          drawer.RequestDisallowInterceptTouchEvent(true);
+        }
+
+        return;
+      }
+
+      child = parentView;
+    }
+  }
+
+  /// <summary>True for a drawer child that slides in from a side. The main content has no side gravity.</summary>
+  private static bool IsDrawerView(AndroidView child) =>
+    child.LayoutParameters is DrawerLayout.LayoutParams layoutParameters
+      && (layoutParameters.Gravity & (int)GravityFlags.HorizontalGravityMask) is (int)GravityFlags.Left or (int)GravityFlags.Right;
 
   /// <summary>True when a visible text box, or a view that can scroll sideways, sits under the screen point.</summary>
   private static bool OwnsHorizontalDrag(ViewGroup group, int rawX, int rawY)

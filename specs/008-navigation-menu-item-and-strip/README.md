@@ -139,6 +139,17 @@ User decisions: content shows in place in the panel, folded and unfolded. The pa
 - [x] BurnCalc: `NavigationAdapter.Push` closes the side panel first, so a page opened from panel content does not land behind the panel.
 - [ ] User: pack 3.0.6, build, and check on the Fold.
 
+### Slice: move animation, back arrow, panel stays open (3.0.10, 2026-11-13)
+
+User request: the change from cards to the strip moves each item into its new size and place. No Charts link; an arrow goes back to the cards. A link that leaves the app does not close the panel. Only the user closes it, or a close button at the top right of the large view.
+
+- [x] `NavigationMenu`: on a change between cards and strip, copies of the items fly from the old bounds to the new ones (`MoveFrom`, static, tested), then the real items show. The arriving content or header fades in. A tap during a move ends it first. `AnimateTransitions` (default true) turns it off; `TransitionLength` is 250 ms.
+- [x] `NavigationMenu.BackLink`: the look of a fixed arrow left of the strip. A tap shows the cards again.
+- [x] `NavigationMenuStrip.ViewFor` and `ScrollToAsync`. A hidden strip does not start its own scroll. `NavigationMenuList.ViewFor` returns `NavigationMenuItem`.
+- [x] Tests: `NavigationMenuMoveTests` (4). 33 menu tests pass.
+- [x] BurnCalc: Charts link removed. Feedback, Store listing, and Privacy options no longer close the panel. A Feedback page push still closes it, so the page is not behind the panel. The banner has a close item (`IconClose`, `InvertedIcon`) at the top right. `AnimateTransitions` follows `EnableAnimations`.
+- [ ] User: build 3.0.10 and check on the Fold.
+
 ## Out of scope
 
 - free-friend code changes. 006 owns them.

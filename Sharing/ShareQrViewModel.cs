@@ -1,19 +1,19 @@
 namespace CodeSoupCafe.Maui.Sharing;
 
 using CodeSoupCafe.Maui.Infrastructure.Resources;
-using System.Reactive.Disposables;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.ApplicationModel.DataTransfer;
 using Microsoft.Maui.Storage;
 using ReactiveUI;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Disposables;
 
 /// <summary>Drives the share popup: the QR code, "Share QR code" and "Share as file".</summary>
 public sealed class ShareQrViewModel : ReactiveObject, IDisposable
 {
   private readonly ShareQrRequest request;
-  private readonly CompositeDisposable disposables = [];
+  private readonly MultipleDisposable disposables = new();
 
   private ShareQrViewModel(ShareQrRequest request, byte[]? qrCodePng, ILogger<ShareQrViewModel>? logger)
   {

@@ -8,7 +8,7 @@ using CodeSoupCafe.Maui.Infrastructure.Messaging;
 using CodeSoupCafe.Maui.Models;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.Reactive;
+using ReactiveUI.Primitives;
 using System.Windows.Input;
 
 public class ItemGalleryViewModel : NotifyPropertyChanged, IDisposable
@@ -264,7 +264,7 @@ public class ItemGalleryViewModel : NotifyPropertyChanged, IDisposable
     refreshImagesFromScroll?.Dispose();
     refreshImagesFromScroll = null;
 
-    var tempAction = new Action<Unit>((x) =>
+    var tempAction = new Action<RxVoid>((x) =>
     {
       if (lastScrollValue == e.VerticalDelta)
         _ = GlobalBroadcaster.Broadcast(AppMessageStateType.ImageLoadingState, new ImageLoadingState(ImageLoadingType.ForceRedraw));
@@ -279,7 +279,7 @@ public class ItemGalleryViewModel : NotifyPropertyChanged, IDisposable
       refreshFromScroll?.Dispose();
       refreshFromScroll = null;
 
-      var tempAction2 = new Action<Unit>((x) =>
+      var tempAction2 = new Action<RxVoid>((x) =>
       {
         if (refreshFromScroll == null)
           return;

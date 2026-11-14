@@ -67,7 +67,7 @@ public class TapZoomGestureRecognizerTests
   }
 
   [Fact]
-  public void LaterMoves_ScaleByTheStepSinceTheLastMove()
+  public void LaterMoves_ScaleByTheTotalSinceThePress()
   {
     var recognizer = AfterTap();
     recognizer.Press(2, Origin, At(200), true);
@@ -76,7 +76,35 @@ public class TapZoomGestureRecognizerTests
     var result = recognizer.Move(2, new SKPoint(100, 70));
 
     result.UndoFirstTap.Should().BeFalse("undo runs once");
-    result.Scale.Should().BeApproximately(MathF.Pow(1.01f, 10), 0.0001f);
+    result.Scale.Should().BeApproximately(MathF.Pow(1.01f, 30), 0.0001f);
+  }
+
+  [Fact]
+  public void SlideBackToThePress_IsStillAZoomAtScaleOne()
+  {
+    var recognizer = AfterTap();
+    recognizer.Press(2, Origin, At(200), true);
+    recognizer.Move(2, new SKPoint(100, 80));
+
+    var result = recognizer.Move(2, Origin);
+
+    result.IsZoom.Should().BeTrue("the caller must reset to the start matrix");
+    result.Scale.Should().BeApproximately(1, 0.0001f);
+  }
+
+  [Fact]
+  public void IsZooming_StaysOnForOtherPointersAndEndsOnRelease()
+  {
+    var recognizer = AfterTap();
+    recognizer.Press(2, Origin, At(200), true);
+    recognizer.IsZooming.Should().BeFalse("armed is not zooming yet");
+
+    recognizer.Move(2, new SKPoint(100, 80));
+    recognizer.Move(7, new SKPoint(10, 10));
+    recognizer.IsZooming.Should().BeTrue("a move from another pointer does not end the slide");
+
+    recognizer.Release(2, At(600));
+    recognizer.IsZooming.Should().BeFalse();
   }
 
   [Fact]

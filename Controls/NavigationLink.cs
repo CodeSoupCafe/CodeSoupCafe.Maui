@@ -32,6 +32,14 @@ public partial class NavigationLink : ObservableObject
   [ObservableProperty]
   private bool isSelected;
 
+  /// <summary>True puts the link ahead of the unpinned links. The app sets it and stores it.</summary>
+  [ObservableProperty]
+  private bool isPinned;
+
+  /// <summary>The place among the pinned links, lowest first. Unpinned links ignore it.</summary>
+  [ObservableProperty]
+  private int pinOrder;
+
   /// <summary>Builds the view a NavigationMenu shows in place for this link. Null: the link only runs its command.</summary>
   [ObservableProperty]
   private Func<View>? createContent;
@@ -60,6 +68,8 @@ public partial class NavigationLink : ObservableObject
     CommandParameter = parameter,
     AutomationId = AutomationId,
     IsSelected = IsSelected,
+    IsPinned = IsPinned,
+    PinOrder = PinOrder,
     CreateContent = CreateContent,
   };
 

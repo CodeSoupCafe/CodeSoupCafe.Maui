@@ -5,8 +5,8 @@ namespace CodeSoupCafe.Maui.Infrastructure.Threading
   using System.Collections.Concurrent;
   using System.Collections.Generic;
   using System.Globalization;
-  using System.Reactive.Linq;
-  using System.Reactive.Subjects;
+  using ReactiveUI.Primitives;
+  using ReactiveUI.Primitives.Signals;
   using System.Threading;
   using System.Threading.Tasks;
   using Utils;
@@ -17,16 +17,16 @@ using Microsoft.Maui.Graphics;
   // PERF: Split tÏo individual loaders?
   public class QueuedTaskPrioritizer : IDataLoader, IDisposable
   {
-    private readonly Subject<Action> dataTaskChanged =
-      new Subject<Action>();
+    private readonly Signal<Action> dataTaskChanged =
+      new Signal<Action>();
 
-    private readonly Subject<bool> pausedStateChanged =
-      new Subject<bool>();
+    private readonly Signal<bool> pausedStateChanged =
+      new Signal<bool>();
 
     private readonly ConcurrentDictionary<string, Action> queuedActions = new ConcurrentDictionary<string, Action>();
 
-    private readonly Subject<Action> uiTaskChanged =
-      new Subject<Action>();
+    private readonly Signal<Action> uiTaskChanged =
+      new Signal<Action>();
 
     private IDisposable dataTaskChangedSubscription;
 
@@ -158,14 +158,14 @@ using Microsoft.Maui.Graphics;
     private void SetUiDataLoaderSubscription()
     {
       uiTaskChangedSubscription = UiTaskChanged
-        .Buffer(TimeSpan.FromMilliseconds(Constants.UiDataLoaderBufferInMilliseconds))
+        .Slice(TimeSpan.FromMilliseconds(Constants.UiDataLoaderBufferInMilliseconds))
         .Subscribe(ExecuteUiUpdates);
     }
 
     private void SetDataLoaderSubscription()
     {
       dataTaskChangedSubscription = DataTaskChanged
-        .Buffer(TimeSpan.FromMilliseconds(Constants.DataLoaderBufferInMilliseconds))
+        .Slice(TimeSpan.FromMilliseconds(Constants.DataLoaderBufferInMilliseconds))
         .Subscribe(ExecuteDataUpdates);
     }
 

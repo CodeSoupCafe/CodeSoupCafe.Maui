@@ -2,9 +2,11 @@ namespace CodeSoupCafe.Maui.Controls;
 
 using System.Windows.Input;
 
-/// <summary>Header and list until a link with content is picked. Then a strip at the top and that link's content under it. A swipe on the content moves to the neighbor link with content.</summary>
+/// <summary>Header and list until a link with content is picked. Then a strip at the top, with the content under it. A swipe goes to the next link with content.</summary>
 public class NavigationMenu : ContentView
 {
+  public const uint TransitionLength = 250;
+
   public static readonly BindableProperty ItemsProperty = BindableProperty.Create(
     nameof(Items),
     typeof(IEnumerable<NavigationLink>),
@@ -23,6 +25,18 @@ public class NavigationMenu : ContentView
     typeof(View),
     typeof(NavigationMenu),
     propertyChanged: (bindable, _, value) => ((NavigationMenu)bindable).headerHost.Content = (View?)value);
+
+  public static readonly BindableProperty BackLinkProperty = BindableProperty.Create(
+    nameof(BackLink),
+    typeof(NavigationLink),
+    typeof(NavigationMenu),
+    propertyChanged: (bindable, _, value) => ((NavigationMenu)bindable).OnBackLinkChanged((NavigationLink?)value));
+
+  public static readonly BindableProperty AnimateTransitionsProperty = BindableProperty.Create(
+    nameof(AnimateTransitions),
+    typeof(bool),
+    typeof(NavigationMenu),
+    true);
 
   private static readonly BindablePropertyKey IsCollapsedPropertyKey = BindableProperty.CreateReadOnly(
     nameof(IsCollapsed),
@@ -47,28 +61,79 @@ public class NavigationMenu : ContentView
     NavigationMenuSizing.DefaultCardMinWidth,
     propertyChanged: (bindable, _, value) => ((NavigationMenu)bindable).list.CardMinWidth = (double)value);
 
+  public static readonly BindableProperty CanPinProperty = BindableProperty.Create(
+    nameof(CanPin),
+    typeof(bool),
+    typeof(NavigationMenu),
+    false,
+    propertyChanged: (bindable, _, value) => ((NavigationMenu)bindable).list.CanPin = (bool)value);
+
+  public static readonly BindableProperty PinCommandProperty = BindableProperty.Create(
+    nameof(PinCommand),
+    typeof(ICommand),
+    typeof(NavigationMenu),
+    propertyChanged: (bindable, _, value) => ((NavigationMenu)bindable).list.PinCommand = (ICommand?)value);
+
+  public static readonly BindableProperty ShowsContentInPlaceProperty = BindableProperty.Create(
+    nameof(ShowsContentInPlace),
+    typeof(bool),
+    typeof(NavigationMenu),
+    true,
+    propertyChanged: (bindable, _, value) => ((NavigationMenu)bindable).OnShowsContentInPlaceChanged((bool)value));
+
+  public static readonly BindableProperty BackCommandProperty = BindableProperty.Create(
+    nameof(BackCommand),
+    typeof(ICommand),
+    typeof(NavigationMenu));
+
+  // The content starts this far below its place and rises as it fades in.
+  private const double ContentRise = 16;
+
   private readonly ContentView headerHost = new();
   private readonly NavigationMenuList list = new() { SizeMode = NavigationMenuSizeMode.Auto, SelectionMode = SelectionMode.None, VerticalOptions = LayoutOptions.Fill };
-  private readonly NavigationMenuStrip strip = new() { SizeMode = NavigationMenuSizeMode.Compact, SelectionMode = SelectionMode.None, IsVisible = false };
-  private readonly TabSwipeHost swipeHost = new() { IsVisible = false, VerticalOptions = LayoutOptions.Fill };
-  // Row 0 holds the header or the strip; row 1 holds the list or the content. Only one of each pair is visible.
-  private readonly Grid root = new() { RowDefinitions = [new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star)] };
+  private readonly NavigationMenuStrip strip = new() { SizeMode = NavigationMenuSizeMode.Compact, SelectionMode = SelectionMode.None };
+  private readonly NavigationMenuItem backItem = new() { Size = NavigationMenuItemSize.Compact, ShowTitle = false, VerticalOptions = LayoutOptions.Center, Margin = new Thickness(8, 8, 0, 4), IsVisible = false };
+  // The back item stays put; the strip scrolls beside it.
+  private readonly Grid stripBar = new() { ColumnDefinitions = [new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star)] };
+  private readonly ContentView contentHost = new() { VerticalOptions = LayoutOptions.Fill };
+  // The header and the list. It slides up and away when a link's content shows.
+  private readonly Grid expandedLayer = new() { RowDefinitions = [new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star)] };
+  // The strip bar and the content. It holds the strip too, so a drag on the strip never closes a drawer.
+  private readonly TabSwipeHost collapsedLayer = new() { IsVisible = false, VerticalOptions = LayoutOptions.Fill, ClaimsDrawerDrags = true };
+  // Both layers share one cell, so a change of layer never changes a row height.
+  private readonly Grid root = new();
+  // Copies of the items fly here between the cards and the strip, above everything and never hit by a touch.
+  private readonly AbsoluteLayout overlay = new() { InputTransparent = true };
+  private readonly List<NavigationMenuItem> ghosts = [];
+  private NavigationLink? shownLink;
+  private int transitionVersion;
 
   public NavigationMenu()
   {
     list.ItemTapped += (_, link) => OnLinkTapped(link);
     strip.ItemTapped += (_, link) => OnLinkTapped(link);
-    strip.SetBinding(NavigationMenuStrip.SelectedItemProperty, new Binding(nameof(SelectedItem), source: this));
-    swipeHost.SwipeLeftCommand = new Command(() => SelectedItem = NeighborWithContent(Items, SelectedItem, 1));
-    swipeHost.SwipeRightCommand = new Command(() => SelectedItem = NeighborWithContent(Items, SelectedItem, -1));
+    backItem.Tapped += (_, _) => OnBackTapped();
+    collapsedLayer.SwipeLeftCommand = new Command(() => SelectedItem = NeighborWithContent(Items, SelectedItem, 1));
+    collapsedLayer.SwipeRightCommand = new Command(() => SelectedItem = NeighborWithContent(Items, SelectedItem, -1));
     ExpandCommand = new Command(() => SelectedItem = null);
-    root.Add(headerHost, 0, 0);
-    root.Add(strip, 0, 0);
-    root.Add(list, 0, 1);
-    root.Add(swipeHost, 0, 1);
-    Content = root;
+    stripBar.Add(backItem, 0);
+    stripBar.Add(strip, 1);
+    expandedLayer.Add(headerHost, 0, 0);
+    expandedLayer.Add(list, 0, 1);
+    collapsedLayer.Content = new Grid
+    {
+      RowDefinitions = [new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star)],
+      Children = { stripBar, contentHost },
+    };
+    Grid.SetRow(contentHost, 1);
+    root.Add(expandedLayer);
+    root.Add(collapsedLayer);
+    Content = new Grid { Children = { root, overlay } };
     ApplyCollapsed();
   }
+
+  /// <summary>Runs on a tap on a link with content while <see cref="ShowsContentInPlace"/> is false. The app shows the content somewhere else, such as a page.</summary>
+  public event EventHandler<NavigationLink>? ContentRequested;
 
   public IEnumerable<NavigationLink>? Items
   {
@@ -88,6 +153,20 @@ public class NavigationMenu : ContentView
   {
     get => (View?)GetValue(HeaderProperty);
     set => SetValue(HeaderProperty, value);
+  }
+
+  /// <summary>The look of the arrow left of the strip. A tap shows the header and the full list again. Null hides it.</summary>
+  public NavigationLink? BackLink
+  {
+    get => (NavigationLink?)GetValue(BackLinkProperty);
+    set => SetValue(BackLinkProperty, value);
+  }
+
+  /// <summary>True moves the items between the cards and the strip. False swaps them at once.</summary>
+  public bool AnimateTransitions
+  {
+    get => (bool)GetValue(AnimateTransitionsProperty);
+    set => SetValue(AnimateTransitionsProperty, value);
   }
 
   /// <summary>True while a link's content shows under the strip.</summary>
@@ -111,13 +190,65 @@ public class NavigationMenu : ContentView
     set => SetValue(CardMinWidthProperty, value);
   }
 
+  /// <summary>True shows a pin on the expanded list's Row and Card items. The strip shows no pin.</summary>
+  public bool CanPin
+  {
+    get => (bool)GetValue(CanPinProperty);
+    set => SetValue(CanPinProperty, value);
+  }
+
+  /// <summary>Runs on a pin tap, with the link. The app sets IsPinned and PinOrder and stores them.</summary>
+  public ICommand? PinCommand
+  {
+    get => (ICommand?)GetValue(PinCommandProperty);
+    set => SetValue(PinCommandProperty, value);
+  }
+
+  /// <summary>True shows a link's content under the strip. False keeps the list and raises <see cref="ContentRequested"/>, for a narrow screen that shows content on a page. A change to false shows the list again.</summary>
+  public bool ShowsContentInPlace
+  {
+    get => (bool)GetValue(ShowsContentInPlaceProperty);
+    set => SetValue(ShowsContentInPlaceProperty, value);
+  }
+
+  /// <summary>Runs on a tap on the back arrow in place of showing the list, such as on a page that shows one link's content and leaves on back. Null shows the list.</summary>
+  public ICommand? BackCommand
+  {
+    get => (ICommand?)GetValue(BackCommandProperty);
+    set => SetValue(BackCommandProperty, value);
+  }
+
   /// <summary>Shows the header and the full list again.</summary>
   public ICommand ExpandCommand { get; }
+
+  /// <summary>What a tap on the link does. A link without content only runs its command, which the item does. A menu that cannot expand ignores a second tap.</summary>
+  public static NavigationMenuTapAction ActionForTap(NavigationLink link, NavigationLink? selected, bool showsContentInPlace, bool canExpand = true)
+  {
+    if (!link.HasContent)
+    {
+      return NavigationMenuTapAction.None;
+    }
+
+    if (!showsContentInPlace)
+    {
+      return NavigationMenuTapAction.RequestContent;
+    }
+
+    if (!ReferenceEquals(link, selected))
+    {
+      return NavigationMenuTapAction.Select;
+    }
+
+    return canExpand ? NavigationMenuTapAction.Expand : NavigationMenuTapAction.None;
+  }
+
+  /// <summary>How far the header moves up while the content shows: its full height, so it leaves the top as the strip arrives.</summary>
+  public static double HeaderShiftFor(double headerHeight) => -Math.Max(headerHeight, 0);
 
   /// <summary>The next link with content in the direction, skipping links that only run a command. The current link when there is none.</summary>
   public static NavigationLink? NeighborWithContent(IEnumerable<NavigationLink>? items, NavigationLink? current, int direction)
   {
-    var links = (items ?? []).ToList();
+    var links = NavigationMenuOrder.Arrange(items).ToList();
     var index = current is null ? (direction > 0 ? -1 : links.Count) : links.IndexOf(current);
     for (var next = index + Math.Sign(direction); next >= 0 && next < links.Count; next += Math.Sign(direction))
     {
@@ -130,35 +261,324 @@ public class NavigationMenu : ContentView
     return current;
   }
 
+  /// <summary>The start offset and scale that put an item laid out at target over source, centered, keeping its shape. Anchor is the top left.</summary>
+  public static (double TranslationX, double TranslationY, double Scale) MoveFrom(Rect source, Rect target)
+  {
+    if (target.Width <= 0 || target.Height <= 0)
+    {
+      return (0, 0, 1);
+    }
+
+    var scale = Math.Min(source.Width / target.Width, source.Height / target.Height);
+    var x = source.X + ((source.Width - (target.Width * scale)) / 2) - target.X;
+    var y = source.Y + ((source.Height - (target.Height * scale)) / 2) - target.Y;
+    return (x, y, scale);
+  }
+
+  // The view's bounds in the ancestor's space, with scroll offsets taken off.
+  private static Rect BoundsIn(VisualElement view, VisualElement ancestor)
+  {
+    double x = 0, y = 0;
+    for (var current = view; current is not null && !ReferenceEquals(current, ancestor); current = current.Parent as VisualElement)
+    {
+      x += current.X + current.TranslationX;
+      y += current.Y + current.TranslationY;
+      if (current.Parent is ScrollView scroll)
+      {
+        x -= scroll.ScrollX;
+        y -= scroll.ScrollY;
+      }
+    }
+
+    return new Rect(x, y, view.Width, view.Height);
+  }
+
+  // A view never shown waits for its first size. The yield lets its siblings finish the same layout pass.
+  private static async Task WhenLaidOutAsync(VisualElement view)
+  {
+    if (view.Width <= 0 || view.Height <= 0)
+    {
+      var sized = new TaskCompletionSource();
+      void OnSized(object? sender, EventArgs e)
+      {
+        if (view.Width > 0 && view.Height > 0)
+        {
+          view.SizeChanged -= OnSized;
+          sized.TrySetResult();
+        }
+      }
+
+      view.SizeChanged += OnSized;
+      await sized.Task;
+    }
+
+    await Task.Yield();
+  }
+
   private void OnItemsChanged(IEnumerable<NavigationLink>? items)
   {
     list.Items = items;
     strip.Items = items;
   }
 
-  // A link with content selects; a second tap on the selected link expands. A link without content only runs its command.
+  private void OnBackLinkChanged(NavigationLink? link)
+  {
+    backItem.Link = link;
+    backItem.IsVisible = link is not null;
+  }
+
   private void OnLinkTapped(NavigationLink link)
   {
-    if (!link.HasContent)
+    // A menu with a BackCommand leaves on back, so it never shows its list.
+    switch (ActionForTap(link, SelectedItem, ShowsContentInPlace, canExpand: BackCommand is null))
+    {
+      case NavigationMenuTapAction.Select:
+        SelectedItem = link;
+        break;
+      case NavigationMenuTapAction.Expand:
+        SelectedItem = null;
+        break;
+      case NavigationMenuTapAction.RequestContent:
+        ContentRequested?.Invoke(this, link);
+        break;
+    }
+  }
+
+  private void OnBackTapped()
+  {
+    if (BackCommand is not { } back)
+    {
+      SelectedItem = null;
+      return;
+    }
+
+    if (back.CanExecute(null))
+    {
+      back.Execute(null);
+    }
+  }
+
+  private void OnShowsContentInPlaceChanged(bool showsContentInPlace)
+  {
+    if (!showsContentInPlace)
+    {
+      SelectedItem = null;
+    }
+  }
+
+  // A change between the cards and the strip moves the items. A change inside the strip only swaps the content.
+  private void OnSelectedItemChanged(NavigationLink? selected)
+  {
+    var collapse = selected?.HasContent == true;
+    var moves = collapse != IsCollapsed && AnimateTransitions && Width > 0;
+    var sources = moves ? ItemBounds(onStrip: IsCollapsed) : [];
+    StopTransition();
+    // The strip is still hidden here, so it does not start its own scroll.
+    strip.SelectedItem = selected;
+    if (!moves)
+    {
+      IsCollapsed = collapse;
+      ApplyCollapsed();
+      ShowContent();
+      return;
+    }
+
+    var headerShift = HeaderShiftFor(headerHost.Height);
+    list.Opacity = 0;
+    stripBar.Opacity = 0;
+    if (collapse)
+    {
+      contentHost.Opacity = 0;
+    }
+    else
+    {
+      headerHost.Opacity = 0;
+      headerHost.TranslationY = headerShift;
+    }
+
+    IsCollapsed = collapse;
+    // Both layers show during the move: the leaving one animates out over the arriving one.
+    expandedLayer.IsVisible = true;
+    collapsedLayer.IsVisible = true;
+    _ = MoveItemsAsync(sources, collapse, headerShift);
+  }
+
+  // The selected link's content shows under the strip. The list shows none, so a kept view is free to move to a new parent.
+  private void ShowContent()
+  {
+    var link = IsCollapsed ? SelectedItem : null;
+    if (ReferenceEquals(link, shownLink))
     {
       return;
     }
 
-    SelectedItem = ReferenceEquals(link, SelectedItem) ? null : link;
+    shownLink = link;
+    contentHost.Content = link?.CreateContent?.Invoke();
   }
 
-  private void OnSelectedItemChanged(NavigationLink? selected)
+  // Only items in view fly. An item scrolled out of view just shows at the end.
+  private Dictionary<NavigationLink, Rect> ItemBounds(bool onStrip)
   {
-    swipeHost.Content = selected?.CreateContent?.Invoke();
-    IsCollapsed = swipeHost.Content is not null;
+    var bounds = new Dictionary<NavigationLink, Rect>();
+    var visible = new Rect(0, 0, root.Width, root.Height);
+    foreach (var link in Items ?? [])
+    {
+      if (ItemView(link, onStrip) is { Width: > 0, Height: > 0 } item && BoundsIn(item, root) is var itemBounds && itemBounds.IntersectsWith(visible))
+      {
+        bounds[link] = itemBounds;
+      }
+    }
+
+    return bounds;
   }
 
+  private NavigationMenuItem? ItemView(NavigationLink link, bool onStrip) => onStrip ? strip.ViewFor(link) : list.ViewFor(link);
+
+  // The finally shows the real items again, so a failed move never leaves them hidden.
+  private async Task MoveItemsAsync(Dictionary<NavigationLink, Rect> sources, bool toStrip, double headerShift)
+  {
+    var version = ++transitionVersion;
+    try
+    {
+      if (await FlyItemsAsync(sources, toStrip, version, headerShift) && toStrip)
+      {
+        await RevealContentAsync(version);
+      }
+    }
+    finally
+    {
+      if (version == transitionVersion)
+      {
+        EndTransition();
+      }
+    }
+  }
+
+  // The content is built after the items land, so a first build never stalls the move. It rises into place as it fades in.
+  private async Task RevealContentAsync(int version)
+  {
+    if (version != transitionVersion)
+    {
+      return;
+    }
+
+    contentHost.TranslationY = ContentRise;
+    ShowContent();
+    await Task.WhenAll(
+      contentHost.FadeToAsync(1, TransitionLength, Easing.CubicOut),
+      contentHost.TranslateToAsync(0, 0, TransitionLength, Easing.CubicOut));
+  }
+
+  // Each item flies from its old place to its new place. Copies fly. The header moves with the list. False when a newer change took over.
+  private async Task<bool> FlyItemsAsync(Dictionary<NavigationLink, Rect> sources, bool toStrip, int version, double headerShift)
+  {
+    var targets = sources.Keys.Select(link => (Link: link, View: ItemView(link, toStrip))).Where(x => x.View is not null).ToList();
+    if (targets.Count > 0)
+    {
+      await WhenLaidOutAsync(targets[0].View!);
+    }
+
+    if (toStrip && SelectedItem is { } selected)
+    {
+      await strip.ScrollToAsync(selected, false);
+    }
+
+    if (version != transitionVersion)
+    {
+      return false;
+    }
+
+    var flights = new List<Task>();
+    foreach (var (link, _) in targets)
+    {
+      // A pin change during the waits rebuilds the items, so each view is looked up again.
+      if (ItemView(link, toStrip) is not { Width: > 0, Height: > 0 } target)
+      {
+        continue;
+      }
+
+      var to = BoundsIn(target, root);
+      var (translationX, translationY, scale) = MoveFrom(sources[link], to);
+      var ghost = new NavigationMenuItem
+      {
+        Link = link,
+        Size = target.Size,
+        CardSide = target.CardSide,
+        ShowTitle = target.ShowTitle,
+        CanPin = target.CanPin,
+        AnchorX = 0,
+        AnchorY = 0,
+        TranslationX = translationX,
+        TranslationY = translationY,
+        Scale = scale,
+      };
+      AbsoluteLayout.SetLayoutBounds(ghost, to);
+      ghosts.Add(ghost);
+      overlay.Add(ghost);
+      flights.Add(ghost.TranslateToAsync(0, 0, TransitionLength, Easing.CubicOut));
+      flights.Add(ghost.ScaleToAsync(1, TransitionLength, Easing.CubicOut));
+    }
+
+    // To the strip, the header slides up and away. To the list, it slides back down and the content fades out.
+    flights.Add(headerHost.TranslateToAsync(0, toStrip ? headerShift : 0, TransitionLength, Easing.CubicOut));
+    flights.Add(headerHost.FadeToAsync(toStrip ? 0 : 1, TransitionLength, Easing.CubicOut));
+    if (!toStrip)
+    {
+      flights.Add(contentHost.FadeToAsync(0, TransitionLength, Easing.CubicOut));
+    }
+
+    await Task.WhenAll(flights);
+    if (version != transitionVersion)
+    {
+      return false;
+    }
+
+    LandItems();
+    return true;
+  }
+
+  // The copies go and the real items show in their place.
+  private void LandItems()
+  {
+    foreach (var ghost in ghosts)
+    {
+      ghost.CancelAnimations();
+      ghost.Link = null;
+    }
+
+    ghosts.Clear();
+    overlay.Clear();
+    stripBar.Opacity = 1;
+    list.Opacity = 1;
+  }
+
+  // Ends a move at once. A new change calls it first, so a tap during a move leaves no copy.
+  private void StopTransition()
+  {
+    transitionVersion++;
+    LandItems();
+    foreach (var view in new View[] { headerHost, contentHost })
+    {
+      view.CancelAnimations();
+      view.Opacity = 1;
+      view.TranslationY = 0;
+    }
+  }
+
+  // Ends a move and leaves only the current layer, with its content.
+  private void EndTransition()
+  {
+    StopTransition();
+    ApplyCollapsed();
+    ShowContent();
+  }
+
+  // The strip itself is hidden too, so its own IsVisible check stops a scroll while hidden.
   private void ApplyCollapsed()
   {
     var collapsed = IsCollapsed;
-    headerHost.IsVisible = !collapsed;
-    list.IsVisible = !collapsed;
+    expandedLayer.IsVisible = !collapsed;
+    collapsedLayer.IsVisible = collapsed;
     strip.IsVisible = collapsed;
-    swipeHost.IsVisible = collapsed;
   }
 }

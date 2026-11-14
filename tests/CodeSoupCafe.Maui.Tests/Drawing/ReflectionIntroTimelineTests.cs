@@ -14,6 +14,30 @@ public class ReflectionIntroTimelineTests
   }
 
   [Fact]
+  public void TextSlide_StartsFullAndRestsAtZero()
+  {
+    ReflectionIntroTimeline.TextSlide(0).Should().Be(1);
+    ReflectionIntroTimeline.TextSlide(1).Should().Be(0);
+    ReflectionIntroTimeline.TextSlide(-1).Should().Be(1);
+  }
+
+  [Fact]
+  public void TextSlide_MovesRightOnlyAndSlowsDown()
+  {
+    var steps = Enumerable.Range(0, 11).Select(step => ReflectionIntroTimeline.TextSlide(step / 10f)).ToList();
+
+    steps.Should().BeInDescendingOrder();
+    (steps[0] - steps[1]).Should().BeGreaterThan(steps[5] - steps[6]);
+  }
+
+  [Fact]
+  public void TextSlide_EndsBeforeTheReflectionDoes()
+  {
+    ReflectionIntroTimeline.TextSlide(0.7f).Should().Be(0);
+    ReflectionIntroTimeline.Reveal(0.7f).Should().BeLessThan(1);
+  }
+
+  [Fact]
   public void ProgressZero_ShowsNothing()
   {
     ReflectionIntroTimeline.ContentOpacity(0).Should().Be(0);

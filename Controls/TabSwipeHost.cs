@@ -14,6 +14,16 @@ public class TabSwipeHost : ContentView
   public static readonly BindableProperty IsSwipeEnabledProperty =
     BindableProperty.Create(nameof(IsSwipeEnabled), typeof(bool), typeof(TabSwipeHost), true);
 
+  public static readonly BindableProperty ClaimsDrawerDragsProperty =
+    BindableProperty.Create(nameof(ClaimsDrawerDrags), typeof(bool), typeof(TabSwipeHost), false);
+
+  /// <summary>True stops an open drawer that holds this view from taking a drag that starts on it, so the drag scrolls or swipes here and the drawer stays open. Android only.</summary>
+  public bool ClaimsDrawerDrags
+  {
+    get => (bool)GetValue(ClaimsDrawerDragsProperty);
+    set => SetValue(ClaimsDrawerDragsProperty, value);
+  }
+
   /// <summary>False while a child owns the touch, such as a drag. A touch that saw it false never swipes.</summary>
   public bool IsSwipeEnabled
   {
