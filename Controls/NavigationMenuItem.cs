@@ -254,6 +254,7 @@ public class NavigationMenuItem : Border
   private View BuildRow(bool showPin)
   {
     WidthRequest = -1;
+    HeightRequest = -1;
     MinimumWidthRequest = -1;
     MinimumHeightRequest = -1;
     HorizontalOptions = LayoutOptions.Fill;
@@ -278,14 +279,17 @@ public class NavigationMenuItem : Border
   private View BuildStack(double minSize, double padding, double iconSize)
   {
     var isCompact = Size == NavigationMenuItemSize.Compact;
-    WidthRequest = isCompact ? NavigationMenuSizing.CompactItemWidth : -1;
-    MinimumWidthRequest = isCompact ? -1 : minSize;
-    MinimumHeightRequest = isCompact ? -1 : minSize;
+    // Every card is the same square, so a long title ends in an ellipsis and does not widen its card.
+    WidthRequest = minSize;
+    HeightRequest = isCompact ? -1 : minSize;
+    MinimumWidthRequest = -1;
+    MinimumHeightRequest = -1;
     HorizontalOptions = isCompact ? LayoutOptions.Center : LayoutOptions.Start;
     title.HorizontalTextAlignment = TextAlignment.Center;
     title.VerticalTextAlignment = TextAlignment.Start;
     title.HorizontalOptions = LayoutOptions.Center;
     title.Margin = new Thickness(0, 2, 0, 0);
+    title.MaxLines = 1;
     var stack = new VerticalStackLayout { Padding = new Thickness(padding), Spacing = 0, VerticalOptions = LayoutOptions.Center };
     stack.Add(IconHost(iconSize + 8));
     stack.Add(title);
