@@ -53,13 +53,39 @@ public class NavigationMenuSizingTests
 
   [Theory]
   [InlineData(-1, 96)]
-  [InlineData(360, 96)]
+  [InlineData(280, 136)]
+  [InlineData(360, 176)]
+  [InlineData(399, 195.5)]
+  [InlineData(400, 96)]
   [InlineData(420, 101)]
   [InlineData(640, 156)]
   [InlineData(1280, 180)]
   public void CardSideFor_GrowsWithTheWidth_BetweenMinAndMax(double width, double expected)
   {
     NavigationMenuSizing.CardSideFor(width, spacing: 4).Should().Be(expected);
+  }
+
+  [Theory]
+  [InlineData(280, 2)]
+  [InlineData(399, 2)]
+  [InlineData(400, 4)]
+  [InlineData(1280, 4)]
+  public void CardsPerRowFor_IsTwoUntilFourFit(double width, double expected)
+  {
+    NavigationMenuSizing.CardsPerRowFor(width, spacing: 4).Should().Be(expected);
+  }
+
+  // Every row is full: the cards and their margins add up to the width.
+  [Theory]
+  [InlineData(280)]
+  [InlineData(360)]
+  [InlineData(399)]
+  [InlineData(400)]
+  [InlineData(640)]
+  public void CardSideFor_FillsTheRow_BelowTheMaximum(double width)
+  {
+    var cardsPerRow = NavigationMenuSizing.CardsPerRowFor(width, spacing: 4);
+    (NavigationMenuSizing.CardSideFor(width, spacing: 4) + 4).Should().BeApproximately(width / cardsPerRow, 0.001);
   }
 
   [Theory]

@@ -95,6 +95,7 @@
       <!-- List View Mode -->
       <CollectionView x:Name="ListViewMode"
                       SelectionMode="None"
+                      Scrolled="ListView_Scrolled"
                       ItemsSource="{Binding Items}"
                       RemainingItemsThreshold="{Binding Source={x:Reference PageRef}, Path=RemainingItemsThreshold}"
                       RemainingItemsThresholdReachedCommand="{Binding Source={x:Reference PageRef}, Path=RemainingItemsThresholdReachedCommand}"
@@ -157,6 +158,11 @@
                  VerticalOptions="Center"/>
         </CollectionView.EmptyView>
       </CollectionView>
+
+      <!-- Spec 010: fast scroll over whichever mode shows. Hidden unless IsFastScrollEnabled. -->
+      <controls:FastScrollBar x:Name="fastScrollBar"
+                              DragMoved="OnFastScrollDragMoved"
+                              DragCompleted="OnFastScrollDragCompleted"/>
 
       <!-- Loading Indicator -->
       <ActivityIndicator IsRunning="{Binding IsLoading}"

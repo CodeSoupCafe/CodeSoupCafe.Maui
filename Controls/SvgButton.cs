@@ -100,6 +100,12 @@ public class SvgButton : Border
     set => SetValue(PressedOpacityProperty, value);
   }
 
+  /// <summary>The command a tap runs. A subclass picks another from its state.</summary>
+  protected virtual ICommand? CommandForTap => Command;
+
+  /// <summary>The icon. A subclass can put it in a larger content row.</summary>
+  protected SvgIcon Icon => icon;
+
   private async void OnTapped(object? sender, TappedEventArgs e) => await PressAsync();
 
   // The press shows first, then the command runs and Clicked is raised. Every failure is caught and logged.
@@ -108,7 +114,7 @@ public class SvgButton : Border
     try
     {
       await AnimatePressAsync();
-      if (Command is { } command && command.CanExecute(CommandParameter))
+      if (CommandForTap is { } command && command.CanExecute(CommandParameter))
       {
         command.Execute(CommandParameter);
       }
@@ -122,17 +128,19 @@ public class SvgButton : Border
     }
   }
 
+  // The whole content presses, so a subclass's title dims and scales with the icon.
   private async Task AnimatePressAsync()
   {
-    icon.Opacity = PressedOpacity;
+    var pressed = Content ?? icon;
+    pressed.Opacity = PressedOpacity;
     try
     {
-      await icon.ScaleToAsync(0.92, 60, Easing.CubicOut);
-      await icon.ScaleToAsync(1.0, 80, Easing.CubicIn);
+      await pressed.ScaleToAsync(0.92, 60, Easing.CubicOut);
+      await pressed.ScaleToAsync(1.0, 80, Easing.CubicIn);
     }
     finally
     {
-      icon.Opacity = 1.0;
+      pressed.Opacity = 1.0;
     }
   }
 }

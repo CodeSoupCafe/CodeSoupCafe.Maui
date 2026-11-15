@@ -42,6 +42,7 @@ $tfmList = ($frameworks | Select-Object -Unique) -join ';'
 Write-Host "Packing: $tfmList"
 
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
-# The inner quotes keep the semicolons as list separators.
-dotnet pack (Join-Path $repoRoot 'CodeSoupCafe.Maui.csproj') -c Release -o $outDir "-p:TargetFrameworks=`"$tfmList`""
+# MSBuild reads %3B as a semicolon. Windows PowerShell 5.1 drops inner quotes, so a quoted list splits into switches.
+$escapedTfmList = ($frameworks | Select-Object -Unique) -join '%3B'
+dotnet pack (Join-Path $repoRoot 'CodeSoupCafe.Maui.csproj') -c Release -o $outDir "-p:TargetFrameworks=$escapedTfmList"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

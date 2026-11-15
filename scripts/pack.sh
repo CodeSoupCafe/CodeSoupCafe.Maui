@@ -37,6 +37,6 @@ tfm_list="$(printf '%s\n' "${frameworks[@]}" | awk '!seen[$0]++' | paste -sd ';'
 echo "Packing: $tfm_list"
 
 mkdir -p "$out_dir"
-# The inner quotes keep the semicolons as list separators.
+# MSBuild reads %3B as a semicolon, the same in every shell.
 dotnet pack "$repo_root/CodeSoupCafe.Maui.csproj" -c Release -o "$out_dir" \
-    "-p:TargetFrameworks=\"$tfm_list\""
+    "-p:TargetFrameworks=${tfm_list//;/%3B}"

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Fast scroll bar over a list's right edge. Only the touch strip takes touches. -->
+<Grid xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+      xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+      x:Class="CodeSoupCafe.Maui.Controls.FastScrollBar"
+      ColumnDefinitions="*,Auto"
+      IsVisible="False"
+      Opacity="0"
+      InputTransparent="True"
+      CascadeInputTransparent="False">
+
+  <Border x:Name="keyBubble"
+          Grid.Column="0"
+          HorizontalOptions="End"
+          VerticalOptions="Start"
+          Margin="0,0,4,0"
+          Style="{DynamicResource CscFastScrollBubbleStyle}"
+          InputTransparent="True"
+          IsVisible="False">
+    <Label x:Name="keyLabel"
+           Style="{DynamicResource CscFastScrollBubbleLabelStyle}"/>
+  </Border>
+
+  <Grid x:Name="touchStrip"
+        Grid.Column="1"
+        WidthRequest="36"
+        BackgroundColor="Transparent">
+    <Grid.GestureRecognizers>
+      <PanGestureRecognizer PanUpdated="OnPanUpdated"/>
+    </Grid.GestureRecognizers>
+
+    <BoxView WidthRequest="3"
+             HorizontalOptions="Center"
+             Style="{DynamicResource CscFastScrollTrackStyle}"
+             InputTransparent="True"/>
+
+    <Border x:Name="thumb"
+            WidthRequest="10"
+            HeightRequest="48"
+            HorizontalOptions="Center"
+            VerticalOptions="Start"
+            Style="{DynamicResource CscFastScrollThumbStyle}"
+            InputTransparent="True"/>
+  </Grid>
+</Grid>

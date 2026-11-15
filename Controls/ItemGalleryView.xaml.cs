@@ -48,6 +48,13 @@ public partial class ItemGalleryView : ContentView
   public static readonly BindableProperty MoreIconSourceProperty =
       BindableProperty.Create(nameof(MoreIconSource), typeof(string), typeof(ItemGalleryView), null);
 
+  public static readonly BindableProperty IsFastScrollEnabledProperty =
+      BindableProperty.Create(nameof(IsFastScrollEnabled), typeof(bool), typeof(ItemGalleryView), false);
+
+  public static readonly BindableProperty FastScrollMinimumItemCountProperty =
+      BindableProperty.Create(nameof(FastScrollMinimumItemCount), typeof(int), typeof(ItemGalleryView), 20);
+
+  private readonly ScrollSettleDetector fastScrollSettleDetector;
 
   public ItemGalleryViewModel ViewModel { get; }
 
@@ -63,6 +70,9 @@ public partial class ItemGalleryView : ContentView
 
     // Create command for item taps
     ItemTappedCommand = new RelayCommand<ISortable>(OnItemTapped);
+
+    fastScrollSettleDetector = new ScrollSettleDetector(Dispatcher, static () => { }, fastScrollBar.HideSoon);
+    Unloaded += (_, _) => fastScrollSettleDetector.Stop();
 
     // Apply initial ItemTemplate if set
     if (ItemTemplate != null && GridViewMode != null)
@@ -151,6 +161,20 @@ public partial class ItemGalleryView : ContentView
   }
 
   public bool HasItemMenu => ItemContextCommands is { Count: > 0 };
+
+  /// <summary>Shows a fast scroll bar on the right edge. Its bubble shows the sort key: the first letter, or the day.</summary>
+  public bool IsFastScrollEnabled
+  {
+    get => (bool)GetValue(IsFastScrollEnabledProperty);
+    set => SetValue(IsFastScrollEnabledProperty, value);
+  }
+
+  /// <summary>The fast scroll bar shows only when the list has at least this many items.</summary>
+  public int FastScrollMinimumItemCount
+  {
+    get => (int)GetValue(FastScrollMinimumItemCountProperty);
+    set => SetValue(FastScrollMinimumItemCountProperty, value);
+  }
 
 
   public ICommand ItemTappedCommand { get; }
@@ -283,6 +307,34 @@ public partial class ItemGalleryView : ContentView
   private void ItemsView_Scrolled(object sender, ItemsViewScrolledEventArgs e)
   {
     ViewModel?.ItemsView_Scrolled(sender, e);
+    FollowFastScroll(e);
+  }
+
+  private void ListView_Scrolled(object? sender, ItemsViewScrolledEventArgs e) => FollowFastScroll(e);
+
+  private void FollowFastScroll(ItemsViewScrolledEventArgs e)
+  {
+    var index = ViewModel.FastScrollIndex;
+    if (!IsFastScrollEnabled || index.Count < FastScrollMinimumItemCount || e.FirstVisibleItemIndex < 0) return;
+
+    fastScrollSettleDetector.OnScrolled(e.VerticalOffset);
+    fastScrollBar.ShowAt(index.FractionAt(e.FirstVisibleItemIndex));
+  }
+
+  private void OnFastScrollDragMoved(object? sender, double fraction)
+  {
+    var index = ViewModel.FastScrollIndex;
+    if (index.Count > 0) fastScrollBar.SetBubbleText(index.KeyAt(index.RowAt(fraction)));
+  }
+
+  private void OnFastScrollDragCompleted(object? sender, double fraction)
+  {
+    var index = ViewModel.FastScrollIndex;
+    var row = index.FirstRowOfRun(index.RowAt(fraction));
+    if (row < 0 || row >= ViewModel.Items.Count) return;
+
+    var list = ViewModel.IsGridMode ? GridViewMode : ListViewMode;
+    list.ScrollTo(row, position: ScrollToPosition.Start, animate: false);
   }
 
   private void OnItemAppearing(object? sender, ItemVisibilityEventArgs e)

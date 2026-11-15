@@ -10,6 +10,7 @@ public static class NavigationMenuSizing
   public const double CardItemMinSize = 96;
   public const double CardItemMaxSize = 180;
   public const double CardsPerRow = 4;
+  public const double MediumCardsPerRow = 2;
   public const double CompactIconSize = 24;
   public const double RowIconSize = 24;
   public const double CardIconSize = 32;
@@ -40,8 +41,16 @@ public static class NavigationMenuSizing
     _ => ForWidth(width, compactMaxWidth, cardMinWidth),
   };
 
-  /// <summary>The card side grows with the list width, so a large tablet gets larger cards. About four fit in a row.</summary>
-  public static double CardSideFor(double width, double spacing) => Math.Clamp(width / CardsPerRow - spacing, CardItemMinSize, CardItemMaxSize);
+  /// <summary>Four cards per row once four fit at the minimum side, else two.</summary>
+  public static double CardsPerRowFor(double width, double spacing) => width / CardsPerRow - spacing >= CardItemMinSize ? CardsPerRow : MediumCardsPerRow;
+
+  /// <summary>The card side grows with the list width. Two cards fill the row exactly; four stop at the maximum side.</summary>
+  public static double CardSideFor(double width, double spacing)
+  {
+    var cardsPerRow = CardsPerRowFor(width, spacing);
+    var side = Math.Max(width / cardsPerRow - spacing, CardItemMinSize);
+    return cardsPerRow == CardsPerRow ? Math.Min(side, CardItemMaxSize) : side;
+  }
 
   /// <summary>The card icon grows with the card side.</summary>
   public static double CardIconSizeFor(double cardSide) => Math.Clamp(cardSide / 3, CardIconSize, CardIconMaxSize);

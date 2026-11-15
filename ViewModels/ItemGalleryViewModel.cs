@@ -8,6 +8,7 @@ using CodeSoupCafe.Maui.Infrastructure.Messaging;
 using CodeSoupCafe.Maui.Models;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.Globalization;
 using ReactiveUI.Primitives;
 using System.Windows.Input;
 
@@ -30,7 +31,12 @@ public class ItemGalleryViewModel : NotifyPropertyChanged, IDisposable
   private double lastScrollValue;
   private readonly int scrollAllowUpdateRange = 120;
 
+  public const string FastScrollDayFormat = "MMM d, yyyy";
+
   public ObservableRangeCollection<ISortable> Items { get; } = new(new KeyEqualityComparer<ISortable, Guid>(item => item.Id));
+
+  /// <summary>One fast scroll bubble key per row of Items, in the same order.</summary>
+  public SortedKeyIndex FastScrollIndex { get; private set; } = SortedKeyIndex.Empty;
 
   public List<string> SortOrders { get; } = ["Ascending", "Descending"];
   public List<string> SortProperties { get; } = ["DateCreated", "DateUpdated", "Title"];
@@ -243,21 +249,26 @@ public class ItemGalleryViewModel : NotifyPropertyChanged, IDisposable
   {
     var list = inputList ?? new List<ISortable>(Items);
 
-    Func<ISortable, object> sortKey = SortPropertyValue switch
+    // One arm per sort gives the sort key and the fast scroll bubble key, so the two never drift apart.
+    (Func<ISortable, object> sortKey, Func<ISortable, string> bubbleKey) = SortPropertyValue switch
     {
-      SortProperty.Title => x => x.Title,
-      SortProperty.DateCreated => x => x.DateCreated,
-      _ => x => x.DateUpdated
+      SortProperty.Title => ((Func<ISortable, object>)(x => x.Title), (Func<ISortable, string>)(x => SortedKeyIndex.LetterOf(x.Title))),
+      SortProperty.DateCreated => (x => x.DateCreated, x => DayOf(x.DateCreated)),
+      _ => (x => x.DateUpdated, x => DayOf(x.DateUpdated))
     };
 
     var sorted = SortOrderValue == SortOrder.Descending
         ? list.OrderByDescending(sortKey).ToList()
         : list.OrderBy(sortKey).ToList();
 
+    // The index is set first, so a list that scrolls on the replace reads the new keys.
+    FastScrollIndex = new SortedKeyIndex(sorted.Select(bubbleKey));
     Items.ReplaceRange(sorted);
 
     IsEmptyItems = Items.Count == 0;
   }
+
+  private static string DayOf(DateTimeOffset date) => date.ToLocalTime().ToString(FastScrollDayFormat, CultureInfo.CurrentCulture);
 
   public void ItemsView_Scrolled(object sender, ItemsViewScrolledEventArgs e)
   {

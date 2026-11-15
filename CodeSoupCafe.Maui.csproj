@@ -21,7 +21,7 @@
 
 		<RootNamespace>CodeSoupCafe.Maui</RootNamespace>
 		<AssemblyName>CodeSoupCafe.Maui</AssemblyName>
-		<Version>3.0.14</Version>
+		<Version>3.0.20</Version>
 		<Authors>CodeSoupCafe, LLC</Authors>
 		<Company>CodeSoupCafe, LLC</Company>
 		<Copyright>Copyright (c) 2026 CodeSoupCafe, LLC</Copyright>
@@ -74,6 +74,11 @@
 			<Generator>ResXFileCodeGenerator</Generator>
 			<LastGenOutput>GlobalStrings.Designer.cs</LastGenOutput>
 		</EmbeddedResource>
+	</ItemGroup>
+
+	<!-- The repo assets folder is README art; the Windows SDK would add it as Content and name it in the .pri, which breaks consumer builds (MSB3030). -->
+	<ItemGroup>
+		<Content Remove="assets\**" />
 	</ItemGroup>
 
 	<!-- Shared icons ship inside the DLL, so a NuGet consumer gets them with no app asset step. Read through CscIcons. -->

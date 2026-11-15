@@ -12,6 +12,7 @@ Reusable .NET MAUI controls for SurfaceBurnCalc and free-friend.
 | Menu switch | `Controls.NavigationMenu` | Header and list until a link with content is picked, then a strip at the top with that content under it. |
 | Popover menu | `Controls.ActionMenuOverlay` | One menu per page. Its rows are menu items in Row size. It moves back to its anchor after a rotation or a resize. |
 | SVG icon | `Controls.SvgIcon`, `Controls.SvgButton` | Draws an app-package SVG. Each SVG is parsed once, keyed by a hash of its bytes. |
+| Card toggle | `Controls.CardToggleView`, `Controls.ToggleIconButton` | On/off icon buttons in one card, with a divider between each pair. On shows full; off shows faded. One button makes a framed on/off button. |
 | Snapshot canvas | `Controls.SnapshotCanvasView` | Draws a tile once and keeps the image. It does not draw while its list moves. |
 | Scroll settle gate | `Behaviors.ScrollSettleBehavior` | Tells when a list moves and settles. Runs the paging commands at a settle near an edge. |
 | Range collection | `Collections.ObservableRangeCollection<T>` | Sends row notices, not `Reset`, so a CollectionView keeps its rows. |
@@ -36,6 +37,7 @@ To change a color or a style, define the same key in your app resources. The key
 - Brushes: `CscMenuStrokeLight`, `CscMenuStrokeDark`, `CscMenuShadow`
 - Styles: `CscActionMenuStyle` (Border), `CscActionMenuLabelStyle` (Label), `CscIconButtonStyle` (SvgButton), `CscIconStyle` (SvgIcon)
 - Menu item: `CscMenuItemStyle`, `CscMenuItemSelectedStyle` (NavigationMenuItem), `CscMenuItemTitleStyle`, `CscMenuItemCaptionStyle`, `CscMenuStripChevronStyle` (Label)
+- Card toggle: `CscToggleCardStyle` (CardToggleView), `CscToggleDividerStyle` (BoxView), `CscToggleButtonOnStyle`, `CscToggleButtonOffStyle` (ToggleIconButton)
 
 The styles use the color keys as static resources. To change only a color, override the style that uses it.
 
