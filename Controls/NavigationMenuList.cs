@@ -74,6 +74,13 @@ public class NavigationMenuList : ContentView
     typeof(NavigationMenuList),
     propertyChanged: (bindable, _, value) => ((NavigationMenuList)bindable).ForEachItem(item => item.PinCommand = (ICommand?)value));
 
+  public static readonly BindableProperty ContentPaddingProperty = BindableProperty.Create(
+    nameof(ContentPadding),
+    typeof(Thickness),
+    typeof(NavigationMenuList),
+    default(Thickness),
+    propertyChanged: (bindable, _, value) => ((NavigationMenuList)bindable).OnContentPaddingChanged((Thickness)value));
+
   private readonly ScrollView scroll;
   private readonly List<NavigationMenuItem> items = [];
   private readonly NavigationLinkOrderWatcher orderWatcher;
@@ -155,6 +162,13 @@ public class NavigationMenuList : ContentView
     set => SetValue(PinCommandProperty, value);
   }
 
+  /// <summary>Space between the list edge and the items, inside the scroll. The cards size to the width left over.</summary>
+  public Thickness ContentPadding
+  {
+    get => (Thickness)GetValue(ContentPaddingProperty);
+    set => SetValue(ContentPaddingProperty, value);
+  }
+
   /// <summary>The size the items use now.</summary>
   public NavigationMenuItemSize CurrentSize => currentSize;
 
@@ -192,9 +206,15 @@ public class NavigationMenuList : ContentView
     }
   }
 
-  private static Layout CreateLayout(bool isCard) => isCard
-    ? new FlexLayout { Direction = FlexDirection.Row, Wrap = FlexWrap.Wrap, JustifyContent = FlexJustify.Start, AlignItems = FlexAlignItems.Start, AlignContent = FlexAlignContent.Start }
-    : new VerticalStackLayout();
+  private Layout CreateLayout(bool isCard) => isCard
+    ? new FlexLayout { Direction = FlexDirection.Row, Wrap = FlexWrap.Wrap, JustifyContent = FlexJustify.Start, AlignItems = FlexAlignItems.Start, AlignContent = FlexAlignContent.Start, Padding = ContentPadding }
+    : new VerticalStackLayout { Padding = ContentPadding };
+
+  private void OnContentPaddingChanged(Thickness padding)
+  {
+    layout.Padding = padding;
+    ApplySize();
+  }
 
   private void OnItemsChanged(IEnumerable<NavigationLink>? oldItems, IEnumerable<NavigationLink>? newItems)
   {
@@ -306,7 +326,7 @@ public class NavigationMenuList : ContentView
     });
   }
 
-  private double CurrentCardSide() => NavigationMenuSizing.CardSideFor(Width, ItemSpacing);
+  private double CurrentCardSide() => NavigationMenuSizing.CardSideFor(Width - ContentPadding.HorizontalThickness, ItemSpacing);
 
   private void ForEachItem(Action<NavigationMenuItem> action)
   {

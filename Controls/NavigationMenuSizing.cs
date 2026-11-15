@@ -41,16 +41,21 @@ public static class NavigationMenuSizing
     _ => ForWidth(width, compactMaxWidth, cardMinWidth),
   };
 
-  /// <summary>Four cards per row once four fit at the minimum side, else two.</summary>
-  public static double CardsPerRowFor(double width, double spacing) => width / CardsPerRow - spacing >= CardItemMinSize ? CardsPerRow : MediumCardsPerRow;
+  // The row keeps this much width free, so pixel rounding never wraps its last card.
+  public const double RoundingSlack = 1;
 
-  /// <summary>The card side grows with the list width. Two cards fill the row exactly; four stop at the maximum side.</summary>
-  public static double CardSideFor(double width, double spacing)
+  /// <summary>Two cards per row until four fit at the minimum side. From four, as many as fit at the maximum side, so a wide row has no gap at its end.</summary>
+  public static double CardsPerRowFor(double width, double spacing)
   {
-    var cardsPerRow = CardsPerRowFor(width, spacing);
-    var side = Math.Max(width / cardsPerRow - spacing, CardItemMinSize);
-    return cardsPerRow == CardsPerRow ? Math.Min(side, CardItemMaxSize) : side;
+    var room = width - RoundingSlack;
+    return room / CardsPerRow - spacing >= CardItemMinSize
+      ? Math.Max(CardsPerRow, Math.Ceiling(room / (CardItemMaxSize + spacing)))
+      : MediumCardsPerRow;
   }
+
+  /// <summary>The card side fills the row, in whole units, never above the maximum side.</summary>
+  public static double CardSideFor(double width, double spacing) =>
+    Math.Max(Math.Floor((width - RoundingSlack) / CardsPerRowFor(width, spacing) - spacing), CardItemMinSize);
 
   /// <summary>The card icon grows with the card side.</summary>
   public static double CardIconSizeFor(double cardSide) => Math.Clamp(cardSide / 3, CardIconSize, CardIconMaxSize);

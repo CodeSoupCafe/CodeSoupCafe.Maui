@@ -81,6 +81,13 @@ public class NavigationMenu : ContentView
     true,
     propertyChanged: (bindable, _, value) => ((NavigationMenu)bindable).OnShowsContentInPlaceChanged((bool)value));
 
+  public static readonly BindableProperty ListPaddingProperty = BindableProperty.Create(
+    nameof(ListPadding),
+    typeof(Thickness),
+    typeof(NavigationMenu),
+    default(Thickness),
+    propertyChanged: (bindable, _, value) => ((NavigationMenu)bindable).list.ContentPadding = (Thickness)value);
+
   public static readonly BindableProperty BackCommandProperty = BindableProperty.Create(
     nameof(BackCommand),
     typeof(ICommand),
@@ -209,6 +216,13 @@ public class NavigationMenu : ContentView
   {
     get => (bool)GetValue(ShowsContentInPlaceProperty);
     set => SetValue(ShowsContentInPlaceProperty, value);
+  }
+
+  /// <summary>Space between the panel edge and the cards. The header keeps the full width.</summary>
+  public Thickness ListPadding
+  {
+    get => (Thickness)GetValue(ListPaddingProperty);
+    set => SetValue(ListPaddingProperty, value);
   }
 
   /// <summary>Runs on a tap on the back arrow in place of showing the list, such as on a page that shows one link's content and leaves on back. Null shows the list.</summary>

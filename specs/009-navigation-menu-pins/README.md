@@ -64,6 +64,8 @@ The free-friend device check found three problems. A tap flashed, because the he
 - [x] Version 3.0.11
 - [x] 3.0.13: two layers, header slides with the list, content after the move, `ShowsContentInPlace`, `ContentRequested`, `BackCommand`, `ActionForTap`, `ClaimsDrawerDrags`
 - [ ] Pack 3.0.13 to `c:\Projects\LocalNuGetPackages` (the user runs it)
+- [x] 3.0.21 (2026-11-15): cards fill each row in whole units with 1 unit free, so pixel rounding never wraps the last card (it made one card per row and a scroll). From four per row, as many cards as fit at 180, so a wide row has no gap at its end. `NavigationMenu.ListPadding` / `NavigationMenuList.ContentPadding` keep the cards off the edge; the cards size to the width inside it. SurfaceBurnCalc sets 8. 41 filtered sizing tests pass.
+- [ ] Pack 3.0.21 (the user runs it). Both apps reference it.
 
 ## Test
 
@@ -75,6 +77,7 @@ The free-friend device check found three problems. A tap flashed, because the he
 - [ ] Device: the banner text slides in gently while it fades in, in free-friend and SurfaceBurnCalc.
 - [ ] Device: a card tap moves the header up with the list, with no flash, and the content fades in under the strip.
 - [ ] Device: in an open Shell flyout, a sideways drag on the strip scrolls it and the flyout stays open.
+- [ ] Device: the cards keep a margin from the panel edge, fill each row, and do not scroll when they fit on the screen.
 
 ## Notes
 

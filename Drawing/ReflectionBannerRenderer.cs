@@ -21,7 +21,8 @@ public static class ReflectionBannerRenderer
   private const float MirrorScale = 0.9f;
   private const float FitWidthRatio = 0.9f;
   private const float MeasureTextSize = 12f;
-  private const float MascotTopRatio = 0.08f;
+  // The free band over the mascot and the text, so neither touches the top edge.
+  private const float TopMarginRatio = 0.08f;
   private const float MascotGapRatio = 0.25f;
   private const float MascotTextSizeRatio = 0.7f;
   private const float GlowBlurRatio = 0.12f;
@@ -49,12 +50,12 @@ public static class ReflectionBannerRenderer
   // The feet stand on the surface line, so the mascot fills the band above it.
   private static SKRect MascotRect(SKRect cull, float height, float surfaceY)
   {
-    var top = height * MascotTopRatio;
+    var top = height * TopMarginRatio;
     var mascotHeight = surfaceY - top;
     return new SKRect(0, top, mascotHeight * cull.Width / cull.Height, surfaceY);
   }
 
-  // Sets the font size and returns the text x. The text takes the width to the right of the mascot.
+  // Sets the font size and returns the text x. The text takes the width to the right of the mascot and stays under the top margin.
   private static float LayoutText(SKImageInfo info, ReflectionBannerStyle style, SKRect mascotRect, SKFont font)
   {
     if (string.IsNullOrEmpty(style.Text))
@@ -65,7 +66,9 @@ public static class ReflectionBannerRenderer
     var textLeft = mascotRect.IsEmpty ? 0 : mascotRect.Right + mascotRect.Width * MascotGapRatio;
     var textWidth = Math.Max(1, info.Width - textLeft);
     font.Size = MeasureTextSize;
-    var fittedSize = MeasureTextSize * FitWidthRatio * textWidth / font.MeasureText(style.Text);
+    var widthFittedSize = MeasureTextSize * FitWidthRatio * textWidth / font.MeasureText(style.Text, out var measured);
+    var bandHeight = info.Height * (SurfaceRatio - TopMarginRatio);
+    var fittedSize = measured.Top < 0 ? Math.Min(widthFittedSize, MeasureTextSize * bandHeight / -measured.Top) : widthFittedSize;
     var mascotCappedSize = mascotRect.IsEmpty ? fittedSize : Math.Min(fittedSize, mascotRect.Height * MascotTextSizeRatio);
     font.Size = style.TextSize > 0 ? style.TextSize : mascotCappedSize;
     font.MeasureText(style.Text, out var bounds);

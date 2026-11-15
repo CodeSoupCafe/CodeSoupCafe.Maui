@@ -53,7 +53,7 @@ SkiaSharp needs `.UseSkiaSharp()` in `MauiProgram`. The library handlers need `.
       new() { Icon = IconStrings.Settings, IconStyle = LinkIconStyle.NavigationIcon, Title = "Preferences", Command = OpenPreferences },
     };
 
-A vertical list. `SizeMode="Auto"` measures its own width: under `CompactMaxWidth` (96) the items are Compact, from `CardMinWidth` (360) up they wrap as Cards, between they are Rows. `SelectionMode="None"` leaves `Link.IsSelected` to the app, as a tool bar needs.
+A vertical list. `SizeMode="Auto"` measures its own width: under `CompactMaxWidth` (96) the items are Compact, from `CardMinWidth` (360) up they wrap as Cards, between they are Rows. Cards fill each row: two per row until four fit, then as many as fit at 180. `ContentPadding` (on `NavigationMenu`, `ListPadding`) keeps the items off the edge; the header keeps the full width. `SelectionMode="None"` leaves `Link.IsSelected` to the app, as a tool bar needs.
 
     <controls:NavigationMenuList Items="{Binding Tools}" SizeMode="Compact" SelectionMode="None" ShowTitles="{Binding ShowIconLabels}" />
 

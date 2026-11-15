@@ -53,13 +53,13 @@ public class NavigationMenuSizingTests
 
   [Theory]
   [InlineData(-1, 96)]
-  [InlineData(280, 136)]
-  [InlineData(360, 176)]
-  [InlineData(399, 195.5)]
-  [InlineData(400, 96)]
-  [InlineData(420, 101)]
-  [InlineData(640, 156)]
-  [InlineData(1280, 180)]
+  [InlineData(280, 135)]
+  [InlineData(360, 175)]
+  [InlineData(399, 195)]
+  [InlineData(400, 195)]
+  [InlineData(420, 100)]
+  [InlineData(640, 155)]
+  [InlineData(1280, 178)]
   public void CardSideFor_GrowsWithTheWidth_BetweenMinAndMax(double width, double expected)
   {
     NavigationMenuSizing.CardSideFor(width, spacing: 4).Should().Be(expected);
@@ -67,25 +67,36 @@ public class NavigationMenuSizingTests
 
   [Theory]
   [InlineData(280, 2)]
-  [InlineData(399, 2)]
-  [InlineData(400, 4)]
-  [InlineData(1280, 4)]
-  public void CardsPerRowFor_IsTwoUntilFourFit(double width, double expected)
+  [InlineData(400, 2)]
+  [InlineData(401, 4)]
+  [InlineData(736, 4)]
+  [InlineData(900, 5)]
+  [InlineData(1280, 7)]
+  public void CardsPerRowFor_IsTwoUntilFourFit_ThenAsManyAsFitAtTheMaximum(double width, double expected)
   {
     NavigationMenuSizing.CardsPerRowFor(width, spacing: 4).Should().Be(expected);
   }
 
-  // Every row is full: the cards and their margins add up to the width.
+  // Every row is full, short of the width by less than one unit per card. From four per row, no card passes the maximum.
   [Theory]
   [InlineData(280)]
   [InlineData(360)]
   [InlineData(399)]
-  [InlineData(400)]
+  [InlineData(401)]
+  [InlineData(411.43)]
   [InlineData(640)]
-  public void CardSideFor_FillsTheRow_BelowTheMaximum(double width)
+  [InlineData(880)]
+  [InlineData(1280)]
+  public void CardSideFor_FillsTheRow_WithRoomForRounding(double width)
   {
     var cardsPerRow = NavigationMenuSizing.CardsPerRowFor(width, spacing: 4);
-    (NavigationMenuSizing.CardSideFor(width, spacing: 4) + 4).Should().BeApproximately(width / cardsPerRow, 0.001);
+    var rowWidth = cardsPerRow * (NavigationMenuSizing.CardSideFor(width, spacing: 4) + 4);
+    rowWidth.Should().BeLessThanOrEqualTo(width - NavigationMenuSizing.RoundingSlack);
+    rowWidth.Should().BeGreaterThan(width - NavigationMenuSizing.RoundingSlack - cardsPerRow);
+    if (cardsPerRow >= NavigationMenuSizing.CardsPerRow)
+    {
+      NavigationMenuSizing.CardSideFor(width, spacing: 4).Should().BeLessThanOrEqualTo(NavigationMenuSizing.CardItemMaxSize);
+    }
   }
 
   [Theory]
