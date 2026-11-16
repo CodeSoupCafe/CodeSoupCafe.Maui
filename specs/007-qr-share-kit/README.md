@@ -45,7 +45,7 @@ Wire format (same layout as free-friend v5, but the body is opaque bytes):
 
 - The signature covers `[format version] + body` before compression.
 - The QR code holds the raw payload bytes. The share link holds base64url of the same bytes: `scheme://host?d=...`.
-- QR limit 1273 bytes (QR v40, ECC H). A larger payload gets no QR code; the popup shows only the file button.
+- QR limit 2953 bytes (QR v40, ECC L). The factory uses the strongest level that fits: H 1273, Q 1663, M 2331, L 2953 bytes. The badge is under the matrix, so every level scans (3.0.32). A larger payload gets no QR code; the popup shows only the file buttons.
 - Decompress stops at 1 MB, so a small compression bomb cannot fill memory.
 
 Parts:
@@ -53,7 +53,7 @@ Parts:
 - `ShareSigner : IShareSigner` - one ECDSA P-256 key per device in `ISecureStorage`, under a storage key the app names. Optional trusted raw public keys mark a payload `Trusted`. Copied from free-friend `ManifestSigner` (sign and verify only).
 - `SharePayloadCodec` - sign + encode, decode + verify. Static helpers build and read the share link.
 - `QrCodeImageFactory : IQrCodeImageFactory` - QRCoder matrix drawn by SkiaSharp with the brand frame and icon badge from free-friend. `QrCodeBrand` gives the accent color and the icon file name.
-- `ShareQrViewModel` + `ShareQrPopup` - CommunityToolkit popup: title, subtitle, QR image, "Share QR code", "Share as file". The app supplies the file.
+- `ShareQrViewModel` + `ShareQrPopup` - CommunityToolkit popup: title, subtitle, QR image, "Share QR code", then one button per `ShareFileAction` in `ShareQrRequest.FileActions`. The app supplies each button's text and action (3.0.32). The popup closes first, then `ShowAsync` runs the chosen action on the UI thread, so the app's dialogs and the share sheet show on top. The QR image fills the screen width, from 220 to 460 points.
 - `QrScannerViewModel` + `QrScannerPage` - modal camera page. The app handler gets each scanned code. The camera pauses while the handler runs. The page closes when the handler accepts the code.
 
 App setup: call `.UseBarcodeScanning()` in `MauiProgram`, add the camera permission (Android `CAMERA`, iOS `NSCameraUsageDescription`).
@@ -77,7 +77,7 @@ App setup: call `.UseBarcodeScanning()` in `MauiProgram`, add the camera permiss
 - [x] A wrong format version, a header-only or a corrupt payload gives null
 - [x] A trusted key gives `Trusted`
 - [x] Share link round trip; wrong scheme, host or data gives null
-- [x] QR factory returns a PNG at 1273 bytes and null at 1274
+- [x] QR factory returns a PNG at 2953 bytes and null at 2954 (2026-11-16, 23/23 Sharing tests; 3.0.32 packed with all targets)
 - [x] Bodies over 1 MB give null; a trusted key of the wrong length throws
 - [x] 2026-11-13 after review: 23/23 Sharing tests and 13/13 `CscIconsTests` pass. Only the net10.0 target was compiled.
 - [ ] No unit tests for the scanner view model: it calls `MainThread`, which the net10.0 test target cannot run.

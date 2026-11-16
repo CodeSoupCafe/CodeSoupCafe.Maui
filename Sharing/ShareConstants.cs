@@ -17,8 +17,8 @@ public static class ShareConstants
 
   public const int HeaderBytes = OffsetSignatureBlob + SignatureBlobBytes;
 
-  /// <summary>QR v40 in binary mode at ECC level H. The 2953-byte figure applies to ECC level L only.</summary>
-  public const int MaxQrPayloadBytes = 1273;
+  /// <summary>QR v40 in binary mode at ECC level L. The factory uses the strongest level that fits (H 1273, Q 1663, M 2331, L 2953 bytes).</summary>
+  public const int MaxQrPayloadBytes = 2953;
 
   /// <summary>Largest body a decode accepts, so a small compression bomb cannot use all memory.</summary>
   public const int MaxDecompressedBodyBytes = 1024 * 1024;

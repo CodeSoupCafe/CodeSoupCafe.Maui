@@ -20,6 +20,10 @@ public sealed class QrCodeImageFactory : IQrCodeImageFactory
   private const float FrameCornerRadius = 16;
   private const string PackageImageFolder = "Resources/Images/";
 
+  // Strongest error correction first. The badge sits outside the matrix, so every level scans. A larger payload steps down to a level with more data room.
+  private static readonly QRCodeGenerator.ECCLevel[] EccLevels =
+    [QRCodeGenerator.ECCLevel.H, QRCodeGenerator.ECCLevel.Q, QRCodeGenerator.ECCLevel.M, QRCodeGenerator.ECCLevel.L];
+
   private readonly QrCodeBrand brand;
   private readonly ILogger<QrCodeImageFactory>? logger;
   private readonly object iconLoadLock = new();
@@ -59,20 +63,24 @@ public sealed class QrCodeImageFactory : IQrCodeImageFactory
   private byte[]? TryRender(byte[] payload, SKBitmap? icon)
   {
     using var generator = new QRCodeGenerator();
-    QRCodeData qrData;
-    try
+    foreach (var eccLevel in EccLevels)
     {
-      // ECC level H: 30% error correction for poor camera conditions.
-      qrData = generator.CreateQrCode(payload, QRCodeGenerator.ECCLevel.H);
-    }
-    catch (DataTooLongException exception)
-    {
-      logger?.LogWarning(exception, "QR payload of {Bytes} bytes did not fit", payload.Length);
-      return null;
+      QRCodeData qrData;
+      try
+      {
+        qrData = generator.CreateQrCode(payload, eccLevel);
+      }
+      catch (DataTooLongException)
+      {
+        continue;
+      }
+
+      using (qrData)
+        return Render(qrData, icon);
     }
 
-    using (qrData)
-      return Render(qrData, icon);
+    logger?.LogWarning("QR payload of {Bytes} bytes did not fit at any error correction level", payload.Length);
+    return null;
   }
 
   private byte[] Render(QRCodeData qrData, SKBitmap? icon)

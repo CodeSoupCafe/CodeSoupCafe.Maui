@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<!-- net10.0 has no platform code. The unit tests use it. -->
@@ -21,7 +21,7 @@
 
 		<RootNamespace>CodeSoupCafe.Maui</RootNamespace>
 		<AssemblyName>CodeSoupCafe.Maui</AssemblyName>
-		<Version>3.0.30</Version>
+		<Version>3.0.32</Version>
 		<Authors>CodeSoupCafe, LLC</Authors>
 		<Company>CodeSoupCafe, LLC</Company>
 		<Copyright>Copyright (c) 2026 CodeSoupCafe, LLC</Copyright>

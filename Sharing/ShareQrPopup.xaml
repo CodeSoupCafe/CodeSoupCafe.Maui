@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- The share popup from the free-friend Marketplace: title, QR code, "Share QR code", "Share as file". -->
+<!-- The share popup from the free-friend Marketplace: title, QR code, "Share QR code", then the app's file buttons. -->
 <toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
@@ -67,9 +67,16 @@
               IsVisible="{Binding HasQrCode}"
               Command="{Binding ShareQrCommand}"
               Style="{StaticResource CscPrimaryButtonStyle}"/>
-      <Button Text="{Binding ShareFileText}"
-              Command="{Binding ShareFileCommand}"
-              Style="{StaticResource CscSecondaryButtonStyle}"/>
+      <VerticalStackLayout Spacing="10"
+                           BindableLayout.ItemsSource="{Binding FileActionItems}">
+        <BindableLayout.ItemTemplate>
+          <DataTemplate x:DataType="sharing:ShareFileActionItem">
+            <Button Text="{Binding Text}"
+                    Command="{Binding Command}"
+                    Style="{StaticResource CscSecondaryButtonStyle}"/>
+          </DataTemplate>
+        </BindableLayout.ItemTemplate>
+      </VerticalStackLayout>
     </VerticalStackLayout>
 
   </VerticalStackLayout>
