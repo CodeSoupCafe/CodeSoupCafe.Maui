@@ -8,11 +8,14 @@ using ReactiveUI.Primitives;
 /// <summary>The share popup. Show it with <see cref="ShowAsync"/>; it closes on the close button, a file button, or a tap outside.</summary>
 public partial class ShareQrPopup : Popup
 {
-  // The QR image fills the popup width, up to the popup's own limit, and leaves room for the title and the buttons.
+  // The QR image fills the popup width, up to the popup's own limit, and leaves room for the title and every button.
   private const double MaxQrImageSide = 460;
   private const double MinQrImageSide = 220;
   private const double QrImageHorizontalInset = 80;
-  private const double QrImageVerticalInset = 420;
+  private const double QrImageVerticalChrome = 220;
+  private const double ButtonRowHeight = 58;
+  // The QR border padding (6 + 6) plus the section padding (20 + 20).
+  private const double QrFrameWidth = 52;
 
   private readonly IDisposable closeSubscription;
 
@@ -26,7 +29,11 @@ public partial class ShareQrPopup : Popup
     if (viewModel.QrCodePng is { } qrCodePng)
     {
       QrCodeImage.Source = ImageSource.FromStream(() => new MemoryStream(qrCodePng));
-      QrCodeImage.WidthRequest = QrCodeImage.HeightRequest = QrImageSide();
+      // The "Share QR code" button plus one per file action.
+      var qrImageSide = QrImageSide(viewModel.FileActionItems.Count + 1);
+      QrCodeImage.WidthRequest = QrCodeImage.HeightRequest = qrImageSide;
+      // The popup is as wide as the QR code and its frame, as it was before it scrolled.
+      PopupScroll.WidthRequest = qrImageSide + QrFrameWidth;
     }
 
     closeSubscription = viewModel.CloseRequested.Subscribe(closed => _ = CloseAsync());
@@ -41,7 +48,7 @@ public partial class ShareQrPopup : Popup
   {
     ArgumentNullException.ThrowIfNull(page);
 
-    using var viewModel = await ShareQrViewModel.CreateAsync(request, qrCodeImageFactory, cancellationToken);
+    var viewModel = await ShareQrViewModel.CreateAsync(request, qrCodeImageFactory, cancellationToken);
     await MainThread.InvokeOnMainThreadAsync(async () =>
     {
       var popup = new ShareQrPopup(viewModel);
@@ -59,12 +66,12 @@ public partial class ShareQrPopup : Popup
       await MainThread.InvokeOnMainThreadAsync(() => chosenAction.ShareAsync(cancellationToken));
   }
 
-  private static double QrImageSide()
+  private static double QrImageSide(int buttonCount)
   {
     var display = DeviceDisplay.Current.MainDisplayInfo;
     var density = display.Density > 0 ? display.Density : 1;
     var width = (display.Width / density) - QrImageHorizontalInset;
-    var height = (display.Height / density) - QrImageVerticalInset;
+    var height = (display.Height / density) - QrImageVerticalChrome - (buttonCount * ButtonRowHeight);
     return Math.Clamp(Math.Min(width, height), MinQrImageSide, MaxQrImageSide);
   }
 }

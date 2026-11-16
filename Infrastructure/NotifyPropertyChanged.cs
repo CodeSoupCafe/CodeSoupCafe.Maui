@@ -2,6 +2,7 @@ namespace CodeSoupCafe.Maui.Infrastructure;
 
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using Newtonsoft.Json;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
 
@@ -30,6 +31,8 @@ public abstract class NotifyPropertyChanged : INotifyPropertyChanged
         return true;
     }
 
+    // A signal is not data; serializing it makes the cached JSON unreadable.
+    [JsonIgnore]
     public IObservable<string> WhenPropertyChanged
     {
         get => Signal

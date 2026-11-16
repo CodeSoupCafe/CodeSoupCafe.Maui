@@ -12,73 +12,78 @@
                Padding="0"
                Margin="0">
 
-  <VerticalStackLayout Spacing="0"
-                       MaximumWidthRequest="520">
+  <!-- The ScrollView keeps every button reachable when the popup is taller than the screen. -->
+  <ScrollView x:Name="PopupScroll"
+              Orientation="Vertical"
+              HorizontalOptions="Center"
+              MaximumWidthRequest="520">
+    <VerticalStackLayout Spacing="0">
 
-    <Grid ColumnDefinitions="*,Auto"
-          Padding="20,16,16,0">
-      <VerticalStackLayout Grid.Column="0"
-                           Spacing="2">
-        <Label Text="{Binding Title}"
-               FontSize="18"
-               FontAttributes="Bold"
-               Style="{StaticResource CscActionMenuLabelStyle}"/>
-        <Label Text="{Binding Subtitle}"
+      <Grid ColumnDefinitions="*,Auto"
+            Padding="20,16,16,0">
+        <VerticalStackLayout Grid.Column="0"
+                             Spacing="2">
+          <Label Text="{Binding Title}"
+                 FontSize="18"
+                 FontAttributes="Bold"
+                 Style="{StaticResource CscActionMenuLabelStyle}"/>
+          <Label Text="{Binding Subtitle}"
+                 FontSize="13"
+                 TextColor="{StaticResource CscCaptionText}"/>
+        </VerticalStackLayout>
+        <controls:SvgButton Grid.Column="1"
+                            Style="{StaticResource CscIconButtonStyle}"
+                            Command="{Binding CloseCommand}"
+                            Source="{x:Static graphics:CscIcons.Close}"
+                            BackgroundColor="Transparent"
+                            Padding="8"
+                            WidthRequest="40"
+                            HeightRequest="40"
+                            VerticalOptions="Center"/>
+      </Grid>
+
+      <VerticalStackLayout Spacing="8"
+                           Padding="20,16">
+        <Border IsVisible="{Binding HasQrCode}"
+                Padding="6"
+                StrokeShape="RoundRectangle 12"
+                StrokeThickness="0"
+                BackgroundColor="White"
+                HorizontalOptions="Center">
+          <Image x:Name="QrCodeImage"
+                 SemanticProperties.Description="{Binding QrCodeImageDescription}"
+                 WidthRequest="300"
+                 HeightRequest="300"
+                 Aspect="AspectFit"/>
+        </Border>
+
+        <Label IsVisible="{Binding IsTooLargeForQr}"
+               Text="{Binding TooLargeText}"
+               HorizontalTextAlignment="Center"
+               TextColor="{StaticResource CscCaptionText}"
                FontSize="13"
-               TextColor="{StaticResource CscCaptionText}"/>
+               Padding="20,24"/>
       </VerticalStackLayout>
-      <controls:SvgButton Grid.Column="1"
-                          Style="{StaticResource CscIconButtonStyle}"
-                          Command="{Binding CloseCommand}"
-                          Source="{x:Static graphics:CscIcons.Close}"
-                          BackgroundColor="Transparent"
-                          Padding="8"
-                          WidthRequest="40"
-                          HeightRequest="40"
-                          VerticalOptions="Center"/>
-    </Grid>
 
-    <VerticalStackLayout Spacing="8"
-                         Padding="20,16">
-      <Border IsVisible="{Binding HasQrCode}"
-              Padding="6"
-              StrokeShape="RoundRectangle 12"
-              StrokeThickness="0"
-              BackgroundColor="White"
-              HorizontalOptions="Center">
-        <Image x:Name="QrCodeImage"
-               SemanticProperties.Description="{Binding QrCodeImageDescription}"
-               WidthRequest="300"
-               HeightRequest="300"
-               Aspect="AspectFit"/>
-      </Border>
-
-      <Label IsVisible="{Binding IsTooLargeForQr}"
-             Text="{Binding TooLargeText}"
-             HorizontalTextAlignment="Center"
-             TextColor="{StaticResource CscCaptionText}"
-             FontSize="13"
-             Padding="20,24"/>
-    </VerticalStackLayout>
-
-    <VerticalStackLayout Spacing="10"
-                         Padding="20,4,20,32">
-      <Button Text="{Binding ShareQrText}"
-              IsVisible="{Binding HasQrCode}"
-              Command="{Binding ShareQrCommand}"
-              Style="{StaticResource CscPrimaryButtonStyle}"/>
       <VerticalStackLayout Spacing="10"
-                           BindableLayout.ItemsSource="{Binding FileActionItems}">
-        <BindableLayout.ItemTemplate>
-          <DataTemplate x:DataType="sharing:ShareFileActionItem">
-            <Button Text="{Binding Text}"
-                    Command="{Binding Command}"
-                    Style="{StaticResource CscSecondaryButtonStyle}"/>
-          </DataTemplate>
-        </BindableLayout.ItemTemplate>
+                           Padding="20,4,20,32">
+        <Button Text="{Binding ShareQrText}"
+                IsVisible="{Binding HasQrCode}"
+                Command="{Binding ShareQrCommand}"
+                Style="{StaticResource CscPrimaryButtonStyle}"/>
+        <VerticalStackLayout Spacing="10"
+                             BindableLayout.ItemsSource="{Binding FileActionItems}">
+          <BindableLayout.ItemTemplate>
+            <DataTemplate x:DataType="sharing:ShareFileActionItem">
+              <Button Text="{Binding Text}"
+                      Command="{Binding Command}"
+                      Style="{StaticResource CscSecondaryButtonStyle}"/>
+            </DataTemplate>
+          </BindableLayout.ItemTemplate>
+        </VerticalStackLayout>
       </VerticalStackLayout>
-    </VerticalStackLayout>
 
-  </VerticalStackLayout>
+    </VerticalStackLayout>
+  </ScrollView>
 
 </toolkit:Popup>

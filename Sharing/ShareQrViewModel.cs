@@ -7,16 +7,15 @@ using Microsoft.Maui.ApplicationModel.DataTransfer;
 using Microsoft.Maui.Storage;
 using ReactiveUI;
 using ReactiveUI.Primitives;
-using ReactiveUI.Primitives.Disposables;
 
 /// <summary>A file button in the share popup.</summary>
 public sealed record ShareFileActionItem(string Text, ReactiveCommand<RxVoid, RxVoid> Command);
 
 /// <summary>Drives the share popup: the QR code, "Share QR code" and the app's file buttons.</summary>
-public sealed class ShareQrViewModel : ReactiveObject, IDisposable
+// Not disposed: the commands still finish on the UI thread after the popup closes; the popup and this model are collected together.
+public sealed class ShareQrViewModel : ReactiveObject
 {
   private readonly ShareQrRequest request;
-  private readonly MultipleDisposable disposables = new();
 
   private ShareQrViewModel(ShareQrRequest request, byte[]? qrCodePng, ILogger<ShareQrViewModel>? logger)
   {
@@ -29,12 +28,8 @@ public sealed class ShareQrViewModel : ReactiveObject, IDisposable
       .Select(action => new ShareFileActionItem(action.Text, ReactiveCommand.Create(() => Choose(action))))
       .ToList();
 
-    disposables.Add(ShareQrCommand);
-    disposables.Add(CloseCommand);
-    foreach (var item in FileActionItems)
-      disposables.Add(item.Command);
-    disposables.Add(ShareQrCommand.ThrownExceptions
-      .Subscribe(exception => logger?.LogError(exception, "Share failed for {Title}", request.Title)));
+    _ = ShareQrCommand.ThrownExceptions
+      .Subscribe(exception => logger?.LogError(exception, "Share failed for {Title}", request.Title));
 
     CloseRequested = FileActionItems.Select(item => (IObservable<RxVoid>)item.Command).Prepend(CloseCommand).Merge();
   }
@@ -82,8 +77,6 @@ public sealed class ShareQrViewModel : ReactiveObject, IDisposable
 
     return await MainThread.InvokeOnMainThreadAsync(() => new ShareQrViewModel(request, qrCodePng, logger));
   }
-
-  public void Dispose() => disposables.Dispose();
 
   // The first tap wins; a second tap before the popup closes changes nothing.
   private RxVoid Choose(ShareFileAction action)

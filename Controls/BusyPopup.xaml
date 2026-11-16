@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- A small card with a spinner and a message. It blocks the page while work runs; the user cannot close it. -->
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               x:Class="CodeSoupCafe.Maui.Controls.BusyPopup"
+               BackgroundColor="{AppThemeBinding Light={StaticResource CscPopupSurfaceLight}, Dark={StaticResource CscPopupSurfaceDark}}"
+               Padding="0"
+               Margin="0">
+
+  <HorizontalStackLayout Spacing="16"
+                         Padding="24,20">
+    <ActivityIndicator IsRunning="True"
+                       Color="{AppThemeBinding Light={StaticResource CscAccentLight}, Dark={StaticResource CscAccentDark}}"
+                       WidthRequest="32"
+                       HeightRequest="32"
+                       VerticalOptions="Center"/>
+    <Label x:Name="MessageLabel"
+           FontSize="16"
+           Style="{StaticResource CscActionMenuLabelStyle}"
+           VerticalOptions="Center"/>
+  </HorizontalStackLayout>
+
+</toolkit:Popup>
