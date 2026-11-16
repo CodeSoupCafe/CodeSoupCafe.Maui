@@ -1,72 +1,147 @@
 namespace CodeSoupCafe.Maui.Controls;
 
-/// <summary>Puts a page's search box in the title bar on a wide screen, and in its own row under the title bar on a phone. The row slides away on a scroll down and back on a scroll up.</summary>
+using CodeSoupCafe.Maui.Behaviors;
+#if ANDROID
+using Microsoft.Maui.Platform;
+#endif
+
+/// <summary>Puts the search box in the title bar on a wide screen, and on a phone in a layer that floats over the content and hides its search part on a scroll down.</summary>
 public sealed class TitleBarSearchPlacement
 {
-  private const string SlideAnimationName = nameof(TitleBarSearchPlacement);
-  private const uint SlideLengthMilliseconds = 200;
-  private const double SlideTriggerDistance = 48;
+  private const string FrameAnimationName = nameof(TitleBarSearchPlacement);
+  private const uint FrameLoopLengthMilliseconds = 250;
+
+  // Each frame closes the gap to the target by 1 - e^(-elapsed / time constant), so the layer moves faster when the scroll is faster.
+  private const double SmoothingTimeConstantMilliseconds = 45;
+  private const double ArrivedDistance = 0.5;
+
+  // One scroll step this long is a fast flick; the layer skips to the end the flick heads for.
+  private const double FlickDistance = 24;
+  private static readonly TimeSpan TestFrameInterval = TimeSpan.FromMilliseconds(16);
+#if ANDROID
+
+  // SwipeRefreshLayout's own spinner size and pull distance, in device-independent units.
+  private const double SpinnerDiameter = 40;
+  private const double SpinnerTravel = 64;
+#endif
 
   private readonly View searchBar;
   private readonly Layout? titleBarSlot;
   private readonly Layout pageRowSlot;
+  private readonly View layer;
   private readonly double titleBarMinWidth;
-  private bool isRowShown = true;
-  private double shownRowHeight;
+  private readonly IDispatcher? dispatcherOverride;
+  private readonly List<Action> spaceUpdates = [];
+  private readonly List<View> movingContent = [];
+  private ScrollSettleDetector? settleDetector;
+  private double hiddenDistance;
+  private double targetHiddenDistance;
+  private bool isFrameLoopRunning;
+  private double scrollTravel;
   private ScrollView? lastScrollView;
   private double lastScrollY;
-  private double directionTravel;
 
   /// <param name="searchBar">The search box, or a row that holds it with other controls such as sort headers.</param>
   /// <param name="titleBarMinWidth">The page width from which the search box sits in the title bar.</param>
-  public TitleBarSearchPlacement(View searchBar, Layout titleBarSlot, Layout pageRowSlot, double titleBarMinWidth)
+  /// <param name="layer">The view that floats over the content: the page row slot, or a stack with the slot first and rows that stay visible under it.</param>
+  public TitleBarSearchPlacement(View searchBar, Layout titleBarSlot, Layout pageRowSlot, double titleBarMinWidth, View? layer = null)
   {
     this.searchBar = searchBar;
     this.titleBarSlot = titleBarSlot;
     this.pageRowSlot = pageRowSlot;
     this.titleBarMinWidth = titleBarMinWidth;
+    this.layer = layer ?? pageRowSlot;
+    WatchLayerSize();
   }
 
-  /// <summary>A page with no title bar slot: the search row stays in the page at every width and only slides.</summary>
-  public TitleBarSearchPlacement(View searchBar, Layout pageRowSlot)
+  /// <summary>A page with no title bar slot: the search box stays in the page layer at every width.</summary>
+  public TitleBarSearchPlacement(View searchBar, Layout pageRowSlot, View? layer = null)
   {
     this.searchBar = searchBar;
     this.pageRowSlot = pageRowSlot;
+    this.layer = layer ?? pageRowSlot;
     titleBarMinWidth = double.PositiveInfinity;
+    WatchLayerSize();
   }
 
-  /// <summary>Moves the one search box to the slot for this page width. The page row shows only while it holds the search box.</summary>
+  // Tests drive the settle poll and the frames with their own dispatcher.
+  internal TitleBarSearchPlacement(View searchBar, Layout pageRowSlot, IDispatcher dispatcher, View? layer = null)
+    : this(searchBar, pageRowSlot, layer)
+  {
+    dispatcherOverride = dispatcher;
+  }
+
+  /// <summary>Moves the one search box to the slot for this page width. The page slot shows only while it holds the search box.</summary>
   public void Place(double pageWidth)
   {
     var slot = titleBarSlot is not null && pageWidth >= titleBarMinWidth ? titleBarSlot : pageRowSlot;
     if (searchBar.Parent == slot) return;
 
     (searchBar.Parent as Layout)?.Remove(searchBar);
-    slot.Add(searchBar);
+    slot.Insert(0, searchBar);
     pageRowSlot.IsVisible = slot == pageRowSlot;
-    ShowRowNow();
+    ShowLayerNow();
+    UpdateSpace();
   }
 
-  /// <summary>A scroll of the page's list: the row slides away on a scroll down, and back on a scroll up or at the top.</summary>
+  /// <summary>Gives a list a blank header as tall as the layer, so its first row starts below the layer. The list must have no header of its own.</summary>
+  public void ReserveSpace(StructuredItemsView list)
+  {
+    if (list.Header is not null) throw new InvalidOperationException("The list already has a header; the search layer needs it for its space.");
+
+    // A plain transparent view: an app-wide BoxView style would color a BoxView.
+    var spacer = new ContentView { HeightRequest = 0, BackgroundColor = Colors.Transparent };
+    list.Header = spacer;
+    spaceUpdates.Add(() => spacer.HeightRequest = LayerSpace);
+    UpdateSpace();
+  }
+
+  /// <summary>Gives a ScrollView top padding as tall as the layer, so its content starts below the layer.</summary>
+  public void ReserveSpace(ScrollView scrollView)
+  {
+    var padding = scrollView.Padding;
+    spaceUpdates.Add(() => scrollView.Padding = new Thickness(padding.Left, padding.Top + LayerSpace, padding.Right, padding.Bottom));
+    UpdateSpace();
+  }
+
+  /// <summary>Content with fixed rows of its own starts below the layer and moves up with it. A clipped parent hides the part that moves past the bottom.</summary>
+  public void MoveWithLayer(View content)
+  {
+    var margin = content.Margin;
+    movingContent.Add(content);
+    spaceUpdates.Add(() => content.Margin = new Thickness(margin.Left, margin.Top + LayerSpace, margin.Right, margin.Bottom - HidableDistance));
+    UpdateSpace();
+  }
+
+  /// <summary>A scroll of the page's list: the target moves by the scroll distance, and the layer shows fully at the top.</summary>
   public void FollowScroll(bool isAtTop, double verticalDelta)
   {
     if (searchBar.Parent != pageRowSlot) return;
 
     if (isAtTop)
     {
-      directionTravel = 0;
-      SlideRow(show: true);
+      MoveTo(0);
       return;
     }
 
     if (verticalDelta == 0) return;
 
-    // Travel adds up while the direction holds; a reverse starts it again, so slow-scroll wobble never flips the row.
-    directionTravel = Math.Sign(verticalDelta) == Math.Sign(directionTravel) ? directionTravel + verticalDelta : verticalDelta;
-    if (Math.Abs(directionTravel) < SlideTriggerDistance) return;
+    // The settle poll needs a position; the summed deltas serve as one.
+    scrollTravel += verticalDelta;
+    SettleDetector.OnScrolled(scrollTravel);
 
-    if (directionTravel < 0) SlideRow(show: true);
-    else if (!HoldsFocus(searchBar)) SlideRow(show: false);
+    // The layer stays while the search box, or any input in it, has focus.
+    if (verticalDelta > 0 && HoldsFocus(searchBar)) return;
+
+    var isFlick = Math.Abs(verticalDelta) >= FlickDistance;
+    MoveTo(isFlick ? (verticalDelta > 0 ? HidableDistance : 0) : targetHiddenDistance + verticalDelta);
+  }
+
+  /// <summary>A swipe up anywhere on the container hides the search part, and a swipe down shows it. A list keeps its own touches.</summary>
+  public void WatchSwipes(View container)
+  {
+    container.GestureRecognizers.Add(CreateSwipeRecognizer(SwipeDirection.Up));
+    container.GestureRecognizers.Add(CreateSwipeRecognizer(SwipeDirection.Down));
   }
 
   /// <summary>A scroll of a page's ScrollView, which reports no delta of its own.</summary>
@@ -76,16 +151,37 @@ public sealed class TitleBarSearchPlacement
     var verticalDelta = scrollView == lastScrollView ? scrollY - lastScrollY : 0;
     lastScrollView = scrollView;
     lastScrollY = scrollY;
-
-    // The row slide grows the viewport, which pulls ScrollY back at the bottom; that is no scroll up.
-    if (verticalDelta < 0 && scrollY >= scrollView.ContentSize.Height - scrollView.Height - 1) verticalDelta = 0;
     FollowScroll(scrollY <= 0, verticalDelta);
   }
 
-  /// <summary>Slides the row back for a newly shown tab, which raises no scroll of its own.</summary>
+  /// <summary>Brings the layer back for a newly shown tab, which raises no scroll of its own.</summary>
   public void Reveal()
   {
-    if (searchBar.Parent == pageRowSlot) SlideRow(show: true);
+    if (searchBar.Parent == pageRowSlot) MoveTo(0);
+  }
+
+  /// <summary>Starts the pull-to-refresh spinner below the shown layer, so the layer does not cover it.</summary>
+  public void KeepRefreshSpinnerBelow(RefreshView refreshView)
+  {
+#if ANDROID
+    var appliedOffsets = (Start: int.MinValue, End: int.MinValue);
+    void Apply()
+    {
+      if (refreshView.Handler?.PlatformView is not AndroidX.SwipeRefreshLayout.Widget.SwipeRefreshLayout swipeLayout) return;
+      var context = swipeLayout.Context!;
+      var layerPixels = (int)context.ToPixels(LayerSpace);
+      var offsets = (Start: layerPixels - (int)context.ToPixels(SpinnerDiameter), End: layerPixels + (int)context.ToPixels(SpinnerTravel));
+
+      // A new offset resets a running spinner, so it is set only when it changes.
+      if (offsets == appliedOffsets) return;
+      appliedOffsets = offsets;
+      swipeLayout.SetProgressViewOffset(false, offsets.Start, offsets.End);
+    }
+
+    refreshView.HandlerChanged += (_, _) => Apply();
+    spaceUpdates.Add(Apply);
+    Apply();
+#endif
   }
 
   /// <summary>Android sums scroll deltas into VerticalOffset, which drifts when rows insert above, so ask the native list.</summary>
@@ -98,51 +194,138 @@ public sealed class TitleBarSearchPlacement
 #endif
   }
 
-  // The row stays while the search box, or any input in the row, has focus.
+  // The full layer height, which the content keeps clear at its top.
+  private double LayerSpace => layer.IsVisible && layer.Height > 0 ? layer.Height : 0;
+
+  // How far the layer moves up: its search part only, so the rows under the slot stay visible.
+  private double HidableDistance
+  {
+    get
+    {
+      if (!pageRowSlot.IsVisible || searchBar.Parent != pageRowSlot) return 0;
+      var distance = layer == pageRowSlot ? layer.Height : pageRowSlot.Frame.Bottom + pageRowSlot.Margin.Bottom;
+      return Math.Max(0, distance);
+    }
+  }
+
+  private ScrollSettleDetector SettleDetector => settleDetector ??= new ScrollSettleDetector(
+    Dispatcher,
+    static () => { },
+    OnScrollSettled);
+
+  private IDispatcher Dispatcher =>
+    dispatcherOverride ?? layer.Dispatcher ?? throw new InvalidOperationException("The search layer has no dispatcher.");
+
   private static bool HoldsFocus(IVisualTreeElement element) =>
     element is VisualElement { IsFocused: true } || element.GetVisualChildren().Any(HoldsFocus);
 
-  private void SlideRow(bool show)
+  private SwipeGestureRecognizer CreateSwipeRecognizer(SwipeDirection direction)
   {
-    if (show == isRowShown) return;
-
-    // The auto height is read only while no slide holds the row.
-    if (!show && pageRowSlot.HeightRequest < 0)
-    {
-      if (pageRowSlot.Height <= 0) return;
-      shownRowHeight = pageRowSlot.Height;
-    }
-
-    var fullHeight = shownRowHeight;
-    if (fullHeight <= 0) return;
-
-    // A slide cut short starts from the height it reached; the laid-out height lags one pass behind.
-    var startHeight = pageRowSlot.HeightRequest < 0 ? pageRowSlot.Height : pageRowSlot.HeightRequest;
-    isRowShown = show;
-    var animation = new Animation(
-      height =>
-      {
-        pageRowSlot.HeightRequest = height;
-        pageRowSlot.Opacity = height / fullHeight;
-        searchBar.TranslationY = height - fullHeight;
-      },
-      startHeight,
-      show ? fullHeight : 0);
-
-    pageRowSlot.AbortAnimation(SlideAnimationName);
-    pageRowSlot.Animate(SlideAnimationName, animation, length: SlideLengthMilliseconds, easing: Easing.CubicOut,
-      finished: (_, cancelled) =>
-      {
-        if (show && !cancelled) ShowRowNow();
-      });
+    var recognizer = new SwipeGestureRecognizer { Direction = direction };
+    recognizer.Swiped += (_, _) => OnSwiped(direction);
+    return recognizer;
   }
 
-  private void ShowRowNow()
+  private void OnSwiped(SwipeDirection direction)
   {
-    pageRowSlot.AbortAnimation(SlideAnimationName);
-    isRowShown = true;
-    pageRowSlot.HeightRequest = -1;
-    pageRowSlot.Opacity = 1;
-    searchBar.TranslationY = 0;
+    if (searchBar.Parent != pageRowSlot) return;
+    if (direction == SwipeDirection.Down) MoveTo(0);
+    else if (!HoldsFocus(searchBar)) MoveTo(HidableDistance);
+  }
+
+  private void WatchLayerSize()
+  {
+    layer.SizeChanged += (_, _) => OnLayerSizeChanged();
+    if (layer != pageRowSlot) pageRowSlot.SizeChanged += (_, _) => OnLayerSizeChanged();
+  }
+
+  // A new size moves the spaces, and a layer hidden past its new stop point eases back to it.
+  private void OnLayerSizeChanged()
+  {
+    UpdateSpace();
+    if (targetHiddenDistance > HidableDistance) MoveTo(targetHiddenDistance);
+  }
+
+  private void UpdateSpace()
+  {
+    foreach (var update in spaceUpdates) update();
+  }
+
+  // A layer left part way hides when half or more of its search part is gone, and shows otherwise.
+  private void OnScrollSettled()
+  {
+    var hidableDistance = HidableDistance;
+    if (targetHiddenDistance <= 0 || targetHiddenDistance >= hidableDistance) return;
+    MoveTo(targetHiddenDistance >= hidableDistance / 2 && !HoldsFocus(searchBar) ? hidableDistance : 0);
+  }
+
+  private void MoveTo(double distance)
+  {
+    targetHiddenDistance = Math.Clamp(distance, 0, HidableDistance);
+    if (isFrameLoopRunning || targetHiddenDistance == hiddenDistance) return;
+
+    isFrameLoopRunning = true;
+    StartFrames();
+  }
+
+  // Frames come from the animation ticker, which runs on the display refresh; it stops when the layer reaches its target.
+  private void StartFrames()
+  {
+    if (dispatcherOverride is not null)
+    {
+      dispatcherOverride.StartTimer(TestFrameInterval, () => StepFrame(TestFrameInterval.TotalMilliseconds));
+      return;
+    }
+
+    // With system animations off the ticker gives no frames, so the layer goes to its target at once.
+    var animationManager = layer.Handler?.MauiContext?.Services.GetService<Microsoft.Maui.Animations.IAnimationManager>();
+    if (animationManager?.Ticker.SystemEnabled == false)
+    {
+      hiddenDistance = targetHiddenDistance;
+      ApplyTranslation();
+      isFrameLoopRunning = false;
+      return;
+    }
+
+    var lastProgress = 0d;
+    layer.Animate(
+      FrameAnimationName,
+      new Animation(progress =>
+      {
+        var elapsedProgress = progress >= lastProgress ? progress - lastProgress : progress + 1 - lastProgress;
+        lastProgress = progress;
+        StepFrame(elapsedProgress * FrameLoopLengthMilliseconds);
+      }),
+      length: FrameLoopLengthMilliseconds,
+      easing: Easing.Linear,
+      repeat: () => isFrameLoopRunning);
+  }
+
+  private bool StepFrame(double elapsedMilliseconds)
+  {
+    if (!isFrameLoopRunning) return false;
+
+    var gap = targetHiddenDistance - hiddenDistance;
+    hiddenDistance = Math.Abs(gap) <= ArrivedDistance
+      ? targetHiddenDistance
+      : hiddenDistance + gap * (1 - Math.Exp(-elapsedMilliseconds / SmoothingTimeConstantMilliseconds));
+    ApplyTranslation();
+    isFrameLoopRunning = hiddenDistance != targetHiddenDistance;
+    return isFrameLoopRunning;
+  }
+
+  private void ApplyTranslation()
+  {
+    layer.TranslationY = -hiddenDistance;
+    foreach (var content in movingContent) content.TranslationY = -hiddenDistance;
+  }
+
+  private void ShowLayerNow()
+  {
+    layer.AbortAnimation(FrameAnimationName);
+    isFrameLoopRunning = false;
+    hiddenDistance = 0;
+    targetHiddenDistance = 0;
+    ApplyTranslation();
   }
 }

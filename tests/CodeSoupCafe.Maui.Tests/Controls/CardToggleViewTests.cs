@@ -152,6 +152,36 @@ public class CardToggleViewTests
   }
 
   [Fact]
+  public void TextAlwaysShown_NoRoomView_TitlesShow()
+  {
+    var button = new TitledButton();
+    _ = new CardToggleView { Buttons = { button }, IsTextAlwaysShown = true };
+
+    button.IsTextShown.Should().BeTrue();
+  }
+
+  [Fact]
+  public void TextAlwaysShown_RoomTooNarrow_TitlesStay()
+  {
+    var button = new TitledButton();
+    var room = new Grid();
+    _ = new CardToggleView { Buttons = { button }, RoomView = room, IsTextAlwaysShown = true };
+
+    SetWidth(room, 0);
+
+    button.IsTextShown.Should().BeTrue();
+  }
+
+  [Fact]
+  public void TextAlwaysShown_ButtonsWithoutText_NoTitles()
+  {
+    var button = new ToggleIconButton();
+    _ = new CardToggleView { Buttons = { button }, IsTextAlwaysShown = true };
+
+    button.IsTextShown.Should().BeFalse();
+  }
+
+  [Fact]
   public void ButtonsInheritTheCardBindingContext()
   {
     var button = new ToggleIconButton();

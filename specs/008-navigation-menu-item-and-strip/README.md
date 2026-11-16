@@ -150,6 +150,20 @@ User request: the change from cards to the strip moves each item into its new si
 - [x] BurnCalc: Charts link removed. Feedback, Store listing, and Privacy options no longer close the panel. A Feedback page push still closes it, so the page is not behind the panel. The banner has a close item (`IconClose`, `InvertedIcon`) at the top right. `AnimateTransitions` follows `EnableAnimations`.
 - [ ] User: build 3.0.10 and check on the Fold.
 
+### Slice: loading indicator, kept content, idle prebuild (3.0.24, 2026-11-15)
+
+User report: a page change in the panel has a delay with no indicator (BurnCalc). free-friend shows an indicator, but no swipe works during the build. Cause: MAUI builds a view only on the main thread. The menu built the content inside the tap, and BurnCalc built a new view on each visit.
+
+- [x] `NavigationMenu`: a content not built yet shows an `ActivityIndicator`. The build runs after the next drawn frame and after a move ends (`MainThreadPacing.AfterNextFrame`).
+- [x] `NavigationContentCache` (tested): a link is built one time and shown again as it was. `NavigationLink.KeepsContent` (default true); false builds a new view on each visit. A new `CreateContent` drops the kept view.
+- [x] `NavigationMenu.PrebuildsContent`: while true, the kept contents not built yet are built one per idle moment of the main thread (`MainThreadPacing.WhenIdle`, Android looper idle handler). The app sets it true while the panel is open.
+- [x] Tests: `NavigationContentCacheTests` (6). 88 filtered menu tests pass.
+- [x] BurnCalc: the web links (Feedback, Privacy Policy, EULA, About) set `KeepsContent = false` (user decision). `HomeView` sets `PrebuildsContent` from `IsPresented`.
+- [x] free-friend: `NavigationPanelView` builds the tab view directly in `CreateContent` (no `TabContentHost` in the panel) and sets `PrebuildsContent` from `IsOpen`.
+- [x] Review fixes (3.0.24): the prebuild also starts on a handler change, a `ShowsContentInPlace` change, and a strip-to-strip change. iOS and Mac Catalyst wait for a `CADisplayLink` frame, not a plain dispatch. BurnCalc: the In-App Purchases "not connected" label clears after a load that works; Preferences sets its radio on each show without the change handler.
+- Known limit: a prebuild step is one main-thread block. A touch that starts in that moment waits for it. No build timings are measured yet. The iOS path is compiled but not run.
+- [ ] User: build 3.0.24 and check both apps on a device.
+
 ## Out of scope
 
 - free-friend code changes. 006 owns them.

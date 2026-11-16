@@ -26,6 +26,13 @@ public class CardToggleView : Border
     0.0,
     propertyChanged: (bindable, _, _) => ((CardToggleView)bindable).UpdateTextShown());
 
+  public static readonly BindableProperty IsTextAlwaysShownProperty = BindableProperty.Create(
+    nameof(IsTextAlwaysShown),
+    typeof(bool),
+    typeof(CardToggleView),
+    false,
+    propertyChanged: (bindable, _, _) => ((CardToggleView)bindable).UpdateTextShown());
+
   private readonly Grid row = new() { ColumnSpacing = 0 };
   private bool isTextShown;
 
@@ -53,9 +60,22 @@ public class CardToggleView : Border
     set => SetValue(RoomMinimumWidthProperty, value);
   }
 
+  /// <summary>Shows the titles at every width, for a row that scrolls. The room view is then not used.</summary>
+  public bool IsTextAlwaysShown
+  {
+    get => (bool)GetValue(IsTextAlwaysShownProperty);
+    set => SetValue(IsTextAlwaysShownProperty, value);
+  }
+
   /// <summary>Shows the titles while the room view has width for them, and icons only when it has not.</summary>
   public void UpdateTextShown()
   {
+    if (IsTextAlwaysShown)
+    {
+      SetTextShown(Buttons.Any(button => button.HasText));
+      return;
+    }
+
     if (RoomView is not { } room)
     {
       SetTextShown(false);

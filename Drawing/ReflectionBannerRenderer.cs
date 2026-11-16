@@ -23,7 +23,7 @@ public static class ReflectionBannerRenderer
   private const float MeasureTextSize = 12f;
   // The free band over the mascot and the text, so neither touches the top edge.
   private const float TopMarginRatio = 0.08f;
-  private const float MascotGapRatio = 0.25f;
+  private const float MascotGapRatio = 0.45f;
   private const float MascotTextSizeRatio = 0.7f;
   private const float GlowBlurRatio = 0.12f;
   private const byte GlowPeakAlpha = 220;

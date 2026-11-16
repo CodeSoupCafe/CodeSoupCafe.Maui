@@ -93,8 +93,9 @@ public class NavigationMenu : ContentView
     typeof(ICommand),
     typeof(NavigationMenu));
 
-  // The content starts this far below its place and rises as it fades in.
-  private const double ContentRise = 16;
+  // The content starts this far left of and below its place, and slots in as it fades in.
+  private const double ContentSlide = 48;
+  private const double ContentRise = 24;
 
   private readonly ContentView headerHost = new();
   private readonly NavigationMenuList list = new() { SizeMode = NavigationMenuSizeMode.Auto, SelectionMode = SelectionMode.None, VerticalOptions = LayoutOptions.Fill };
@@ -112,8 +113,14 @@ public class NavigationMenu : ContentView
   // Copies of the items fly here between the cards and the strip, above everything and never hit by a touch.
   private readonly AbsoluteLayout overlay = new() { InputTransparent = true };
   private readonly List<NavigationMenuItem> ghosts = [];
+  private readonly NavigationContentCache contentCache = new();
+  // Shown in place of a content that is not built yet.
+  private readonly ActivityIndicator loadingIndicator = new() { IsRunning = true, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
   private NavigationLink? shownLink;
   private int transitionVersion;
+  private bool isTransitionRunning;
+  private bool isPrebuildQueued;
+  private bool prebuildsContent;
 
   public NavigationMenu()
   {
@@ -235,6 +242,17 @@ public class NavigationMenu : ContentView
   /// <summary>Shows the header and the full list again.</summary>
   public ICommand ExpandCommand { get; }
 
+  /// <summary>True builds the kept contents not built yet, one at a time while the main thread is idle. Set it true while the panel is open, so a tap finds a ready content.</summary>
+  public bool PrebuildsContent
+  {
+    get => prebuildsContent;
+    set
+    {
+      prebuildsContent = value;
+      QueuePrebuild();
+    }
+  }
+
   /// <summary>What a tap on the link does. A link without content only runs its command, which the item does. A menu that cannot expand ignores a second tap.</summary>
   public static NavigationMenuTapAction ActionForTap(NavigationLink link, NavigationLink? selected, bool showsContentInPlace, bool canExpand = true)
   {
@@ -333,6 +351,8 @@ public class NavigationMenu : ContentView
   {
     list.Items = items;
     strip.Items = items;
+    contentCache.KeepOnly(items);
+    QueuePrebuild();
   }
 
   private void OnBackLinkChanged(NavigationLink? link)
@@ -378,6 +398,15 @@ public class NavigationMenu : ContentView
     {
       SelectedItem = null;
     }
+
+    QueuePrebuild();
+  }
+
+  // A prebuild asked for before the menu is on screen starts here.
+  protected override void OnHandlerChanged()
+  {
+    base.OnHandlerChanged();
+    QueuePrebuild();
   }
 
   // A change between the cards and the strip moves the items. A change inside the strip only swaps the content.
@@ -394,6 +423,7 @@ public class NavigationMenu : ContentView
       IsCollapsed = collapse;
       ApplyCollapsed();
       ShowContent();
+      QueuePrebuild();
       return;
     }
 
@@ -414,20 +444,74 @@ public class NavigationMenu : ContentView
     // Both layers show during the move: the leaving one animates out over the arriving one.
     expandedLayer.IsVisible = true;
     collapsedLayer.IsVisible = true;
+    isTransitionRunning = true;
     _ = MoveItemsAsync(sources, collapse, headerShift);
   }
 
-  // The selected link's content shows under the strip. The list shows none, so a kept view is free to move to a new parent.
+  // The selected link's content shows under the strip. A kept view shows at once. A view not built yet shows the indicator first.
   private void ShowContent()
   {
     var link = IsCollapsed ? SelectedItem : null;
-    if (ReferenceEquals(link, shownLink))
+    if (!ReferenceEquals(link, shownLink))
+    {
+      shownLink = link;
+      contentHost.Content = link is null ? null : contentCache.KeptViewFor(link) ?? loadingIndicator;
+    }
+
+    QueueContentBuild();
+  }
+
+  // The build waits for the end of a move and for one drawn frame, so the indicator shows and no move stalls.
+  private void QueueContentBuild()
+  {
+    if (shownLink is { } link && ReferenceEquals(contentHost.Content, loadingIndicator) && !isTransitionRunning)
+    {
+      MainThreadPacing.AfterNextFrame(Dispatcher, () => BuildShownContent(link));
+    }
+  }
+
+  // A tap on another link, or a new move, while this one waited leaves it unbuilt.
+  private void BuildShownContent(NavigationLink link)
+  {
+    if (!ReferenceEquals(link, shownLink) || !ReferenceEquals(contentHost.Content, loadingIndicator) || isTransitionRunning)
     {
       return;
     }
 
-    shownLink = link;
-    contentHost.Content = link?.CreateContent?.Invoke();
+    contentHost.Content = contentCache.ViewFor(link);
+    QueuePrebuild();
+  }
+
+  private void QueuePrebuild()
+  {
+    if (isPrebuildQueued || !CanPrebuild())
+    {
+      return;
+    }
+
+    isPrebuildQueued = true;
+    MainThreadPacing.WhenIdle(Dispatcher, PrebuildNext);
+  }
+
+  private bool CanPrebuild() =>
+    prebuildsContent && ShowsContentInPlace && !isTransitionRunning && Handler is not null && contentCache.NextToBuild(Items) is not null;
+
+  // One content per idle moment. The next one waits for a drawn frame and a new idle moment, so input runs between builds.
+  private void PrebuildNext()
+  {
+    isPrebuildQueued = false;
+    if (!CanPrebuild() || contentCache.NextToBuild(Items) is not { } link)
+    {
+      return;
+    }
+
+    var view = contentCache.ViewFor(link);
+    if (ReferenceEquals(link, shownLink) && ReferenceEquals(contentHost.Content, loadingIndicator))
+    {
+      contentHost.Content = view;
+    }
+
+    MainThreadPacing.AfterNextFrame(Dispatcher, QueuePrebuild);
   }
 
   // Only items in view fly. An item scrolled out of view just shows at the end.
@@ -468,7 +552,7 @@ public class NavigationMenu : ContentView
     }
   }
 
-  // The content is built after the items land, so a first build never stalls the move. It rises into place as it fades in.
+  // A kept content slides in. A content not built yet shows the indicator and is built after the move, so a first build never stalls it.
   private async Task RevealContentAsync(int version)
   {
     if (version != transitionVersion)
@@ -476,6 +560,8 @@ public class NavigationMenu : ContentView
       return;
     }
 
+    ApplyCollapsed();
+    contentHost.TranslationX = -ContentSlide;
     contentHost.TranslationY = ContentRise;
     ShowContent();
     await Task.WhenAll(
@@ -570,11 +656,13 @@ public class NavigationMenu : ContentView
   private void StopTransition()
   {
     transitionVersion++;
+    isTransitionRunning = false;
     LandItems();
     foreach (var view in new View[] { headerHost, contentHost })
     {
       view.CancelAnimations();
       view.Opacity = 1;
+      view.TranslationX = 0;
       view.TranslationY = 0;
     }
   }
@@ -585,6 +673,7 @@ public class NavigationMenu : ContentView
     StopTransition();
     ApplyCollapsed();
     ShowContent();
+    QueuePrebuild();
   }
 
   // The strip itself is hidden too, so its own IsVisible check stops a scroll while hidden.

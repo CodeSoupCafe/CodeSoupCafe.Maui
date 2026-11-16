@@ -44,6 +44,10 @@ public partial class NavigationLink : ObservableObject
   [ObservableProperty]
   private Func<View>? createContent;
 
+  /// <summary>True builds the content one time and shows it again as it was. False builds a new view on each visit, such as for a web page.</summary>
+  [ObservableProperty]
+  private bool keepsContent = true;
+
   public NavigationLink()
   {
   }
@@ -71,6 +75,7 @@ public partial class NavigationLink : ObservableObject
     IsPinned = IsPinned,
     PinOrder = PinOrder,
     CreateContent = CreateContent,
+    KeepsContent = KeepsContent,
   };
 
   public bool HasContent => CreateContent is not null;
