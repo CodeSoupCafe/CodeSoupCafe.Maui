@@ -119,6 +119,11 @@
   <Color x:Key="CscSecondaryButtonLight">#E5E5EA</Color>
   <Color x:Key="CscSecondaryButtonDark">#2C2C2E</Color>
 
+  <!-- A menu SVG icon of a link with IconStyle HighlightIcon. An app sets its own accent by defining this key. -->
+  <Style x:Key="CscIconHighlightStyle" TargetType="controls:SvgIcon">
+    <Setter Property="TintColor" Value="{AppThemeBinding Light={StaticResource CscAccentLight}, Dark={StaticResource CscAccentDark}}"/>
+  </Style>
+
   <Style x:Key="CscPrimaryButtonStyle" TargetType="Button">
     <Setter Property="CornerRadius" Value="12"/>
     <Setter Property="FontAttributes" Value="Bold"/>

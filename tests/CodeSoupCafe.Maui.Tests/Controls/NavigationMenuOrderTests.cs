@@ -96,4 +96,14 @@ public class NavigationMenuOrderTests
   {
     NavigationMenuItem.ShowsPin(canPin, size).Should().Be(expected);
   }
+
+  [Theory]
+  [InlineData(LinkIconStyle.HighlightIcon, NavigationMenuItem.HighlightIconStyleKey)]
+  [InlineData(LinkIconStyle.NormalIcon, NavigationMenuItem.IconStyleKey)]
+  [InlineData(LinkIconStyle.DisabledIcon, NavigationMenuItem.IconStyleKey)]
+  [InlineData(null, NavigationMenuItem.IconStyleKey)]
+  public void SvgIcon_UsesTheHighlightStyleOnlyForHighlightLinks(LinkIconStyle? iconStyle, string expected)
+  {
+    NavigationMenuItem.SvgStyleKeyFor(iconStyle).Should().Be(expected);
+  }
 }

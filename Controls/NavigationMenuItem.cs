@@ -12,6 +12,7 @@ public class NavigationMenuItem : Border
   public const string TitleStyleKey = "CscMenuItemTitleStyle";
   public const string CaptionStyleKey = "CscMenuItemCaptionStyle";
   public const string IconStyleKey = "CscIconStyle";
+  public const string HighlightIconStyleKey = "CscIconHighlightStyle";
 
   public static readonly BindableProperty LinkProperty = BindableProperty.Create(
     nameof(Link),
@@ -72,7 +73,6 @@ public class NavigationMenuItem : Border
 
   public NavigationMenuItem()
   {
-    svg.SetDynamicResource(StyleProperty, IconStyleKey);
     pin.SetDynamicResource(StyleProperty, PinStyleKey);
     var tap = new TapGestureRecognizer();
     tap.Tapped += OnTapped;
@@ -196,6 +196,10 @@ public class NavigationMenuItem : Border
     Press();
   }
 
+  /// <summary>The SvgIcon style key for a link icon style. A highlight link draws its SVG in the accent color.</summary>
+  public static string SvgStyleKeyFor(LinkIconStyle? iconStyle) =>
+    iconStyle == LinkIconStyle.HighlightIcon ? HighlightIconStyleKey : IconStyleKey;
+
   /// <summary>True when the point, relative to a view, lies inside its bounds.</summary>
   public static bool IsInside(Point? point, double width, double height) =>
     point is { } position && position.X >= 0 && position.Y >= 0 && position.X <= width && position.Y <= height;
@@ -232,6 +236,7 @@ public class NavigationMenuItem : Border
     // The app style gives the font and color; the item gives the size, so every size class draws the same glyph size.
     glyph.FontSize = iconSize;
     glyph.Padding = 0;
+    svg.SetDynamicResource(StyleProperty, SvgStyleKeyFor(link?.IconStyle));
     svg.Source = hasGlyph ? null : link?.IconSource;
     svg.IsVisible = !hasGlyph && !string.IsNullOrEmpty(link?.IconSource);
     svg.IconSize = iconSize;
