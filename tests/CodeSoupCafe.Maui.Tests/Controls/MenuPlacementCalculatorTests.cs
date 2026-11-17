@@ -94,6 +94,12 @@ public class MenuPlacementCalculatorTests
   }
 
   [Fact]
+  public void CappedHeight_MessageWithNoRows_KeepsTheMeasuredHeight()
+  {
+    MenuPlacementCalculator.CappedHeight(130, 0, 10, 800).Should().Be(130);
+  }
+
+  [Fact]
   public void CappedHeight_ShortRoot_NeverTallerThanTheRoot()
   {
     MenuPlacementCalculator.CappedHeight(12 * 50 + 10, 12, 10, 150).Should().Be(150);

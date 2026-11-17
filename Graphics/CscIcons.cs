@@ -19,6 +19,7 @@ public static class CscIcons
   public const string Share = Scheme + "share_round_line_icon.svg";
   public const string QrCodeScan = Scheme + "qr_code_scan_icon.svg";
   public const string Pin = Scheme + "pin_icon.svg";
+  public const string Info = Scheme + "info_circle_icon.svg";
 
   private const string ResourcePrefix = "CodeSoupCafe.Maui.Icons.";
 

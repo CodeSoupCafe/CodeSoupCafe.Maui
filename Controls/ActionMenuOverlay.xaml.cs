@@ -2,7 +2,7 @@ namespace CodeSoupCafe.Maui.Controls;
 
 using CodeSoupCafe.Maui.Models;
 
-/// <summary>The one popover menu a page uses. Place it last in a root grid, spanning every row. Its rows are NavigationMenuItem in Row size. A tap or a drag outside the menu, or leaving the page, closes it. After a rotation or a resize it moves back to its anchor.</summary>
+/// <summary>The one popover menu a page uses. Place it last in a root grid, spanning every row. Its rows are NavigationMenuItem in Row size, or OpenMessage shows a short text instead. A tap or a drag outside the menu, or leaving the page, closes it. After a rotation or a resize it moves back to its anchor.</summary>
 public partial class ActionMenuOverlay : Grid
 {
   // Used only when the menu measures to nothing before it shows.
@@ -92,6 +92,15 @@ public partial class ActionMenuOverlay : Grid
     Show(anchor, MenuPlacement.AnchorEdge, Point.Zero, items, context);
   }
 
+  /// <summary>Opens a short text in place of the rows, next to the anchor like a button menu. For an info button.</summary>
+  public void OpenMessage(VisualElement anchor, string text, object? context = null)
+  {
+    ArgumentNullException.ThrowIfNull(anchor);
+    ArgumentException.ThrowIfNullOrWhiteSpace(text);
+    SetMessage(text, context);
+    Anchor(anchor, MenuPlacement.AnchorEdge, Point.Zero);
+  }
+
   public void Close()
   {
     if (!IsVisible)
@@ -117,6 +126,11 @@ public partial class ActionMenuOverlay : Grid
   private void Show(VisualElement anchor, MenuPlacement menuPlacement, Point pointInAnchor, IReadOnlyList<NavigationLink> items, object? context)
   {
     SetMenu(items, context);
+    Anchor(anchor, menuPlacement, pointInAnchor);
+  }
+
+  private void Anchor(VisualElement anchor, MenuPlacement menuPlacement, Point pointInAnchor)
+  {
     anchorReference = new WeakReference<VisualElement>(anchor);
     anchorBindingContext = anchor.BindingContext;
     placement = menuPlacement;
@@ -129,13 +143,31 @@ public partial class ActionMenuOverlay : Grid
   private void SetMenu(IReadOnlyList<NavigationLink> items, object? context)
   {
     ArgumentNullException.ThrowIfNull(items);
+    CloseOtherContext(context);
+    Items = items;
+    messageScroll.IsVisible = false;
+    rows.IsVisible = true;
+    Context = context;
+  }
+
+  // No rows, so the height cap keeps the measured text height. The text width follows the menu style, so it measures wrapped.
+  private void SetMessage(string text, object? context)
+  {
+    CloseOtherContext(context);
+    Items = [];
+    message.Text = text;
+    message.MaximumWidthRequest = menu.MaximumWidthRequest - menu.Padding.HorizontalThickness - menu.StrokeThickness * 2;
+    rows.IsVisible = false;
+    messageScroll.IsVisible = true;
+    Context = context;
+  }
+
+  private void CloseOtherContext(object? context)
+  {
     if (IsVisible && !Equals(Context, context))
     {
       Close();
     }
-
-    Items = items;
-    Context = context;
   }
 
   // The one placement path, for an open and for a resize.
@@ -173,9 +205,10 @@ public partial class ActionMenuOverlay : Grid
     var rowCount = Items?.Count ?? 0;
     var chromeHeight = menu.Padding.VerticalThickness + menu.StrokeThickness * 2;
     var measured = menu.Measure(Root.Width, Root.Height);
+    var fallbackContentHeight = messageScroll.IsVisible ? FallbackRowHeight : rowCount * FallbackRowHeight;
     var size = measured.Width > 0 && measured.Height > 0
       ? measured
-      : new Size(FallbackMenuWidth, rowCount * FallbackRowHeight + chromeHeight);
+      : new Size(FallbackMenuWidth, fallbackContentHeight + chromeHeight);
 
     // A long list stops at MaxVisibleRows and scrolls inside the menu.
     var height = MenuPlacementCalculator.CappedHeight(size.Height, rowCount, chromeHeight, Root.Height);
@@ -349,6 +382,8 @@ public partial class ActionMenuOverlay : Grid
 
   // The row closes the menu before its command runs, so the command sees a closed menu.
   private void OnItemTapped(object? sender, NavigationLink link) => Close();
+
+  private void OnMessageTapped(object? sender, TappedEventArgs e) => Close();
 
   /// <summary>Top-left of an element in window units. Works inside a CollectionView cell.</summary>
   private static Point GetWindowPosition(VisualElement element)
