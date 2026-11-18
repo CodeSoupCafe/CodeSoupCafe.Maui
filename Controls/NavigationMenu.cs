@@ -112,6 +112,8 @@ public class NavigationMenu : ContentView
   private readonly Grid root = new();
   // Copies of the items fly here between the cards and the strip, above everything and never hit by a touch.
   private readonly AbsoluteLayout overlay = new() { InputTransparent = true };
+  // The popover for the content, such as an InfoButton message. It is last, so it shows above everything.
+  private readonly ActionMenuOverlay actionMenu = new();
   private readonly List<NavigationMenuItem> ghosts = [];
   private readonly NavigationContentCache contentCache = new();
   // Shown in place of a content that is not built yet.
@@ -142,7 +144,7 @@ public class NavigationMenu : ContentView
     Grid.SetRow(contentHost, 1);
     root.Add(expandedLayer);
     root.Add(collapsedLayer);
-    Content = new Grid { Children = { root, overlay } };
+    Content = new Grid { Children = { root, overlay, actionMenu } };
     ApplyCollapsed();
   }
 

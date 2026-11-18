@@ -124,6 +124,13 @@
     <Setter Property="TintColor" Value="{AppThemeBinding Light={StaticResource CscAccentLight}, Dark={StaticResource CscAccentDark}}"/>
   </Style>
 
+  <!-- The InfoNotch corner. An app sets its own fill by defining this key. -->
+  <SolidColorBrush x:Key="CscAccentBrushLight" Color="{StaticResource CscAccentLight}"/>
+  <SolidColorBrush x:Key="CscAccentBrushDark" Color="{StaticResource CscAccentDark}"/>
+  <Style x:Key="CscInfoNotchStyle" TargetType="Polygon">
+    <Setter Property="Fill" Value="{AppThemeBinding Light={StaticResource CscAccentBrushLight}, Dark={StaticResource CscAccentBrushDark}}"/>
+  </Style>
+
   <Style x:Key="CscPrimaryButtonStyle" TargetType="Button">
     <Setter Property="CornerRadius" Value="12"/>
     <Setter Property="FontAttributes" Value="Bold"/>
