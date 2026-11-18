@@ -17,6 +17,10 @@ public partial class NavigationLink : ObservableObject
   [ObservableProperty]
   private string? iconSource;
 
+  /// <summary>Builds a view that draws the icon, such as a live picture. When set, it takes the place of <see cref="Icon"/> and <see cref="IconSource"/>.</summary>
+  [ObservableProperty]
+  private Func<View>? createIcon;
+
   [ObservableProperty]
   private LinkIconStyle iconStyle = LinkIconStyle.NormalIcon;
 
@@ -67,6 +71,7 @@ public partial class NavigationLink : ObservableObject
     Title = Title,
     Icon = Icon,
     IconSource = IconSource,
+    CreateIcon = CreateIcon,
     IconStyle = IconStyle,
     Command = Command,
     CommandParameter = parameter,

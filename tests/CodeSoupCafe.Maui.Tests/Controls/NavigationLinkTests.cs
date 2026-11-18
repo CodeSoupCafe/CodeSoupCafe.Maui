@@ -9,13 +9,15 @@ public class NavigationLinkTests
   public void WithParameter_KeepsEverythingButTheParameter()
   {
     var command = new Command(() => { });
-    var row = new NavigationLink("csc-icon:share_round_line_icon.svg", "Share", command, automationId: "share") { Icon = "glyph", IconStyle = LinkIconStyle.HighlightIcon };
+    Func<View> createIcon = () => new ContentView();
+    var row = new NavigationLink("csc-icon:share_round_line_icon.svg", "Share", command, automationId: "share") { Icon = "glyph", IconStyle = LinkIconStyle.HighlightIcon, CreateIcon = createIcon };
 
     var copy = row.WithParameter("item");
 
     copy.Should().NotBeSameAs(row);
     copy.Title.Should().Be("Share");
     copy.IconSource.Should().Be(row.IconSource);
+    copy.CreateIcon.Should().BeSameAs(createIcon);
     copy.Icon.Should().Be("glyph");
     copy.IconStyle.Should().Be(LinkIconStyle.HighlightIcon);
     copy.Command.Should().BeSameAs(command);

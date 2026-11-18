@@ -70,6 +70,8 @@ public class NavigationMenuItem : Border
   private readonly Label title = new() { LineBreakMode = LineBreakMode.TailTruncation };
   private readonly Label glyph = new() { HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center };
   private readonly SvgIcon svg = new() { HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center, InputTransparent = true };
+  private Func<View>? iconViewFactory;
+  private View? iconView;
 
   public NavigationMenuItem()
   {
@@ -229,7 +231,9 @@ public class NavigationMenuItem : Border
     title.SetDynamicResource(StyleProperty, size == NavigationMenuItemSize.Compact ? CaptionStyleKey : TitleStyleKey);
 
     var iconSize = size == NavigationMenuItemSize.Card ? NavigationMenuSizing.CardIconSizeFor(CardSide) : NavigationMenuSizing.IconSizeFor(size);
-    var hasGlyph = !string.IsNullOrEmpty(link?.Icon);
+    UpdateIconView(link?.CreateIcon);
+    var hasIconView = iconView is not null;
+    var hasGlyph = !hasIconView && !string.IsNullOrEmpty(link?.Icon);
     glyph.Text = link?.Icon;
     glyph.IsVisible = hasGlyph;
     glyph.SetDynamicResource(StyleProperty, (link?.IconStyle ?? LinkIconStyle.NormalIcon).ToString());
@@ -237,8 +241,8 @@ public class NavigationMenuItem : Border
     glyph.FontSize = iconSize;
     glyph.Padding = 0;
     svg.SetDynamicResource(StyleProperty, SvgStyleKeyFor(link?.IconStyle));
-    svg.Source = hasGlyph ? null : link?.IconSource;
-    svg.IsVisible = !hasGlyph && !string.IsNullOrEmpty(link?.IconSource);
+    svg.Source = hasGlyph || hasIconView ? null : link?.IconSource;
+    svg.IsVisible = !hasIconView && !hasGlyph && !string.IsNullOrEmpty(link?.IconSource);
     svg.IconSize = iconSize;
     var showPin = link is not null && ShowsPin(CanPin, size);
     pin.CommandParameter = link;
@@ -301,21 +305,58 @@ public class NavigationMenuItem : Border
     return stack;
   }
 
-  // Both icon views live in one host; only one is visible at a time.
-  private Grid IconHost(double size) => new()
+  // The link's icon view is built once per factory, so a rebuild keeps the same view.
+  private void UpdateIconView(Func<View>? createIcon)
   {
-    HeightRequest = size,
-    WidthRequest = size,
-    HorizontalOptions = LayoutOptions.Center,
-    VerticalOptions = LayoutOptions.Center,
-    Children = { glyph, svg },
-  };
+    if (ReferenceEquals(createIcon, iconViewFactory))
+    {
+      return;
+    }
+
+    if (iconView?.Parent is Layout oldHost)
+    {
+      oldHost.Remove(iconView);
+    }
+
+    iconView = null;
+    iconView = createIcon?.Invoke();
+    iconViewFactory = createIcon;
+    if (iconView is not null)
+    {
+      iconView.InputTransparent = true;
+    }
+  }
+
+  // All icon views live in one host; only one is visible at a time.
+  private Grid IconHost(double size)
+  {
+    var host = new Grid
+    {
+      HeightRequest = size,
+      WidthRequest = size,
+      HorizontalOptions = LayoutOptions.Center,
+      VerticalOptions = LayoutOptions.Center,
+      Children = { glyph, svg },
+    };
+
+    if (iconView is not null)
+    {
+      host.Add(iconView);
+    }
+
+    return host;
+  }
 
   // The views are reused across builds, so the old layout must give them up first.
   private void DetachChildren()
   {
     (glyph.Parent as Layout)?.Remove(glyph);
     (svg.Parent as Layout)?.Remove(svg);
+    if (iconView?.Parent is Layout iconHost)
+    {
+      iconHost.Remove(iconView);
+    }
+
     (title.Parent as Layout)?.Remove(title);
     (pin.Parent as Layout)?.Remove(pin);
     pin.VerticalOptions = LayoutOptions.Start;
