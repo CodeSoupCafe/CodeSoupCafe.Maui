@@ -77,9 +77,13 @@
     <Setter Property="LineBreakMode" Value="NoWrap"/>
   </Style>
 
+  <!-- The strip chevrons sit on the panel, not on a raised menu, so they take the panel color. -->
+  <Color x:Key="CscMenuStripSurfaceLight">#FFFFFF</Color>
+  <Color x:Key="CscMenuStripSurfaceDark">#000000</Color>
+
   <Style x:Key="CscMenuStripChevronStyle" TargetType="Label">
     <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CscMenuItemCaptionLight}, Dark={StaticResource CscMenuItemCaptionDark}}"/>
-    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CscMenuSurfaceLight}, Dark={StaticResource CscMenuSurfaceDark}}"/>
+    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CscMenuStripSurfaceLight}, Dark={StaticResource CscMenuStripSurfaceDark}}"/>
   </Style>
 
   <!-- Card toggle: on/off icon buttons in a card with the menu item stroke. Off fades like an unpinned card pin. -->

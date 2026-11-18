@@ -33,7 +33,7 @@ Merge the theme in `App.xaml`. The controls read their colors and styles with `D
 
 To change a color or a style, define the same key in your app resources. The keys are:
 
-- Colors: `CscMenuSurfaceLight`, `CscMenuSurfaceDark`, `CscMenuTextLight`, `CscMenuTextDark`, `CscIconTintLight`, `CscIconTintDark`
+- Colors: `CscMenuSurfaceLight`, `CscMenuSurfaceDark`, `CscMenuTextLight`, `CscMenuTextDark`, `CscIconTintLight`, `CscIconTintDark`, `CscMenuStripSurfaceLight`, `CscMenuStripSurfaceDark` (behind the strip chevrons)
 - Brushes: `CscMenuStrokeLight`, `CscMenuStrokeDark`, `CscMenuShadow`
 - Styles: `CscActionMenuStyle` (Border), `CscActionMenuLabelStyle` (Label), `CscIconButtonStyle` (SvgButton), `CscIconStyle` (SvgIcon)
 - Menu item: `CscMenuItemStyle`, `CscMenuItemSelectedStyle` (NavigationMenuItem), `CscMenuItemTitleStyle`, `CscMenuItemCaptionStyle`, `CscMenuStripChevronStyle` (Label)
