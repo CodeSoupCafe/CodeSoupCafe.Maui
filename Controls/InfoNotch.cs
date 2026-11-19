@@ -6,6 +6,7 @@ using Microsoft.Maui.Controls.Shapes;
 public class InfoNotch : ContentView
 {
   public const string StyleKey = "CscInfoNotchStyle";
+  public const string IconStyleKey = "CscInfoNotchIconStyle";
   public const double Side = 32;
   public const double ButtonSide = 24;
 
@@ -26,7 +27,6 @@ public class InfoNotch : ContentView
     Padding = new Thickness(7, 4, 4, 7),
     MinimumWidthRequest = 0,
     MinimumHeightRequest = 0,
-    TintColor = Colors.White,
   };
 
   public InfoNotch()
@@ -35,10 +35,11 @@ public class InfoNotch : ContentView
     VerticalOptions = LayoutOptions.Start;
     WidthRequest = Side;
     HeightRequest = Side;
+    button.SetDynamicResource(StyleProperty, IconStyleKey);
     var corner = new Polygon { Points = [new Point(0, 0), new Point(Side, 0), new Point(Side, Side)], InputTransparent = true };
     corner.SetDynamicResource(StyleProperty, StyleKey);
     Content = new Grid { Children = { corner, button } };
-    Loaded += (_, _) => Margin = CornerMarginFor(Parent as Grid);
+    Loaded += (_, _) => PlaceInCorner(Parent as Grid);
   }
 
   public string? Text
@@ -103,6 +104,27 @@ public class InfoNotch : ContentView
         isRight = false;
         return false;
     }
+  }
+
+  private void PlaceInCorner(Grid? row)
+  {
+    Margin = CornerMarginFor(row);
+    LetCardDrawOverflow(row);
+  }
+
+  // Android clips a card's content to the content bounds, which would cut the notch out of the padding. iOS does not clip.
+  private static void LetCardDrawOverflow(Grid? row)
+  {
+#if ANDROID
+    for (var parent = row?.Parent; parent is not null; parent = parent.Parent)
+    {
+      if (parent is Border border)
+      {
+        (border.Handler?.PlatformView as Android.Views.ViewGroup)?.SetClipChildren(false);
+        return;
+      }
+    }
+#endif
   }
 
   // The notch spans every column of its row.

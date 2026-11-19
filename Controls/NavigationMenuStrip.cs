@@ -48,6 +48,7 @@ public class NavigationMenuStrip : ContentView
   private readonly Label leftChevron = Chevron(LeftChevronText, LayoutOptions.Start);
   private readonly Label rightChevron = Chevron(RightChevronText, LayoutOptions.End);
   private readonly NavigationLinkOrderWatcher orderWatcher;
+  private Application? themeSource;
 
   public NavigationMenuStrip()
   {
@@ -59,6 +60,8 @@ public class NavigationMenuStrip : ContentView
     AddTap(leftChevron, () => ScrollByPageAsync(-1));
     AddTap(rightChevron, () => ScrollByPageAsync(1));
     Content = new Grid { Children = { scroll, leftChevron, rightChevron } };
+    Loaded += OnLoaded;
+    Unloaded += OnUnloaded;
   }
 
   /// <summary>Raised on a tap of any item, after the selection changed and before the item's command runs.</summary>
@@ -108,6 +111,25 @@ public class NavigationMenuStrip : ContentView
 
   /// <summary>Selects the item before the selected one. The first one stays.</summary>
   public void SelectPrevious() => SelectOffset(-1);
+
+  /// <summary>The color behind an element: the nearest ancestor with an opaque solid background, up to the page. Null when none has one.</summary>
+  public static Color? SurfaceColorBehind(Element? element)
+  {
+    for (var parent = element?.Parent; parent is not null; parent = parent.Parent)
+    {
+      if (parent is VisualElement { BackgroundColor: { Alpha: >= 1 } color })
+      {
+        return color;
+      }
+
+      if (parent is VisualElement { Background: SolidColorBrush { Color: { Alpha: >= 1 } brushColor } })
+      {
+        return brushColor;
+      }
+    }
+
+    return null;
+  }
 
   private static Label Chevron(string text, LayoutOptions horizontal)
   {
@@ -182,6 +204,7 @@ public class NavigationMenuStrip : ContentView
     if (Handler is null)
     {
       orderWatcher.Unwatch();
+      StopWatchingTheme();
     }
     else if (!orderWatcher.IsWatching)
     {
@@ -223,6 +246,49 @@ public class NavigationMenuStrip : ContentView
     if (selected is not null && IsVisible && scroll.Width > 0)
     {
       _ = scroll.ScrollToAsync(selected, ScrollToPosition.MakeVisible, true);
+    }
+  }
+
+  private void OnLoaded(object? sender, EventArgs e)
+  {
+    ApplySurface();
+    StopWatchingTheme();
+    themeSource = Application.Current;
+    if (themeSource is not null)
+    {
+      themeSource.RequestedThemeChanged += OnThemeChanged;
+    }
+  }
+
+  private void OnUnloaded(object? sender, EventArgs e) => StopWatchingTheme();
+
+  private void StopWatchingTheme()
+  {
+    if (themeSource is not null)
+    {
+      themeSource.RequestedThemeChanged -= OnThemeChanged;
+    }
+
+    themeSource = null;
+  }
+
+  // The page colors change in the same event, so the strip reads them one dispatch later.
+  private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => Dispatcher.Dispatch(ApplySurface);
+
+  // The chevrons mask the items that scroll under them, so they take the color behind them, the strip's own included. The theme style color stays when nothing behind has one.
+  private void ApplySurface()
+  {
+    foreach (var chevron in new[] { leftChevron, rightChevron })
+    {
+      var color = SurfaceColorBehind(chevron);
+      if (color is null)
+      {
+        chevron.ClearValue(BackgroundColorProperty);
+      }
+      else
+      {
+        chevron.BackgroundColor = color;
+      }
     }
   }
 
