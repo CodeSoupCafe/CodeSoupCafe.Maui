@@ -1,6 +1,7 @@
 namespace CodeSoupCafe.Maui.Controls;
 
 using CodeSoupCafe.Maui.Graphics;
+using CodeSoupCafe.Maui.Graphics.Vector;
 using Microsoft.Extensions.Logging;
 using SkiaSharp;
 using SkiaSharp.Views.Maui;
@@ -36,7 +37,7 @@ public class SvgIcon : SKCanvasView
     ApplyIconSize();
   }
 
-  /// <summary>A CscIcons constant, or an SVG file name in the app package.</summary>
+  /// <summary>A CscIcons constant, an SVG file name in the app package, or inline SVG markup.</summary>
   public string? Source
   {
     get => (string?)GetValue(SourceProperty);
@@ -102,7 +103,7 @@ public class SvgIcon : SKCanvasView
 
       if (loaded is null)
       {
-        Logger?.LogError("[SvgIcon] {Path} has nothing to draw", path);
+        Logger?.LogError("[SvgIcon] {Path} has nothing to draw", Describe(path));
         return;
       }
 
@@ -111,17 +112,25 @@ public class SvgIcon : SKCanvasView
     }
     catch (Exception exception)
     {
-      Logger?.LogError(exception, "[SvgIcon] Failed to load {Path}", path);
+      Logger?.LogError(exception, "[SvgIcon] Failed to load {Path}", Describe(path));
     }
   }
 
   internal static async Task<SKPicture?> LoadPictureAsync(string path)
   {
+    if (InlineSvgSourceForm.IsMarkup(path))
+    {
+      return SvgPictureCache.GetOrParse(System.Text.Encoding.UTF8.GetBytes(path));
+    }
+
     await using var stream = CscIcons.IsLibraryIcon(path) ? CscIcons.Open(path) : await FileSystem.OpenAppPackageFileAsync(path);
     using var memory = new MemoryStream();
     await stream.CopyToAsync(memory);
     return SvgPictureCache.GetOrParse(memory.ToArray());
   }
+
+  // Inline markup can be long, so the log names only its length.
+  private static string Describe(string path) => InlineSvgSourceForm.IsMarkup(path) ? $"inline SVG of {path.Length} characters" : path;
 
   private static ILogger<SvgIcon>? Logger => IPlatformApplication.Current?.Services?.GetService<ILogger<SvgIcon>>();
 }

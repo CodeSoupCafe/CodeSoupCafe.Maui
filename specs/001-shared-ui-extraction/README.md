@@ -34,6 +34,8 @@ Put the reusable UI parts of two apps into CodeSoupCafe.Maui. Each part comes fr
 | Range collection | free-friend `ObservableRangeCollection` | Keyed by id, so existing rows are kept. The library version sends `Reset`, which rebinds every row (002). |
 | Waveform view | free-friend `WaveformView` | Already cheap to draw. It stays in the app, because it is specific to that app. |
 | Reactive layer | free-friend (ReactiveUI 26) | burn-calc uses Redux, Splat, `GlobalBroadcaster`, and AppCenter, which was retired. |
+| Chip, slider, stepper, progress bar, loading overlay | free-friend templates and stock MAUI | These were never moved. free-friend has a chip template on each page. Each goes in the library once, with an A2UI adapter (018). |
+| Avatar, ring progress | free-friend `ProfileAvatarView`, `AvatarFaceView`, `RobotRingView` | They stay in the app, because they are specific to that app (user, 2026-11-22). |
 
 ## Order
 

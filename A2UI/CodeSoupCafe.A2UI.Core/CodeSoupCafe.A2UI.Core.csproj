@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <RootNamespace>CodeSoupCafe.A2UI.Core</RootNamespace>
+    <AssemblyName>CodeSoupCafe.A2UI.Core</AssemblyName>
+    <Version>1.0.0</Version>
+    <Authors>CodeSoupCafe, LLC</Authors>
+    <Company>CodeSoupCafe, LLC</Company>
+    <Copyright>Copyright (c) 2026 CodeSoupCafe, LLC</Copyright>
+    <Description>A2UI v1.0 renderer core for .NET: protocol messages, surfaces, data model, bindings, functions, and actions. No UI framework.</Description>
+    <PackageProjectUrl>https://github.com/codesoupcafe/CodeSoupCafe.Maui</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/codesoupcafe/CodeSoupCafe.Maui</RepositoryUrl>
+    <PackageLicenseExpression>AAL</PackageLicenseExpression>
+    <PackageTags>a2ui;agent;ui;protocol</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.13" />
+    <PackageReference Include="MessageFormat" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Catalogs\basic_catalog.json" LogicalName="CodeSoupCafe.A2UI.Core.Catalogs.basic_catalog.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CodeSoupCafe.A2UI.Core.Tests" />
+  </ItemGroup>
+
+</Project>

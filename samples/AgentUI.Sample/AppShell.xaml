@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- The showcase (spec 014): every library control, every A2UI behavior, and A2UI over AG-UI, one page each. -->
+<Shell
+    x:Class="AgentUI.Sample.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:library="clr-namespace:AgentUI.Sample.Library"
+    xmlns:a2ui="clr-namespace:AgentUI.Sample.A2UIPages"
+    xmlns:agui="clr-namespace:AgentUI.Sample.AGUIPages"
+    xmlns:strings="clr-namespace:AgentUI.Sample.Resources.Strings"
+    Title="{x:Static strings:SampleStrings.AppTitle}"
+    FlyoutBehavior="Flyout">
+
+    <FlyoutItem Title="{x:Static strings:SampleStrings.LibraryGroupTitle}" FlyoutDisplayOptions="AsMultipleItems">
+        <ShellContent Title="{x:Static strings:SampleStrings.CanvasTabTitle}" ContentTemplate="{DataTemplate library:VectorCanvasPage}" Route="VectorCanvas" />
+        <ShellContent Title="{x:Static strings:SampleStrings.IconsPageTitle}" ContentTemplate="{DataTemplate library:IconsAndButtonsPage}" Route="IconsAndButtons" />
+        <ShellContent Title="{x:Static strings:SampleStrings.NavigationPageTitle}" ContentTemplate="{DataTemplate library:NavigationMenuPage}" Route="NavigationMenu" />
+        <ShellContent Title="{x:Static strings:SampleStrings.PopoverPageTitle}" ContentTemplate="{DataTemplate library:PopoverMenuPage}" Route="PopoverMenu" />
+        <ShellContent Title="{x:Static strings:SampleStrings.ListsPageTitle}" ContentTemplate="{DataTemplate library:ListsPage}" Route="Lists" />
+        <ShellContent Title="{x:Static strings:SampleStrings.PopupsPageTitle}" ContentTemplate="{DataTemplate library:PopupsAndHostsPage}" Route="PopupsAndHosts" />
+        <ShellContent Title="{x:Static strings:SampleStrings.QrPageTitle}" ContentTemplate="{DataTemplate library:QrSharePage}" Route="QrShare" />
+        <ShellContent Title="{x:Static strings:SampleStrings.CalendarPageTitle}" ContentTemplate="{DataTemplate library:CalendarPage}" Route="Calendar" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="{x:Static strings:SampleStrings.A2UIGroupTitle}" FlyoutDisplayOptions="AsMultipleItems">
+        <ShellContent Title="{x:Static strings:SampleStrings.BasicCatalogPageTitle}" ContentTemplate="{DataTemplate a2ui:BasicCatalogPage}" Route="BasicCatalog" />
+        <ShellContent Title="{x:Static strings:SampleStrings.FunctionsPageTitle}" ContentTemplate="{DataTemplate a2ui:FunctionsPage}" Route="Functions" />
+        <ShellContent Title="{x:Static strings:SampleStrings.BindingPageTitle}" ContentTemplate="{DataTemplate a2ui:BindingPage}" Route="Binding" />
+        <ShellContent Title="{x:Static strings:SampleStrings.ActionsPageTitle}" ContentTemplate="{DataTemplate a2ui:ActionsPage}" Route="Actions" />
+        <ShellContent Title="{x:Static strings:SampleStrings.AccessibilityPageTitle}" ContentTemplate="{DataTemplate a2ui:AccessibilityPage}" Route="Accessibility" />
+        <ShellContent Title="{x:Static strings:SampleStrings.LibraryCatalogPageTitle}" ContentTemplate="{DataTemplate a2ui:LibraryCatalogPage}" Route="LibraryCatalog" />
+        <ShellContent Title="{x:Static strings:SampleStrings.ReplayTabTitle}" ContentTemplate="{DataTemplate a2ui:ReplayPage}" Route="Replay" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="{x:Static strings:SampleStrings.AGUIGroupTitle}" FlyoutDisplayOptions="AsMultipleItems">
+        <ShellContent Title="{x:Static strings:SampleStrings.AGUIPageTitle}" ContentTemplate="{DataTemplate agui:AGUIPage}" Route="AGUI" />
+    </FlyoutItem>
+
+</Shell>

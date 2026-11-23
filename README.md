@@ -101,11 +101,6 @@ Open it from a button, a tap, or a point inside the anchor. The rows are `Naviga
 
 The menu closes on a tap or drag outside it, and when the page disappears. After a rotation, an unfold, or a window resize it moves back to its anchor. If the anchor is a recycled list cell that now shows another row, the menu closes.
 
-`ItemGalleryView` uses the same overlay. Give it the rows and the SVG for its "more" button. Each row's command gets the tapped item as its parameter. The page must have an overlay.
-
-    <controls:ItemGalleryView ItemContextCommands="{Binding ItemMenuRows}"
-                              MoreIconSource="more_options_icon.svg" />
-
 ## SVG icon
 
     <controls:SvgButton Source="add_round_icon.svg"

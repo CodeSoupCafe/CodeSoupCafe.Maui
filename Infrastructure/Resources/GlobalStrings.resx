@@ -153,6 +153,9 @@
   <data name="Warning" xml:space="preserve">
     <value>Warning</value>
   </data>
+  <data name="CalendarNoEvents" xml:space="preserve">
+    <value>No events</value>
+  </data>
   <data name="ShareQrCode" xml:space="preserve">
     <value>Share QR code</value>
   </data>

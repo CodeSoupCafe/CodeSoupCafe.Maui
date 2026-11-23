@@ -101,6 +101,8 @@ public class GlobalStrings
 	/// Looks up a localized string similar to Share QR code.
 	/// </summary>
 	public static string ShareQrCode => ResourceManager.GetString("ShareQrCode", Culture);
+
+	public static string CalendarNoEvents => ResourceManager.GetString("CalendarNoEvents", Culture);
 	
 	/// <summary>
 	/// Looks up a localized string similar to Share as file.
