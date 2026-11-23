@@ -1,0 +1,9 @@
+{
+  "package": "com.codesoupcafe.agentui.sample",
+  "sourceDir": ["Controls", "Behaviors", "Collections", "Drawing", "Graphics", "Hosting", "Resources", "Sharing", "Platforms", "samples/AgentUI.Sample"],
+  "logTags": ["DOTNET"],
+  "notes": "The showcase sample (spec 014). The user deploys it; never install. README shots: flow readme-sample, then copy approved PNGs into assets/screenshots/.",
+  "flows": {
+    "readme-sample": "android-flows/readme-sample.json"
+  }
+}

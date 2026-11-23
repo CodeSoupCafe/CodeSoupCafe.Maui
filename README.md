@@ -1,179 +1,139 @@
-# CodeSoupCafe.Maui
+<p align="center">
+  <img src="assets/banner.svg" alt="CodeSoupCafe.Maui" width="720" />
+</p>
 
-![CodeSoupCafe, LLC console banner](assets/banner.svg)
+<h3 align="center">Controls that ship in real .NET MAUI apps. Menus, canvases, lists, calendars and QR sharing, ready for your app.</h3>
 
-Reusable .NET MAUI controls for SurfaceBurnCalc and free-friend.
+<p align="center">
+  <a href="https://www.nuget.org/packages/CodeSoupCafe.Maui"><img src="https://img.shields.io/nuget/v/CodeSoupCafe.Maui?label=NuGet&color=512BD4" alt="NuGet" /></a>
+  <img src="https://img.shields.io/badge/.NET-10-512BD4" alt=".NET 10" />
+  <img src="https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20macOS%20%7C%20Windows-444" alt="Platforms" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AAL-blue" alt="License: AAL" /></a>
+</p>
 
-| Part | Type | What it does |
-|---|---|---|
-| Menu item | `Controls.NavigationMenuItem`, `NavigationLink` | The one menu item: a card with an icon and a title in three sizes (Compact, Row, Card). |
-| Menu list | `Controls.NavigationMenuList` | Vertical list of menu items. In Auto mode it picks the size from its own width. |
-| Menu strip | `Controls.NavigationMenuStrip`, `TabSwipeHost` | Horizontal scrolling menu items with chevrons and a selected item. A swipe on the content moves to the neighbor. |
-| Menu switch | `Controls.NavigationMenu` | Header and list until a link with content is picked, then a strip at the top with that content under it. |
-| Popover menu | `Controls.ActionMenuOverlay` | One menu per page. Its rows are menu items in Row size. It moves back to its anchor after a rotation or a resize. |
-| SVG icon | `Controls.SvgIcon`, `Controls.SvgButton` | Draws an app-package SVG. Each SVG is parsed once, keyed by a hash of its bytes. |
-| Card toggle | `Controls.CardToggleView`, `Controls.ToggleIconButton` | On/off icon buttons in one card, with a divider between each pair. On shows full; off shows faded. One button makes a framed on/off button. |
-| Snapshot canvas | `Controls.SnapshotCanvasView` | Draws a tile once and keeps the image. It does not draw while its list moves. |
-| Scroll settle gate | `Behaviors.ScrollSettleBehavior` | Tells when a list moves and settles. Runs the paging commands at a settle near an edge. |
-| Range collection | `Collections.ObservableRangeCollection<T>` | Sends row notices, not `Reset`, so a CollectionView keeps its rows. |
+<table>
+  <tr>
+    <td width="33%" align="center"><a href="assets/media/free-friend-image-generation.mp4"><img src="assets/media/free-friend-image-generation.webp" alt="An on-device image request in a chat built with CodeSoupCafe.Maui" /></a></td>
+    <td width="33%" align="center"><a href="assets/media/free-friend-task-note.mp4"><img src="assets/media/free-friend-task-note.webp" alt="A chat request becomes a to-do card in an app built with CodeSoupCafe.Maui" /></a></td>
+    <td width="33%" align="center"><a href="assets/media/free-friend-memory-note.mp4"><img src="assets/media/free-friend-memory-note.webp" alt="An agent saves a note about the user in an app built with CodeSoupCafe.Maui" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>An image made on the phone. Chat actions on <code>SvgButton</code> and <code>ActionMenuOverlay</code></sub></td>
+    <td align="center"><sub>A request becomes a to-do card</sub></td>
+    <td align="center"><sub>An agent keeps a note about the user</sub></td>
+  </tr>
+</table>
 
-Packages: ReactiveUI 26.0.1, SkiaSharp 3.116.1, Svg.Skia 4.8.0. Svg.Skia 4.9 and later need SkiaSharp 3.119.2.
+## Why CodeSoupCafe.Maui
 
-## Setup
+- **Proven in production.** Every control came out of shipping apps, and those apps still use it every day.
+- **One look, light and dark.** Merge one theme. Change any color or style by its key.
+- **Fast lists.** Tiles draw once. Paging waits until the list stops. A fast scroll bar jumps through thousands of rows.
+- **Sharp at any zoom.** The vector canvas pinches, pans and hit-tests any SVG or MAUI drawing.
+- **Adapts to the screen.** The menu changes between icons, rows and cards to fit its width. That covers phones, foldables, tablets and desktops.
+- **Plain MAUI.** XAML or C#, MVVM friendly, no custom renderers to learn.
 
-Merge the theme in `App.xaml`. The controls read their colors and styles with `DynamicResource`.
+## What's inside
 
-    <Application.Resources>
-      <ResourceDictionary>
-        <ResourceDictionary.MergedDictionaries>
-          <styles:CodeSoupCafeTheme xmlns:styles="clr-namespace:CodeSoupCafe.Maui.Resources.Styles;assembly=CodeSoupCafe.Maui" />
-        </ResourceDictionary.MergedDictionaries>
-      </ResourceDictionary>
-    </Application.Resources>
+| | |
+| --- | --- |
+| <img src="assets/screenshots/sample/navigation-menu.png" alt="Navigation menu" width="380" /> | **Navigation menu**<br/>One menu item in three sizes: compact, row and card. A list that picks its size from its width, a swipeable strip, and a menu that folds into a strip when the user opens a page. Pins included.<br/><sub>`NavigationMenu` · `NavigationMenuList` · `NavigationMenuStrip` · `NavigationLink`</sub> |
+| <img src="assets/screenshots/sample/popover-menu.png" alt="Popover menu" width="380" /> | **Popover menu**<br/>One menu per page, next to a button or under the finger. It moves back to its anchor after a rotation, an unfold or a resize.<br/><sub>`ActionMenuOverlay`</sub> |
+| <img src="assets/screenshots/sample/vector-canvas.png" alt="Vector canvas" width="380" /> | **Vector canvas**<br/>Any SVG or MAUI `IDrawable` with pinch, pan, tap zoom, tap select, overlays and a minimap. It stays sharp at every zoom.<br/><sub>`VectorCanvasView` · `VectorMinimapView`</sub> |
+| <img src="assets/screenshots/sample/lists.png" alt="Lists" width="380" /> | **Lists that stay smooth**<br/>A scroll settle gate for paging, a fast scroll bar with a letter bubble, and tiles that draw once.<br/><sub>`ScrollSettleBehavior` · `FastScrollBar` · `SnapshotCanvasView` · `ObservableRangeCollection`</sub> |
+| <img src="assets/screenshots/sample/calendar-month.png" alt="Calendar" width="380" /> | **Calendar**<br/>Month, week and day views with colored events. Tap events and days, and load events for the range on screen.<br/><sub>`CalendarView`</sub> |
+| <img src="assets/screenshots/sample/qr-share.png" alt="QR share" width="380" /> | **QR share kit**<br/>Signed, compressed payloads in a branded QR code. A share popup and a camera scanner that checks the signature.<br/><sub>`ShareQrPopup` · `QrScannerPage` · `SharePayloadCodec`</sub> |
+| <img src="assets/screenshots/sample/icons-and-buttons.png" alt="Icons and toggles" width="380" /> | **Icons, toggles and help**<br/>SVG icons and buttons, segmented toggle cards, and a corner notch that explains a setting.<br/><sub>`SvgIcon` · `SvgButton` · `CardToggleView` · `ToggleIconButton` · `InfoNotch`</sub> |
+| <img src="assets/screenshots/sample/reflection-banner.png" alt="Banner and popups" width="380" /> | **Banner and popups**<br/>A mascot and title with a glowing intro and a mirror reflection. A busy popup that runs your work.<br/><sub>`ReflectionTextView` · `BusyPopup`</sub> |
 
-To change a color or a style, define the same key in your app resources. The keys are:
+Full API and examples: **[docs/controls.md](docs/controls.md)**.
 
-- Colors: `CscMenuSurfaceLight`, `CscMenuSurfaceDark`, `CscMenuTextLight`, `CscMenuTextDark`, `CscIconTintLight`, `CscIconTintDark`, `CscMenuStripSurfaceLight`, `CscMenuStripSurfaceDark` (behind the strip chevrons)
-- Brushes: `CscMenuStrokeLight`, `CscMenuStrokeDark`, `CscMenuShadow`
-- Styles: `CscActionMenuStyle` (Border), `CscActionMenuLabelStyle` (Label), `CscIconButtonStyle` (SvgButton), `CscIconStyle` (SvgIcon)
-- Menu item: `CscMenuItemStyle`, `CscMenuItemSelectedStyle` (NavigationMenuItem), `CscMenuItemTitleStyle`, `CscMenuItemCaptionStyle`, `CscMenuStripChevronStyle` (Label)
-- Card toggle: `CscToggleCardStyle` (CardToggleView), `CscToggleDividerStyle` (BoxView), `CscToggleButtonOnStyle`, `CscToggleButtonOffStyle` (ToggleIconButton)
+## Quick start
 
-The styles use the color keys as static resources. To change only a color, override the style that uses it.
+```shell
+dotnet add package CodeSoupCafe.Maui
+```
 
-SkiaSharp needs `.UseSkiaSharp()` in `MauiProgram`. The library handlers need `.UseCodeSoupCafeMaui()` (namespace `CodeSoupCafe.Maui.Hosting`).
+```csharp
+// MauiProgram.cs
+builder
+  .UseMauiApp<App>()
+  .UseMauiCommunityToolkit()
+  .UseSkiaSharp()
+  .UseCodeSoupCafeMaui();
+```
 
-## Menu items
+```xml
+<!-- App.xaml -->
+<ResourceDictionary.MergedDictionaries>
+  <styles:CodeSoupCafeTheme xmlns:styles="clr-namespace:CodeSoupCafe.Maui.Resources.Styles;assembly=CodeSoupCafe.Maui" />
+</ResourceDictionary.MergedDictionaries>
+```
 
-`NavigationLink` is the one model: `Title`, `Icon` (a font glyph) or `IconSource` (a `CscIcons` constant or an app SVG), `IconStyle`, `Command`, `CommandParameter`, `AutomationId`, `IsSelected`. A glyph is drawn with the app Label style named by `IconStyle`, for example `NormalIcon`.
+```xml
+<!-- Any page -->
+<controls:NavigationMenu Items="{Binding MenuItems}" SelectedItem="{Binding Selected, Mode=TwoWay}">
+  <controls:NavigationMenu.Header>
+    <drawing:ReflectionTextView MascotSource="mascot.svg" Text="My App" />
+  </controls:NavigationMenu.Header>
+</controls:NavigationMenu>
+```
 
-    var items = new ObservableCollection<NavigationLink>
-    {
-      new(CscIcons.Share, "Share", ShareCommand),
-      new() { Icon = IconStrings.Settings, IconStyle = LinkIconStyle.NavigationIcon, Title = "Preferences", Command = OpenPreferences },
-    };
+## Try the showcase
 
-A vertical list. `SizeMode="Auto"` measures its own width: under `CompactMaxWidth` (96) the items are Compact, from `CardMinWidth` (360) up they wrap as Cards, between they are Rows. Cards fill each row: two per row until four fit, then as many as fit at 180. `ContentPadding` (on `NavigationMenu`, `ListPadding`) keeps the items off the edge; the header keeps the full width. `SelectionMode="None"` leaves `Link.IsSelected` to the app, as a tool bar needs.
+The [showcase sample](samples/AgentUI.Sample) has one page per control. It needs no server, no keys and no network.
 
-    <controls:NavigationMenuList Items="{Binding Tools}" SizeMode="Compact" SelectionMode="None" ShowTitles="{Binding ShowIconLabels}" />
+```shell
+dotnet build samples/AgentUI.Sample -t:Run -f net10.0-android
+```
 
-A horizontal strip with chevrons. The tapped item is selected and scrolled into view. Put the page content in a `TabSwipeHost` whose swipe commands call `SelectNext` and `SelectPrevious`.
+## Built with CodeSoupCafe.Maui
 
-    <controls:NavigationMenuStrip Items="{Binding Tabs}" SelectedItem="{Binding SelectedTab, Mode=TwoWay}" />
+These apps use the library every day. They are examples of what you can build with it.
 
-The switch shows `Header` and the list. A link with `CreateContent` set is a page: a tap collapses the menu to the strip and shows that view under it. A swipe on the content moves to the neighbor link with content. A second tap on the selected link, `ExpandCommand`, or `SelectedItem = null` shows the list again. A link without `CreateContent` only runs its command. `IsCollapsed` is read only. `CardMinWidth` and `CompactMaxWidth` go to the list, for a narrow side panel that should still show cards.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <b>Free Friend</b>: a private, on-device AI companion with chat, agents and recordings.<br/><br/>
+      <img src="assets/screenshots/apps/free-friend-side-panel.png" alt="Free Friend side panel" />
+    </td>
+    <td width="50%" valign="top">
+      <b>Surface Burn Calculator</b>: a clinical tool to chart burns and estimate fluids.<br/><br/>
+      <a href="assets/media/burn-calc-arm-burn.mp4"><img src="assets/media/burn-calc-arm-burn.webp" alt="Charting an arm burn in Surface Burn Calculator" /></a>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top"><sub><code>NavigationMenu</code> cards, <code>ReflectionTextView</code> banner, <code>SvgButton</code> chat actions</sub></td>
+    <td valign="top"><sub><code>NavigationMenu</code>, <code>InfoNotch</code> help on each setting, and drawing on the library's touch code</sub></td>
+  </tr>
+</table>
 
-    <controls:NavigationMenu Items="{Binding MenuItems}" SelectedItem="{Binding Selected, Mode=TwoWay}" CardMinWidth="280">
-      <controls:NavigationMenu.Header>
-        <drawing:ReflectionTextView Text="My App" />
-      </controls:NavigationMenu.Header>
-    </controls:NavigationMenu>
+## Agent UI preview
 
-The move. On a tap, the header slides up and away with the list while the items fly into the strip. The content is built after the items land, and it rises into place as it fades in. Back does the reverse. In a drawer, such as a Shell flyout, a sideways drag on the strip or the content scrolls or swipes, and the drawer stays open. A drag on the list still closes the drawer.
+Two more packages in this repo draw [A2UI](https://a2ui.org) agent surfaces with native MAUI controls: `CodeSoupCafe.A2UI.Core` and `CodeSoupCafe.Maui.AgentUI`. The catalog is open, so your own controls can be agent components. They are a preview. See [docs/controls.md](docs/controls.md#agent-ui-a2ui).
 
-Narrow screens. Set `ShowsContentInPlace="False"` to keep the list on a tap on a link with content. The menu then raises `ContentRequested` with the link, and the app shows the content somewhere else, such as on a page. A change to false shows the list again. On that page, a second `NavigationMenu` can show the strip and the content. Set its `BackCommand` to leave the page: the back arrow runs it, and a second tap on the selected item does nothing.
+## Requirements
 
-    <controls:NavigationMenu ShowsContentInPlace="{Binding IsWide}" ContentRequested="OnContentRequested" />
-    <controls:NavigationMenu Items="{Binding Tabs}" BackLink="{Binding Back}" BackCommand="{Binding LeavePageCommand}" />
+- .NET 10 with the MAUI workload
+- Android 5.0 (API 21), iOS 14.2, Mac Catalyst 14, Windows 10 (19041) or later
+- Uses ReactiveUI, SkiaSharp, Svg.Skia and CommunityToolkit.Maui
 
-Pins. Set `CanPin="True"` to show a pin on Row and Card items. Compact items and the strip show no pin. The pin is faded on an unpinned link and solid on a pinned link. A tap on the pin runs `PinCommand` with the link, and the item tap does not run. The app sets `IsPinned` and `PinOrder` and stores them. The list and the strip then show pinned links first, by `PinOrder`, then the other links in source order (`NavigationMenuOrder.Arrange`). A swipe follows the same order.
+## Contribute
 
-    <controls:NavigationMenu Items="{Binding MenuItems}" CanPin="True" PinCommand="{Binding TogglePinCommand}" />
+```shell
+dotnet test tests/CodeSoupCafe.Maui.Tests
+```
 
-Banner. `ReflectionTextView` draws an optional mascot (`MascotSource`) and a title on a surface line, with a blurred mirror under both. `PlayIntro()` fades the mascot and the text in with a white glow. The text slides gently from left to right as it fades in, and its glow and reflection move with it. Then the reflection shows from the surface line down. `TextSlideDistance` sets how far left the text starts, in device-independent units (default 24, 0 keeps it still). `IntroLength` sets the intro length in milliseconds (default 1600). `WaitsForIntro="True"` keeps the view empty until `PlayIntro` runs. Call `PlayIntro` the first time the side panel opens.
-
-    <drawing:ReflectionTextView MascotSource="mascot.svg" Text="My App" WaitsForIntro="True" TextSlideDistance="32" IntroLength="1800" />
-
-## Popover menu
-
-Put the overlay last in the page root grid, spanning every row.
-
-    <Grid RowDefinitions="Auto,*">
-      ...
-      <controls:ActionMenuOverlay x:Name="actionMenu" Grid.RowSpan="2" />
-    </Grid>
-
-Open it from a button, a tap, or a point inside the anchor. The rows are `NavigationLink` items:
-
-    actionMenu.Open(moreButton, items, context: moreButton);
-    actionMenu.Open(tappedEventArgs, rowView, items, context: message);
-    actionMenu.Open(pointInAnchor, editor, items, context: message);
-
-The menu closes on a tap or drag outside it, and when the page disappears. After a rotation, an unfold, or a window resize it moves back to its anchor. If the anchor is a recycled list cell that now shows another row, the menu closes.
-
-## SVG icon
-
-    <controls:SvgButton Source="add_round_icon.svg"
-                        Command="{Binding AddCommand}"
-                        Style="{DynamicResource CscIconButtonStyle}" />
-
-The SVG file must be in the app package (`MauiAsset`).
-
-## Scroll settle gate and paging
-
-Attach the behavior to a CollectionView. Remove `RemainingItemsThreshold`; the settle check replaces it.
-
-    <CollectionView ItemsSource="{Binding Recordings}">
-      <CollectionView.Behaviors>
-        <behaviors:ScrollSettleBehavior x:Name="listSettle"
-                                        EdgeThreshold="5"
-                                        LoadNewerCommand="{Binding LoadNewerCommand}"
-                                        LoadOlderCommand="{Binding LoadOlderCommand}" />
-      </CollectionView.Behaviors>
-    </CollectionView>
-
-- `IsMoving` is true from the first `Scrolled` event of a gesture until the list settles. Do not change the list and do not start heavy work while it is true.
-- At a settle, `LoadNewerCommand` runs once when the first visible index is `EdgeThreshold` or less. `LoadOlderCommand` runs once when the last visible index is within `EdgeThreshold` of the end.
-- `SettledRange` is the visible range at the last settle. Load per-row data for that range only.
-- `Phases` sends `ScrollPhase.Moving` and `ScrollPhase.Settled` once per gesture.
-- The offset poll stops at the settle. Nothing runs while the list is idle.
-
-## Snapshot canvas
-
-Subclass it and draw in `DrawContent`. It runs once per snapshot.
-
-    public sealed class ChartTile : SnapshotCanvasView
-    {
-      protected override bool DrawContent(SKCanvas canvas, SKImageInfo info) { ... }
-    }
-
-- Return false from `DrawContent` when the data is not ready. Then no snapshot is kept, and the next paint draws again.
-- `EncodeSnapshot()` gives the last snapshot as PNG data, for example to share it.
-- A recreated surface of the same size draws the snapshot again, with no new draw.
-- A new `BindingContext` or `InvalidateContent()` drops the snapshot of this view only.
-- Inside a list with a `ScrollSettleBehavior`, the tile waits for the settle before it draws.
-- The snapshot is freed on unbind, when the handler is removed, and in `Dispose`.
-
-## Infrastructure and Drawing
-
-These folders came from SurfaceBurnCalc (`CodeSoupCafe.Infrastructure` and `CodeSoupCafe.Xamarin.Drawing`) on 2026-11-12.
-
-| Folder | Namespace | Contents |
-| --- | --- | --- |
-| `Infrastructure/` | `CodeSoupCafe.Maui.Infrastructure.*` | Extensions, messaging, caching, in-app purchase models, converters, behaviors |
-| `Drawing/` | `CodeSoupCafe.Maui.Drawing.*` | Touch pan, zoom, and crosshair code; `BitmapInfo`, `Mandelbrot` |
-
-- The old slide-out more menu is in `archive/CodeSoupCafe.Maui/UI/MoreMenu/`. `ActionMenuOverlay` replaces it.
-- The old `NavigationIcon`, `NavigationIconViewCell`, and `ActionMenuItem` are in `archive/CodeSoupCafe.Maui/UI/NavigationIcon/`. `NavigationMenuItem` and `NavigationLink` replace them (spec 008).
-
-- `Infrastructure/Threading`, `Infrastructure/Registration`, `Infrastructure/Views/Validators`, and `Infrastructure/Types/IARViewLauncher.cs` are not compiled, as before.
-- Errors go to the Splat logger (`LogHost.Default`). AppCenter is gone.
-
-## Tests
-
-    dotnet test tests/CodeSoupCafe.Maui.Tests --filter "FullyQualifiedName~CodeSoupCafe.Maui.Tests"
-
-The library has a plain `net10.0` target for these tests. It has no platform code.
+The library also builds for plain `net10.0`, so the tests run with no device.
 
 ## License
 
-- Version 3.0.0 and later use the [Attribution Assurance License](LICENSE) (SPDX `AAL`).
-- Version 2.x and earlier stay under the MIT license.
+Version 3.0.0 and later use the [Attribution Assurance License](LICENSE) (SPDX `AAL`). Version 2.x and earlier stay under the MIT license.
 
-The AAL requires visible credit. Each time an app that uses this library starts, it must show this information in a prominent place, such as a splash screen or banner:
+The AAL requires visible credit. Each time an app that uses this library starts, it must show this information in a prominent place, such as a splash screen or a banner:
 
 - Name: CodeSoupCafe, LLC
 - Professional identification: Developer of CodeSoupCafe.Maui controls
-- URL: https://github.com/codesoupcafe/CodeSoupCafe.Maui
+- URL: <https://github.com/codesoupcafe/CodeSoupCafe.Maui>
 
 Apps must also include the [LICENSE](LICENSE) text in their documentation.

@@ -1,6 +1,7 @@
 namespace CodeSoupCafe.Maui.Controls;
 
 using System.Windows.Input;
+using Microsoft.Maui.Platform;
 
 /// <summary>Header and list until a link with content is picked. Then a strip at the top, with the content under it. A swipe goes to the next link with content.</summary>
 public class NavigationMenu : ContentView
@@ -121,6 +122,7 @@ public class NavigationMenu : ContentView
   // The popover for the content, such as an InfoButton message. It is last, so it shows above everything.
   private readonly ActionMenuOverlay actionMenu = new();
   private readonly List<NavigationMenuItem> ghosts = [];
+  private readonly Dictionary<NavigationLink, NavigationMenuItem> ghostsByLink = new(ReferenceEqualityComparer.Instance);
   private readonly NavigationContentCache contentCache = new();
   // Shown in place of a content that is not built yet.
   private readonly ActivityIndicator loadingIndicator = new() { IsRunning = true, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
@@ -367,6 +369,7 @@ public class NavigationMenu : ContentView
     list.Items = items;
     strip.Items = items;
     contentCache.KeepOnly(items);
+    KeepGhostsOnly(items);
     QueuePrebuild();
   }
 
@@ -509,23 +512,44 @@ public class NavigationMenu : ContentView
   }
 
   private bool CanPrebuild() =>
-    prebuildsContent && ShowsContentInPlace && !isTransitionRunning && Handler is not null && contentCache.NextToBuild(Items) is not null;
+    prebuildsContent && ShowsContentInPlace && !isTransitionRunning && Handler is not null && NextPrebuildStep() is not null;
 
-  // One content per idle moment. The next one waits for a drawn frame and a new idle moment, so input runs between builds.
-  private void PrebuildNext()
+  // In order: a card copy for each move, then per content its views and then its platform views, so a tap only shows what is ready.
+  private Action? NextPrebuildStep()
   {
-    isPrebuildQueued = false;
-    if (!CanPrebuild() || contentCache.NextToBuild(Items) is not { } link)
+    if (NavigationMenuOrder.Arrange(Items).FirstOrDefault(link => !ghostsByLink.ContainsKey(link)) is { } ghostLink)
     {
-      return;
+      return () => _ = GhostFor(ghostLink);
     }
 
+    // The content host's context, so the content keeps these platform views when it shows there.
+    if (contentHost.Handler?.MauiContext is { } contentContext && contentCache.NextWithoutPlatformView(Items) is { } builtView)
+    {
+      return () => _ = builtView.ToHandler(contentContext);
+    }
+
+    return contentCache.NextToBuild(Items) is { } link ? () => BuildKeptContent(link) : null;
+  }
+
+  private void BuildKeptContent(NavigationLink link)
+  {
     var view = contentCache.ViewFor(link);
     if (ReferenceEquals(link, shownLink) && ReferenceEquals(contentHost.Content, loadingIndicator))
     {
       contentHost.Content = view;
     }
+  }
 
+  // One step per idle moment. The next one waits for a drawn frame and a new idle moment, so input runs between steps.
+  private void PrebuildNext()
+  {
+    isPrebuildQueued = false;
+    if (!CanPrebuild() || NextPrebuildStep() is not { } step)
+    {
+      return;
+    }
+
+    step();
     MainThreadPacing.AfterNextFrame(Dispatcher, QueuePrebuild);
   }
 
@@ -614,22 +638,17 @@ public class NavigationMenu : ContentView
 
       var to = BoundsIn(target, root);
       var (translationX, translationY, scale) = MoveFrom(sources[link], to);
-      var ghost = new NavigationMenuItem
-      {
-        Link = link,
-        Size = target.Size,
-        CardSide = target.CardSide,
-        ShowTitle = target.ShowTitle,
-        CanPin = target.CanPin,
-        AnchorX = 0,
-        AnchorY = 0,
-        TranslationX = translationX,
-        TranslationY = translationY,
-        Scale = scale,
-      };
+      var ghost = GhostFor(link);
+      ghost.Size = target.Size;
+      ghost.CardSide = target.CardSide;
+      ghost.ShowTitle = target.ShowTitle;
+      ghost.CanPin = target.CanPin;
+      ghost.TranslationX = translationX;
+      ghost.TranslationY = translationY;
+      ghost.Scale = scale;
       AbsoluteLayout.SetLayoutBounds(ghost, to);
+      ghost.IsVisible = true;
       ghosts.Add(ghost);
-      overlay.Add(ghost);
       flights.Add(ghost.TranslateToAsync(0, 0, TransitionLength, Easing.CubicOut));
       flights.Add(ghost.ScaleToAsync(1, TransitionLength, Easing.CubicOut));
     }
@@ -652,19 +671,45 @@ public class NavigationMenu : ContentView
     return true;
   }
 
-  // The copies go and the real items show in their place.
+  // The copies hide for the next move and the real items show in their place.
   private void LandItems()
   {
     foreach (var ghost in ghosts)
     {
       ghost.CancelAnimations();
-      ghost.Link = null;
+      ghost.IsVisible = false;
     }
 
     ghosts.Clear();
-    overlay.Clear();
     stripBar.Opacity = 1;
     list.Opacity = 1;
+  }
+
+  // One copy per link, kept hidden above the menu, so a move never builds a card.
+  private NavigationMenuItem GhostFor(NavigationLink link)
+  {
+    if (ghostsByLink.TryGetValue(link, out var ghost))
+    {
+      return ghost;
+    }
+
+    ghost = new NavigationMenuItem { Link = link, AnchorX = 0, AnchorY = 0, IsVisible = false };
+    ghostsByLink[link] = ghost;
+    overlay.Add(ghost);
+    return ghost;
+  }
+
+  // A link that left the menu drops its copy, and the copy lets go of the link.
+  private void KeepGhostsOnly(IEnumerable<NavigationLink>? items)
+  {
+    var current = new HashSet<NavigationLink>(items ?? [], ReferenceEqualityComparer.Instance);
+    foreach (var (link, ghost) in ghostsByLink.Where(entry => !current.Contains(entry.Key)).ToList())
+    {
+      ghost.CancelAnimations();
+      ghost.Link = null;
+      _ = overlay.Remove(ghost);
+      _ = ghostsByLink.Remove(link);
+    }
   }
 
   // Ends a move at once. A new change calls it first, so a tap during a move leaves no copy.

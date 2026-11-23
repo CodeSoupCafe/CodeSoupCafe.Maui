@@ -83,3 +83,15 @@ There are three menus: burn-calc `MoreMenuNavigation` (ListView in a Frame, cust
 ### Backdrop tap event (2026-11-13)
 
 - New `BackdropTapped` event, raised with the tap position in the parent grid's units before `Close()`. It does not fire when the tap lands on a button, because that tap presses the button instead. SurfaceBurnCalc spec 006 uses it as the first tap of the tap-then-slide zoom. Library version 3.0.3.
+
+### One layout pass, beside the button (2026-11-23)
+
+- Bugs (free-friend device): a button menu showed empty at one place, then filled and jumped below and to the left, after a clear delay. The info button text (`OpenMessage`) stayed blank until a rotation.
+- Cause: the overlay was collapsed (`IsVisible=False`) while closed. `Place` measured the new rows and text by hand while it was still collapsed. On Android that measure is wrong, and only the next real layout pass corrects it. The rows hid this with a second placement after a row `SizeChanged`. The text had no second placement, so it stayed blank until the rotation forced a layout.
+- Fix: the overlay is never collapsed. Closed, the menu has `Opacity=0` and is input-transparent, and the backdrop is hidden. A close clears the rows and the text on the next dispatch, so a screen reader finds nothing.
+- An open calls `InvalidateMeasure`. The overlay wraps the grid's layout manager. Right after the grid arranges the menu, `Place` reads the menu's laid-out size and moves it with `TranslationX/Y`, which needs no layout pass. The menu shows in the same pass that sizes it.
+- Removed: the hand measure, `FallbackMenuWidth`, `FallbackRowHeight`, `ShowAtTop`, and the wait for a row `SizeChanged`.
+- Height cap: the rows use their measured `DesiredSize`. A list longer than `MaxVisibleRows` gets its cap in one more pass and stays hidden until then. A message is capped only by the root height.
+- Button placement (user decision 2026-11-23, replaces `BelowAnchor`): `BesideAnchor`. The menu's top-left meets the button's top-right. Off the right edge, the menu's top-right meets the button's top-left. Off the bottom, it slides up only as far as it must. Only when neither side has room does it go below the button, or above it. It never covers the button. A rotation runs the same rule. The touch-point menus keep `AtTouch`.
+- 19 `MenuPlacementCalculatorTests` pass.
+- Open: the user checks on the device: a button menu, an info button, and a rotation while each is open. Repack the NuGet for SurfaceBurnCalc.

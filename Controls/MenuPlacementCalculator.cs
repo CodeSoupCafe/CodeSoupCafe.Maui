@@ -16,14 +16,24 @@ internal static class MenuPlacementCalculator
     return Math.Min(cap, rootHeight);
   }
 
-  /// <summary>Below the anchor, right edges lined up, so the menu grows to the left; above it when it does not fit below. It stays inside the root.</summary>
-  internal static Point BelowAnchor(Rect anchorInRoot, Size menu, Size root)
+  /// <summary>Beside the anchor, never over it: the menu's top-left meets the anchor's top-right. Off the right edge it goes to the anchor's left side. Off the bottom it slides up. Only when neither side has room does it go below the anchor, or above it.</summary>
+  internal static Point BesideAnchor(Rect anchorInRoot, Size menu, Size root)
   {
     // A tall anchor can run past the viewport; its visible part decides the placement.
     var anchorTop = Math.Clamp(anchorInRoot.Top, 0, root.Height);
     var anchorBottom = Math.Clamp(anchorInRoot.Bottom, 0, root.Height);
+    if (anchorInRoot.Right + menu.Width <= root.Width)
+    {
+      return new Point(anchorInRoot.Right, SlideTop(anchorTop, menu.Height, root.Height));
+    }
+
+    if (anchorInRoot.Left - menu.Width >= 0)
+    {
+      return new Point(anchorInRoot.Left - menu.Width, SlideTop(anchorTop, menu.Height, root.Height));
+    }
+
     return new Point(
-      ClampLeft(anchorInRoot.Right - menu.Width, menu.Width, root.Width),
+      ClampLeft(anchorInRoot.Left, menu.Width, root.Width),
       TopFor(anchorTop, anchorBottom, menu.Height, root.Height));
   }
 
@@ -48,6 +58,10 @@ internal static class MenuPlacementCalculator
     var above = anchorTop - AnchorGap - menuHeight;
     return Math.Max(0, Math.Min(above, rootHeight - menuHeight));
   }
+
+  // Top edges line up; a menu that runs off the bottom slides up only as far as it must.
+  internal static double SlideTop(double anchorTop, double menuHeight, double rootHeight) =>
+    Math.Clamp(anchorTop, 0, Math.Max(0, rootHeight - menuHeight));
 
   internal static double ClampLeft(double left, double menuWidth, double rootWidth) =>
     Math.Clamp(left, 0, Math.Max(0, rootWidth - menuWidth));

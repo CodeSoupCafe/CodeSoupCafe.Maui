@@ -5,10 +5,11 @@
       x:Class="CodeSoupCafe.Maui.Controls.ActionMenuOverlay"
       x:Name="thisOverlay"
       CascadeInputTransparent="False"
-      IsVisible="False">
+      InputTransparent="True">
 
   <!-- A tap or a drag anywhere outside the menu closes it. A text selection menu has no backdrop, so the page still scrolls. -->
   <Grid x:Name="backdrop"
+        IsVisible="False"
         BackgroundColor="Transparent">
     <Grid.GestureRecognizers>
       <TapGestureRecognizer Tapped="OnBackdropTapped"/>
@@ -16,8 +17,10 @@
     </Grid.GestureRecognizers>
   </Grid>
 
-  <!-- Floats over the parent grid. The theme keys come from CodeSoupCafeTheme. -->
+  <!-- Floats over the parent grid. Closed, it stays laid out but hidden, so an open has real sizes; Place moves it with a translation. The theme keys come from CodeSoupCafeTheme. -->
   <Border x:Name="menu"
+          Opacity="0"
+          InputTransparent="True"
           HorizontalOptions="Start"
           VerticalOptions="Start"
           MaximumWidthRequest="280"

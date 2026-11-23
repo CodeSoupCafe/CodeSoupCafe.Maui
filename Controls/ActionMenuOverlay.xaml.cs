@@ -1,13 +1,13 @@
 namespace CodeSoupCafe.Maui.Controls;
 
 using CodeSoupCafe.Maui.Models;
+using Microsoft.Maui.Layouts;
 
-/// <summary>The one popover menu a page uses. Place it last in a root grid, spanning every row. Its rows are NavigationMenuItem in Row size, or OpenMessage shows a short text instead. A tap or a drag outside the menu, or leaving the page, closes it. After a rotation or a resize it moves back to its anchor.</summary>
+/// <summary>The one popover menu a page uses. Place it last in a root grid, spanning every row. Its rows are NavigationMenuItem in Row size, or OpenMessage shows a short text instead. A tap or a drag outside the menu, or leaving the page, closes it. After a rotation or a resize it moves back to its anchor. While closed, the menu stays in the layout, hidden and input-transparent, so it is placed from its laid-out size in the pass that sizes it.</summary>
 public partial class ActionMenuOverlay : Grid
 {
-  // Used only when the menu measures to nothing before it shows.
-  private const double FallbackMenuWidth = 220;
-  private const double FallbackRowHeight = 56;
+  // Sizes within half a unit are the same size.
+  private const double SizeTolerance = 0.5;
 
   public static readonly BindableProperty ItemsProperty = BindableProperty.Create(
     nameof(Items),
@@ -21,7 +21,7 @@ public partial class ActionMenuOverlay : Grid
   private object? anchorBindingContext;
   private MenuPlacement placement;
   private Point positionInAnchor;
-  private NavigationMenuItem? rowAwaitingLayout;
+  private bool isOpen;
 
   public ActionMenuOverlay()
   {
@@ -39,7 +39,7 @@ public partial class ActionMenuOverlay : Grid
   /// <summary>What the open menu is about, such as a card or a message. Null while closed.</summary>
   public object? Context { get; private set; }
 
-  public bool IsOpen => IsVisible;
+  public bool IsOpen => isOpen;
 
   /// <summary>Raised once per close, with the context the menu was open for.</summary>
   public event EventHandler<ActionMenuClosedEventArgs>? Closed;
@@ -67,7 +67,6 @@ public partial class ActionMenuOverlay : Grid
   {
     ArgumentNullException.ThrowIfNull(tap);
     ArgumentNullException.ThrowIfNull(anchor);
-    // The overlay is collapsed until it shows, so the tap is read against its parent, which is always laid out.
     if (tap.GetPosition(Root) is not Point touchInRoot)
     {
       Open(anchor, items, context);
@@ -86,14 +85,14 @@ public partial class ActionMenuOverlay : Grid
     Show(anchor, MenuPlacement.TouchPoint, positionInAnchor, items, context, showsBackdrop: false);
   }
 
-  /// <summary>Opens under the anchor, or above it when the menu does not fit below; the right edges line up. For a button, which has no tap position.</summary>
+  /// <summary>Opens beside the anchor, top edges lined up: right of it, or left of it at the right edge. It slides up at the bottom edge. For a button, which has no tap position.</summary>
   public void Open(VisualElement anchor, IReadOnlyList<NavigationLink> items, object? context = null)
   {
     ArgumentNullException.ThrowIfNull(anchor);
     Show(anchor, MenuPlacement.AnchorEdge, Point.Zero, items, context, showsBackdrop: true);
   }
 
-  /// <summary>Opens a short text in place of the rows, under the anchor like a button menu. For an info button.</summary>
+  /// <summary>Opens a short text in place of the rows, beside the anchor like a button menu. For an info button.</summary>
   public void OpenMessage(VisualElement anchor, string text, object? context = null)
   {
     ArgumentNullException.ThrowIfNull(anchor);
@@ -105,27 +104,29 @@ public partial class ActionMenuOverlay : Grid
 
   public void Close() => Close(null);
 
+  // The grid arranges the menu first, so the placement reads the menu's laid-out size in the same pass.
+  protected override ILayoutManager CreateLayoutManager() => new PlacingLayoutManager(base.CreateLayoutManager(), Place);
+
   private void Close(NavigationLink? ranItem)
   {
-    if (!IsVisible)
+    if (!isOpen)
     {
       return;
     }
 
-    IsVisible = false;
+    isOpen = false;
+    HideMenu();
     StopWatchingRoot();
-    StopAwaitingRowLayout();
     anchorReference = null;
     anchorBindingContext = null;
     var context = Context;
     Context = null;
+    Dispatcher.Dispatch(ClearContentWhileClosed);
     Closed?.Invoke(this, new ActionMenuClosedEventArgs(context, ranItem));
   }
 
-  // The parent grid the overlay fills; its size and position are valid while the overlay is collapsed.
+  // The parent grid the overlay fills.
   private VisualElement Root => Parent as VisualElement ?? this;
-
-  private bool IsLaidOut => Root.Width > 0 && Root.Height > 0;
 
   // Keeps what the menu was opened with, so a resize can run the same placement again.
   private void Show(VisualElement anchor, MenuPlacement menuPlacement, Point pointInAnchor, IReadOnlyList<NavigationLink> items, object? context, bool showsBackdrop)
@@ -142,14 +143,39 @@ public partial class ActionMenuOverlay : Grid
     InputTransparent = !shows;
   }
 
+  // The menu stays hidden until the next layout pass sizes and places it, so it never shows at a wrong place or empty.
   private void Anchor(VisualElement anchor, MenuPlacement menuPlacement, Point pointInAnchor)
   {
     anchorReference = new WeakReference<VisualElement>(anchor);
     anchorBindingContext = anchor.BindingContext;
     placement = menuPlacement;
     positionInAnchor = pointInAnchor;
+    isOpen = true;
+    menu.Opacity = 0;
+    menu.InputTransparent = false;
+    menu.MaximumHeightRequest = double.PositiveInfinity;
     WatchRoot();
-    Place();
+    InvalidateMeasure();
+  }
+
+  // Hidden and input-transparent, but still laid out, so the next open has real sizes at once.
+  private void HideMenu()
+  {
+    menu.Opacity = 0;
+    menu.InputTransparent = true;
+    ShowBackdrop(false);
+  }
+
+  // The closed menu lets go of its rows and text, so a screen reader finds nothing. A row's tap has run by then.
+  private void ClearContentWhileClosed()
+  {
+    if (isOpen)
+    {
+      return;
+    }
+
+    Items = [];
+    message.Text = null;
   }
 
   // Menus on one page share the overlay, so a menu for another context first closes the open one and its owner hears it.
@@ -163,7 +189,7 @@ public partial class ActionMenuOverlay : Grid
     Context = context;
   }
 
-  // No rows, so the height cap keeps the measured text height. The text width follows the menu style, so it measures wrapped.
+  // The text width follows the menu style, so it measures wrapped.
   private void SetMessage(string text, object? context)
   {
     CloseOtherContext(context);
@@ -177,112 +203,68 @@ public partial class ActionMenuOverlay : Grid
 
   private void CloseOtherContext(object? context)
   {
-    if (IsVisible && !Equals(Context, context))
+    if (isOpen && !Equals(Context, context))
     {
       Close();
     }
   }
 
-  // The one placement path, for an open and for a resize.
+  // The one placement path. It runs after each arrange while open and after a resize, from the menu's laid-out size.
   private void Place()
   {
-    if (!IsLaidOut || anchorReference is null || !anchorReference.TryGetTarget(out var anchor))
+    if (!isOpen
+      || menu.Width <= 0
+      || menu.Height <= 0
+      || Root.Width <= 0
+      || Root.Height <= 0
+      || anchorReference is null
+      || !anchorReference.TryGetTarget(out var anchor)
+      || !HeightCapApplied())
     {
-      ShowAtTop();
       return;
     }
 
-    var menuSize = MenuSize();
+    var menuSize = new Size(menu.Width, menu.Height);
     var rootSize = new Size(Root.Width, Root.Height);
     var anchorInRoot = AnchorBoundsInRoot(anchor);
     var topLeft = placement == MenuPlacement.TouchPoint
       ? MenuPlacementCalculator.AtTouch(new Point(anchorInRoot.X + positionInAnchor.X, anchorInRoot.Y + positionInAnchor.Y), menuSize, rootSize)
-      : MenuPlacementCalculator.BelowAnchor(anchorInRoot, menuSize, rootSize);
-    menu.Margin = new Thickness(topLeft.X, topLeft.Y, 0, 0);
-    IsVisible = true;
-    if (rows.IsVisible && LaidOutRowsHeight() is null)
-    {
-      PlaceAgainWhenRowsLayOut();
-    }
+      : MenuPlacementCalculator.BesideAnchor(anchorInRoot, menuSize, rootSize);
+
+    // A translation moves the menu without another layout pass.
+    menu.TranslationX = topLeft.X;
+    menu.TranslationY = topLeft.Y;
+    menu.Opacity = 1;
   }
 
-  // New rows have no size until their first layout pass, so the menu is placed again with their real heights.
-  private void PlaceAgainWhenRowsLayOut()
+  // A long list stops at MaxVisibleRows and scrolls. A new cap takes one more layout pass; a menu taller than its cap waits hidden for it.
+  private bool HeightCapApplied()
   {
-    StopAwaitingRowLayout();
-    if (Items is not { Count: > 0 } links || rows.ViewFor(links[^1]) is not { } row)
+    var cap = HeightCap();
+    var tooTall = menu.Height > cap + SizeTolerance;
+    var capChanges = Math.Abs(menu.MaximumHeightRequest - cap) > SizeTolerance;
+    if (!capChanges || (!tooTall && menu.MaximumHeightRequest > cap))
     {
-      return;
+      return true;
     }
 
-    rowAwaitingLayout = row;
-    row.SizeChanged += OnAwaitedRowSizeChanged;
-  }
-
-  private void OnAwaitedRowSizeChanged(object? sender, EventArgs e)
-  {
-    StopAwaitingRowLayout();
     Dispatcher.Dispatch(() =>
     {
-      if (IsOpen)
+      if (isOpen)
       {
-        Place();
+        menu.MaximumHeightRequest = cap;
       }
     });
+    return !tooTall;
   }
 
-  private void StopAwaitingRowLayout()
+  // Rows use the sizes this layout pass measured. A message has no rows, so only the root height caps it.
+  private double HeightCap()
   {
-    if (rowAwaitingLayout is not null)
-    {
-      rowAwaitingLayout.SizeChanged -= OnAwaitedRowSizeChanged;
-      rowAwaitingLayout = null;
-    }
-  }
-
-  // The rows' laid-out height with their margins, or null while any row has no size yet.
-  private double? LaidOutRowsHeight()
-  {
-    var height = 0.0;
-    foreach (var link in Items ?? [])
-    {
-      if (rows.ViewFor(link) is not { Height: > 0 } row)
-      {
-        return null;
-      }
-
-      height += row.Height + row.Margin.VerticalThickness;
-    }
-
-    return height;
-  }
-
-  // Not laid out yet: show it at the top; the first root size change places it.
-  private void ShowAtTop()
-  {
-    menu.Margin = new Thickness(0);
-    IsVisible = true;
-  }
-
-  // Rows use their laid-out heights; before their first layout pass they can measure to nothing on Android, so the row estimate stands in.
-  private Size MenuSize()
-  {
-    // A measure includes the margin, so the last position must not inflate it.
-    menu.Margin = new Thickness(0);
-    menu.MaximumHeightRequest = Root.Height;
-    var rowCount = Items?.Count ?? 0;
     var chromeHeight = menu.Padding.VerticalThickness + menu.StrokeThickness * 2;
-    var measured = menu.Measure(Root.Width, Root.Height);
-    var measuredContentHeight = measured.Height - chromeHeight;
-    var contentHeight = messageScroll.IsVisible
-      ? (measuredContentHeight > 0 ? measuredContentHeight : FallbackRowHeight)
-      : LaidOutRowsHeight() ?? (measuredContentHeight > 0 ? measuredContentHeight : rowCount * (FallbackRowHeight + rows.ItemSpacing));
-    var width = measured.Width > 0 ? measured.Width : FallbackMenuWidth;
-
-    // A long list stops at MaxVisibleRows and scrolls inside the menu.
-    var height = MenuPlacementCalculator.CappedHeight(contentHeight + chromeHeight, rowCount, chromeHeight, Root.Height);
-    menu.MaximumHeightRequest = height;
-    return new Size(width, height);
+    var rowViews = rows.IsVisible ? (Items ?? []).Select(rows.ViewFor).OfType<NavigationMenuItem>().ToList() : [];
+    var fullHeight = rowViews.Count > 0 ? rowViews.Sum(row => row.DesiredSize.Height) + chromeHeight : double.PositiveInfinity;
+    return MenuPlacementCalculator.CappedHeight(fullHeight, rowViews.Count, chromeHeight, Root.Height);
   }
 
   private Rect AnchorBoundsInRoot(VisualElement anchor)
@@ -479,5 +461,18 @@ public partial class ActionMenuOverlay : Grid
     }
 #endif
     return Point.Zero;
+  }
+
+  // The grid's own layout, then the placement, once the menu has its frame for this pass.
+  private sealed class PlacingLayoutManager(ILayoutManager gridLayout, Action placeMenu) : ILayoutManager
+  {
+    public Size Measure(double widthConstraint, double heightConstraint) => gridLayout.Measure(widthConstraint, heightConstraint);
+
+    public Size ArrangeChildren(Rect bounds)
+    {
+      var size = gridLayout.ArrangeChildren(bounds);
+      placeMenu();
+      return size;
+    }
   }
 }
