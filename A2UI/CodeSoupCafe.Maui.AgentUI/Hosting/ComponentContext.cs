@@ -94,11 +94,17 @@ public sealed class ComponentContext
     return resolved.Select(child => renderer.RenderChild(this, child)).ToArray();
   }
 
-  /// <summary>Writes user input to the data path that the property binds. A literal property has no path, so the input stays in the view.</summary>
+  /// <summary>Writes user input to the data path that the property binds. A literal property has no path, so the input stays in the view. A read-only surface keeps its value, and the component draws that value again.</summary>
   public void Write(string propertyName, JsonNode? value)
   {
     if (IsApplyingModel || BoundPath(propertyName) is not { } path)
     {
+      return;
+    }
+
+    if (Surface.IsReadOnly)
+    {
+      renderer.MarkKey(Key);
       return;
     }
 
@@ -109,10 +115,10 @@ public sealed class ComponentContext
     }, false);
   }
 
-  /// <summary>Tells the surface the user finished editing the property's bound value. The surface raises ValueCommitted only when the value changed.</summary>
+  /// <summary>Tells the surface the user finished editing the property's bound value. The surface raises ValueCommitted only when the value changed. A read-only surface commits nothing.</summary>
   public void Commit(string propertyName)
   {
-    if (IsApplyingModel || BoundPath(propertyName) is not { } path)
+    if (IsApplyingModel || Surface.IsReadOnly || BoundPath(propertyName) is not { } path)
     {
       return;
     }
@@ -123,11 +129,21 @@ public sealed class ComponentContext
   /// <summary>Resolves the action in the property now, then hands it to the session's action chain (gate, then run or send).</summary>
   public void RunAction(string propertyName) => RunAction(propertyName, gestureContext: null);
 
+  /// <summary>True when the property holds an action that only views, such as openUrl, so it runs on a read-only surface.</summary>
+  public bool IsViewingAction(string propertyName) => Node[propertyName] is JsonObject action && renderer.Actions.IsViewing(Surface, action);
+
   /// <summary>Runs the action as RunAction does. An event action also carries the gesture's values in its context; a key the agent set keeps the agent's value.</summary>
   public void RunAction(string propertyName, IReadOnlyDictionary<string, JsonNode?>? gestureContext)
   {
     if (IsApplyingModel || Node[propertyName] is not JsonObject action)
     {
+      return;
+    }
+
+    // A read-only surface runs only viewing functions; an event or any other function would change something.
+    if (Surface.IsReadOnly && !renderer.Actions.IsViewing(Surface, action))
+    {
+      Logger.LogDebug("[A2UI] The read-only surface {SurfaceId} did not run the action of {ComponentId}", Surface.SurfaceId, Node.Id);
       return;
     }
 

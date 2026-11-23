@@ -75,17 +75,23 @@ public sealed class VectorCanvasAdapter(IVectorSourceResolver sourceResolver, Ve
     }
   }
 
-  // The gesture chain is rebuilt only when the names change, so a data patch never drops a touch in progress.
+  // The gesture chain is rebuilt only when the names or the read-only state change, so a data patch never drops a touch in progress.
   private static void ApplyGestures(CanvasView view, ComponentContext context)
   {
     IReadOnlyList<string>? names = context.Node[LibraryProperty.Gestures] is null ? null : context.StringList(LibraryProperty.Gestures);
-    if (names is null ? view.GestureNames is null : view.GestureNames is not null && names.SequenceEqual(view.GestureNames, StringComparer.Ordinal))
+    var isReadOnly = context.Surface.IsReadOnly;
+    var isSameNames = names is null ? view.GestureNames is null : view.GestureNames is not null && names.SequenceEqual(view.GestureNames, StringComparer.Ordinal);
+    if (isSameNames && view.HasReadOnlyGestures == isReadOnly)
     {
       return;
     }
 
     view.GestureNames = names;
-    view.Gestures = names is null ? null : VectorGestureNames.Create(names, context.Logger);
+    view.HasReadOnlyGestures = isReadOnly;
+    var gestures = names is null ? null : VectorGestureNames.Create(names, context.Logger);
+
+    // A read-only canvas still pans and zooms, but a tap selects nothing and runs no action.
+    view.Gestures = isReadOnly ? (gestures ?? VectorGestureDefaults.CreateDefaultGestures()).Where(gesture => gesture is not TapSelectGesture).ToArray() : gestures;
   }
 
   private static void ApplyLimits(CanvasView view, ComponentContext context)
@@ -120,10 +126,11 @@ public sealed class VectorCanvasAdapter(IVectorSourceResolver sourceResolver, Ve
     view.Viewport.Apply(state);
   }
 
+  // Pan and zoom on a read-only canvas is view state; it is not written to the data model.
   private static void WriteViewport(CanvasView view, ComponentContext context)
   {
     var state = view.Viewport.State;
-    if (context.Node[LibraryProperty.Viewport] is null || view.LastSyncedViewport == state)
+    if (context.Surface.IsReadOnly || context.Node[LibraryProperty.Viewport] is null || view.LastSyncedViewport == state)
     {
       return;
     }
@@ -180,6 +187,9 @@ public sealed class VectorCanvasAdapter(IVectorSourceResolver sourceResolver, Ve
     internal VectorViewportState? LastSyncedViewport { get; set; }
 
     internal IReadOnlyList<string>? GestureNames { get; set; }
+
+    /// <summary>True when the gesture chain was built for a read-only surface, without tap select.</summary>
+    internal bool HasReadOnlyGestures { get; set; }
   }
 }
 

@@ -42,10 +42,11 @@ public static class CodeSoupCafeCatalog
       .Register(CatalogId, new ToggleTabsAdapter(options.TitleFit))
       .Register(CatalogId, new VectorCanvasAdapter(options.SourceResolver, canvases))
       .Register(CatalogId, new CalendarAdapter());
+    // A zoom changes only the view, so it is a viewing function.
     functions
-      .Register(CatalogId, new ZoomToFitFunction(canvases))
-      .Register(CatalogId, new ZoomToElementFunction(canvases))
-      .Register(CatalogId, new ZoomToRectFunction(canvases));
+      .Register(CatalogId, new ZoomToFitFunction(canvases), isViewing: true)
+      .Register(CatalogId, new ZoomToElementFunction(canvases), isViewing: true)
+      .Register(CatalogId, new ZoomToRectFunction(canvases), isViewing: true);
     return registry;
   }
 }

@@ -12,516 +12,47 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AppTitle" xml:space="preserve">
-    <value>CodeSoupCafe showcase</value>
-  </data>
-  <data name="LibraryGroupTitle" xml:space="preserve">
-    <value>Library controls</value>
-  </data>
   <data name="A2UIGroupTitle" xml:space="preserve">
     <value>A2UI</value>
-  </data>
-  <data name="AGUIGroupTitle" xml:space="preserve">
-    <value>AG-UI</value>
-  </data>
-  <data name="CanvasTabTitle" xml:space="preserve">
-    <value>Vector canvas</value>
-  </data>
-  <data name="ZoomToFitButton" xml:space="preserve">
-    <value>Zoom to fit</value>
-  </data>
-  <data name="ResetButton" xml:space="preserve">
-    <value>Reset</value>
-  </data>
-  <data name="NextRoomButton" xml:space="preserve">
-    <value>Next room</value>
-  </data>
-  <data name="MoveMinimapButton" xml:space="preserve">
-    <value>Move minimap</value>
-  </data>
-  <data name="CornerMinimapToggle" xml:space="preserve">
-    <value>Corner minimap</value>
-  </data>
-  <data name="GridToggle" xml:space="preserve">
-    <value>Grid</value>
-  </data>
-  <data name="CrosshairToggle" xml:space="preserve">
-    <value>Crosshair on tap</value>
-  </data>
-  <data name="RotationToggle" xml:space="preserve">
-    <value>Rotate with two fingers</value>
-  </data>
-  <data name="DrawableToggle" xml:space="preserve">
-    <value>Chart from an IDrawable</value>
-  </data>
-  <data name="NothingSelected" xml:space="preserve">
-    <value>Nothing selected</value>
-  </data>
-  <data name="SelectedElementFormat" xml:space="preserve">
-    <value>Selected: {0}</value>
-  </data>
-  <data name="ViewportFormat" xml:space="preserve">
-    <value>Scale {0:0.00}, center {1:0}, {2:0}, rotation {3:0}°</value>
-  </data>
-  <data name="StandaloneMinimapCaption" xml:space="preserve">
-    <value>Right: a VectorMinimapView that shares the canvas viewport. Drag its frame to pan; tap it to center there.</value>
-  </data>
-  <data name="IconsPageTitle" xml:space="preserve">
-    <value>Icons and buttons</value>
-  </data>
-  <data name="SvgIconTitle" xml:space="preserve">
-    <value>SvgIcon</value>
-  </data>
-  <data name="SvgIconDescription" xml:space="preserve">
-    <value>The library icons, and two Material icons from inline SVG markup. Each draws at the real pixel size and takes a tint.</value>
-  </data>
-  <data name="SvgButtonTitle" xml:space="preserve">
-    <value>SvgButton</value>
-  </data>
-  <data name="SvgButtonDescription" xml:space="preserve">
-    <value>An icon with a command and a press animation.</value>
-  </data>
-  <data name="TapCountFormat" xml:space="preserve">
-    <value>Taps: {0}</value>
-  </data>
-  <data name="ToggleIconButtonTitle" xml:space="preserve">
-    <value>ToggleIconButton</value>
-  </data>
-  <data name="ToggleIconButtonDescription" xml:space="preserve">
-    <value>One button in a CardToggleView makes a framed on and off button. A tap runs Command while off and OffCommand while on.</value>
-  </data>
-  <data name="PinText" xml:space="preserve">
-    <value>Pin</value>
-  </data>
-  <data name="OnText" xml:space="preserve">
-    <value>On</value>
-  </data>
-  <data name="OffText" xml:space="preserve">
-    <value>Off</value>
-  </data>
-  <data name="CardToggleShrinkTitle" xml:space="preserve">
-    <value>CardToggleView that shrinks</value>
-  </data>
-  <data name="CardToggleShrinkDescription" xml:space="preserve">
-    <value>The titles show while the room beside the toggle has space for them. Make the window narrow: the buttons show icons only.</value>
-  </data>
-  <data name="RoomText" xml:space="preserve">
-    <value>The room view</value>
-  </data>
-  <data name="CardToggleScrollTitle" xml:space="preserve">
-    <value>CardToggleView that scrolls</value>
-  </data>
-  <data name="CardToggleScrollDescription" xml:space="preserve">
-    <value>The titles always show, in a row that scrolls when it is narrow.</value>
-  </data>
-  <data name="SegmentView" xml:space="preserve">
-    <value>View</value>
-  </data>
-  <data name="SegmentEdit" xml:space="preserve">
-    <value>Edit</value>
-  </data>
-  <data name="SegmentShare" xml:space="preserve">
-    <value>Share</value>
-  </data>
-  <data name="InfoTitle" xml:space="preserve">
-    <value>InfoButton and InfoNotch</value>
-  </data>
-  <data name="InfoDescription" xml:space="preserve">
-    <value>A tap shows the text in the page popover, next to the icon. A second tap closes it.</value>
-  </data>
-  <data name="InfoButtonRowText" xml:space="preserve">
-    <value>A setting with help</value>
-  </data>
-  <data name="InfoButtonText" xml:space="preserve">
-    <value>This text comes from the InfoButton. It shows in the page's one popover menu.</value>
-  </data>
-  <data name="InfoNotchRowText" xml:space="preserve">
-    <value>A card row with a corner notch</value>
-  </data>
-  <data name="InfoNotchText" xml:space="preserve">
-    <value>The notch sits in the card's corner and holds an InfoButton.</value>
-  </data>
-  <data name="NavigationPageTitle" xml:space="preserve">
-    <value>Navigation menu</value>
-  </data>
-  <data name="NothingTapped" xml:space="preserve">
-    <value>No link tapped yet.</value>
-  </data>
-  <data name="LastTapFormat" xml:space="preserve">
-    <value>Last tap: {0}</value>
-  </data>
-  <data name="MenuItemTitle" xml:space="preserve">
-    <value>NavigationMenuItem</value>
-  </data>
-  <data name="MenuItemDescription" xml:space="preserve">
-    <value>One link in the three sizes: Compact, Row, and Card.</value>
-  </data>
-  <data name="MenuListTitle" xml:space="preserve">
-    <value>NavigationMenuList</value>
-  </data>
-  <data name="MenuListDescription" xml:space="preserve">
-    <value>A list of items. Pick a size mode; Auto picks the size from the width. Tap a pin to move the item ahead.</value>
-  </data>
-  <data name="SizeModePickerTitle" xml:space="preserve">
-    <value>Size mode</value>
-  </data>
-  <data name="MenuStripTitle" xml:space="preserve">
-    <value>NavigationMenuStrip</value>
-  </data>
-  <data name="MenuStripDescription" xml:space="preserve">
-    <value>Items in a horizontal scroll, with chevrons when they do not fit.</value>
-  </data>
-  <data name="PreviousButton" xml:space="preserve">
-    <value>Previous</value>
-  </data>
-  <data name="NextButton" xml:space="preserve">
-    <value>Next</value>
-  </data>
-  <data name="MenuTitle" xml:space="preserve">
-    <value>NavigationMenu</value>
-  </data>
-  <data name="MenuDescription" xml:space="preserve">
-    <value>The header and the list until you pick a link with content. Then a strip at the top, with the content under it. Swipe for the next link.</value>
-  </data>
-  <data name="MenuHeaderText" xml:space="preserve">
-    <value>My app</value>
-  </data>
-  <data name="BackText" xml:space="preserve">
-    <value>Back</value>
-  </data>
-  <data name="ContentInPlaceToggle" xml:space="preserve">
-    <value>Show content in place</value>
-  </data>
-  <data name="ContentRequestedText" xml:space="preserve">
-    <value>The menu does not show content in place, so the app shows it somewhere else.</value>
-  </data>
-  <data name="OkText" xml:space="preserve">
-    <value>OK</value>
-  </data>
-  <data name="LinkOverview" xml:space="preserve">
-    <value>Overview</value>
-  </data>
-  <data name="LinkNotes" xml:space="preserve">
-    <value>Notes</value>
-  </data>
-  <data name="LinkShare" xml:space="preserve">
-    <value>Share</value>
-  </data>
-  <data name="LinkScan" xml:space="preserve">
-    <value>Scan</value>
-  </data>
-  <data name="LinkNight" xml:space="preserve">
-    <value>Night mode</value>
-  </data>
-  <data name="LinkSync" xml:space="preserve">
-    <value>Sync</value>
-  </data>
-  <data name="LinkContentFormat" xml:space="preserve">
-    <value>The content of {0}</value>
-  </data>
-  <data name="PopoverPageTitle" xml:space="preserve">
-    <value>Popover menu</value>
-  </data>
-  <data name="PopoverButtonTitle" xml:space="preserve">
-    <value>Next to a button</value>
-  </data>
-  <data name="PopoverButtonDescription" xml:space="preserve">
-    <value>The menu opens beside the button and moves to its other side at the screen edge. A message opens in place of the rows.</value>
-  </data>
-  <data name="OpenBesideButton" xml:space="preserve">
-    <value>Open the menu</value>
-  </data>
-  <data name="OpenMessageButton" xml:space="preserve">
-    <value>Open a message</value>
-  </data>
-  <data name="PopoverMessageText" xml:space="preserve">
-    <value>A short message in the popover, as an InfoButton shows it.</value>
-  </data>
-  <data name="PopoverFingerTitle" xml:space="preserve">
-    <value>At the finger</value>
-  </data>
-  <data name="PopoverFingerDescription" xml:space="preserve">
-    <value>Tap anywhere in the box: the menu opens at the finger. The button opens it at a point in the box.</value>
-  </data>
-  <data name="TapAreaText" xml:space="preserve">
-    <value>Tap here</value>
-  </data>
-  <data name="OpenAtPointButton" xml:space="preserve">
-    <value>Open at the center of the box</value>
-  </data>
-  <data name="NothingChosen" xml:space="preserve">
-    <value>No row chosen yet.</value>
-  </data>
-  <data name="ChoseFormat" xml:space="preserve">
-    <value>Chose {0}.</value>
-  </data>
-  <data name="MenuClosedFormat" xml:space="preserve">
-    <value>The menu for {0} closed. {1}</value>
-  </data>
-  <data name="NoContext" xml:space="preserve">
-    <value>nothing</value>
-  </data>
-  <data name="ContextButton" xml:space="preserve">
-    <value>the button</value>
-  </data>
-  <data name="ContextMessage" xml:space="preserve">
-    <value>the message</value>
-  </data>
-  <data name="ContextFinger" xml:space="preserve">
-    <value>the tap</value>
-  </data>
-  <data name="ContextPoint" xml:space="preserve">
-    <value>the point</value>
-  </data>
-  <data name="RowRename" xml:space="preserve">
-    <value>Rename</value>
-  </data>
-  <data name="RowShare" xml:space="preserve">
-    <value>Share</value>
-  </data>
-  <data name="RowPin" xml:space="preserve">
-    <value>Pin</value>
-  </data>
-  <data name="RowArchive" xml:space="preserve">
-    <value>Archive</value>
-  </data>
-  <data name="ListsPageTitle" xml:space="preserve">
-    <value>Lists</value>
-  </data>
-  <data name="ListsDescription" xml:space="preserve">
-    <value>300 rows with a sparkline tile each. The tile draws once, after the list stops. Drag the fast scroll bar on the right. At the end, the list loads 50 more rows.</value>
-  </data>
-  <data name="ListIdle" xml:space="preserve">
-    <value>Scroll the list.</value>
-  </data>
-  <data name="ListPhaseFormat" xml:space="preserve">
-    <value>{0}: rows {1} to {2} of {3}</value>
-  </data>
-  <data name="SelectedText" xml:space="preserve">
-    <value>Selected</value>
-  </data>
-  <data name="PopupsPageTitle" xml:space="preserve">
-    <value>Popups and hosts</value>
-  </data>
-  <data name="BusyTitle" xml:space="preserve">
-    <value>BusyPopup</value>
-  </data>
-  <data name="BusyDescription" xml:space="preserve">
-    <value>The popup blocks the page while real work runs off the UI thread: 200,000 rounds of SHA-256.</value>
-  </data>
-  <data name="RunBusyButton" xml:space="preserve">
-    <value>Run the work</value>
-  </data>
-  <data name="BusyMessage" xml:space="preserve">
-    <value>Working</value>
-  </data>
-  <data name="BusyIdle" xml:space="preserve">
-    <value>Not run yet.</value>
-  </data>
-  <data name="BusyDoneFormat" xml:space="preserve">
-    <value>Done. The digest starts with {0}.</value>
-  </data>
-  <data name="ReflectionTitle" xml:space="preserve">
-    <value>ReflectionTextView</value>
-  </data>
-  <data name="ReflectionDescription" xml:space="preserve">
-    <value>A header with a mascot, a glow, and a reflection. The intro plays when it loads.</value>
-  </data>
-  <data name="ReflectionText" xml:space="preserve">
-    <value>Showcase</value>
-  </data>
-  <data name="PlayIntroButton" xml:space="preserve">
-    <value>Play the intro again</value>
-  </data>
-  <data name="SwipeTitle" xml:space="preserve">
-    <value>TabSwipeHost</value>
-  </data>
-  <data name="SwipeDescription" xml:space="preserve">
-    <value>Swipe left or right across the box to move between tabs. Android only.</value>
-  </data>
-  <data name="SwipeAreaText" xml:space="preserve">
-    <value>Swipe here</value>
-  </data>
-  <data name="SwipePositionFormat" xml:space="preserve">
-    <value>Tab position: {0}</value>
-  </data>
-  <data name="QrPageTitle" xml:space="preserve">
-    <value>QR share</value>
-  </data>
-  <data name="QrImageTitle" xml:space="preserve">
-    <value>QR image</value>
-  </data>
-  <data name="QrImageDescription" xml:space="preserve">
-    <value>The text is signed with this device's key, then drawn as a branded QR code.</value>
-  </data>
-  <data name="QrDefaultPayload" xml:space="preserve">
-    <value>Hello from the showcase</value>
-  </data>
-  <data name="DrawQrButton" xml:space="preserve">
-    <value>Draw the QR code</value>
-  </data>
-  <data name="SharePopupTitle" xml:space="preserve">
-    <value>Share popup</value>
-  </data>
-  <data name="SharePopupDescription" xml:space="preserve">
-    <value>The popup shows the QR code, a button to share it, and the app's own file buttons.</value>
-  </data>
-  <data name="SharePopupSubtitle" xml:space="preserve">
-    <value>Scan it with another device that runs the showcase.</value>
-  </data>
-  <data name="OpenShareButton" xml:space="preserve">
-    <value>Open the share popup</value>
-  </data>
-  <data name="ShareTextFileButton" xml:space="preserve">
-    <value>Share as a text file</value>
-  </data>
-  <data name="ScannerTitle" xml:space="preserve">
-    <value>QR scanner</value>
-  </data>
-  <data name="ScannerDescription" xml:space="preserve">
-    <value>The camera page reads a QR code. A showcase QR shows its text and whether its signature is trusted.</value>
-  </data>
-  <data name="ScanButton" xml:space="preserve">
-    <value>Scan a QR code</value>
-  </data>
-  <data name="ScanInstruction" xml:space="preserve">
-    <value>Point the camera at a QR code.</value>
-  </data>
-  <data name="ScanIdle" xml:space="preserve">
-    <value>Nothing scanned yet.</value>
-  </data>
-  <data name="ScanRawFormat" xml:space="preserve">
-    <value>A QR code: {0}</value>
-  </data>
-  <data name="ScanSignedFormat" xml:space="preserve">
-    <value>A signed showcase payload: {0} (trust: {1})</value>
-  </data>
-  <data name="AgentToolsTitle" xml:space="preserve">
-    <value>The agent</value>
-  </data>
-  <data name="AgentToolsDescription" xml:space="preserve">
-    <value>These buttons send what an agent would send.</value>
-  </data>
-  <data name="RestartButton" xml:space="preserve">
-    <value>Restart</value>
-  </data>
-  <data name="SurfaceTitle" xml:space="preserve">
-    <value>The surface</value>
-  </data>
-  <data name="SurfaceDescription" xml:space="preserve">
-    <value>The A2UI surface, drawn with native controls.</value>
-  </data>
-  <data name="MessagesHeader" xml:space="preserve">
-    <value>Messages to the agent</value>
-  </data>
-  <data name="MessagesDescription" xml:space="preserve">
-    <value>Every message the renderer sends, as JSON.</value>
-  </data>
-  <data name="NoMessages" xml:space="preserve">
-    <value>No messages yet.</value>
-  </data>
-  <data name="SentDataModelFormat" xml:space="preserve">
-    <value>  with the data model: {0}</value>
-  </data>
-  <data name="CommitsHeader" xml:space="preserve">
-    <value>Saved edits</value>
-  </data>
-  <data name="CommitsDescription" xml:space="preserve">
-    <value>One line each time you finish an edit that changed a value: Enter or focus loss in a text field, a tap, a slider release, a date pick, or the end of a canvas gesture. Typing alone adds no line. An app saves on each line.</value>
-  </data>
-  <data name="NoCommits" xml:space="preserve">
-    <value>No saved edits yet.</value>
-  </data>
-  <data name="CommitLineFormat" xml:space="preserve">
-    <value>{0} = {1}  (from {2})</value>
-  </data>
-  <data name="RestoreButton" xml:space="preserve">
-    <value>Restore</value>
-  </data>
-  <data name="RestoredFormat" xml:space="preserve">
-    <value>Restored from a {0}-character snapshot. The surface was saved, then shown again from that text alone.</value>
-  </data>
-  <data name="DataModelTitle" xml:space="preserve">
-    <value>The data model</value>
-  </data>
-  <data name="DataModelDescription" xml:space="preserve">
-    <value>The surface's JSON data model. It changes as you type and as the agent patches it.</value>
-  </data>
-  <data name="BasicCatalogPageTitle" xml:space="preserve">
-    <value>Basic catalog</value>
-  </data>
-  <data name="BasicCatalogPageDescription" xml:space="preserve">
-    <value>All 18 basic components in three tabs: display, layout, and input.</value>
-  </data>
-  <data name="FunctionsPageTitle" xml:space="preserve">
-    <value>Functions and checks</value>
-  </data>
-  <data name="FunctionsPageDescription" xml:space="preserve">
-    <value>The format functions, pluralize, openUrl, and the checks: required, regex, length, numeric, email, and, or, not. A button with a failed check stays disabled.</value>
-  </data>
-  <data name="FillValidFormButton" xml:space="preserve">
-    <value>Fill a valid form</value>
-  </data>
-  <data name="BindingPageTitle" xml:space="preserve">
-    <value>Binding and templates</value>
-  </data>
-  <data name="BindingPageDescription" xml:space="preserve">
-    <value>Two-way bindings and a list template with relative paths and @index. Type in a field and watch the data model.</value>
-  </data>
-  <data name="AddPersonButton" xml:space="preserve">
-    <value>Add a person</value>
-  </data>
-  <data name="RemovePersonButton" xml:space="preserve">
-    <value>Remove the last person</value>
-  </data>
-  <data name="RenameTitleButton" xml:space="preserve">
-    <value>Rename the title</value>
-  </data>
-  <data name="RenamedTitleFormat" xml:space="preserve">
-    <value>Team at {0:t}</value>
-  </data>
-  <data name="NewRole" xml:space="preserve">
-    <value>New role</value>
-  </data>
-  <data name="ActionsPageTitle" xml:space="preserve">
-    <value>Actions</value>
-  </data>
-  <data name="ActionsPageDescription" xml:space="preserve">
-    <value>An event action, an agent function that the agent answers, and a local function. The action gate asks you before each one. The surface sends its data model with each action.</value>
-  </data>
-  <data name="GateToggle" xml:space="preserve">
-    <value>Ask before each action</value>
-  </data>
-  <data name="GateTitle" xml:space="preserve">
-    <value>Allow this action?</value>
-  </data>
-  <data name="GateMessageFormat" xml:space="preserve">
-    <value>{0}
-{1}</value>
-  </data>
-  <data name="AllowText" xml:space="preserve">
-    <value>Allow</value>
-  </data>
-  <data name="DeclineText" xml:space="preserve">
-    <value>Decline</value>
-  </data>
-  <data name="WeatherAnswerFormat" xml:space="preserve">
-    <value>Sunny in {0}, 21 °C (a scripted answer).</value>
-  </data>
-  <data name="ActionReceivedFormat" xml:space="preserve">
-    <value>The agent got {0} with {1}.</value>
-  </data>
-  <data name="AccessibilityPageTitle" xml:space="preserve">
-    <value>Accessibility</value>
   </data>
   <data name="AccessibilityPageDescription" xml:space="preserve">
     <value>Labels, a bound description, a live region that announces the counter, and a bound hidden flag. Try it with a screen reader.</value>
   </data>
-  <data name="LibraryCatalogPageTitle" xml:space="preserve">
-    <value>CodeSoupCafe catalog</value>
+  <data name="AccessibilityPageTitle" xml:space="preserve">
+    <value>Accessibility</value>
   </data>
-  <data name="LibraryCatalogPageDescription" xml:space="preserve">
-    <value>Icon on SvgIcon, Tabs on CardToggleView, ToggleTabs, VectorCanvas with its two-way viewport and selection, and Calendar. The agent buttons send zoom calls and calendar views.</value>
+  <data name="ActionReceivedFormat" xml:space="preserve">
+    <value>The agent got {0} with {1}.</value>
+  </data>
+  <data name="ActionsPageDescription" xml:space="preserve">
+    <value>An event action, an agent function that the agent answers, and a local function. The action gate asks you before each one. The surface sends its data model with each action.</value>
+  </data>
+  <data name="ActionsPageTitle" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="AddPersonButton" xml:space="preserve">
+    <value>Add a person</value>
+  </data>
+  <data name="AgentDayViewButton" xml:space="preserve">
+    <value>Agent: day view</value>
+  </data>
+  <data name="AgentMonthViewButton" xml:space="preserve">
+    <value>Agent: month view</value>
+  </data>
+  <data name="AgentSelectBedroomButton" xml:space="preserve">
+    <value>Agent: select the bedroom</value>
+  </data>
+  <data name="AgentToolsDescription" xml:space="preserve">
+    <value>These buttons send what an agent would send.</value>
+  </data>
+  <data name="AgentToolsTitle" xml:space="preserve">
+    <value>The agent</value>
+  </data>
+  <data name="AgentWeekViewButton" xml:space="preserve">
+    <value>Agent: week view</value>
+  </data>
+  <data name="AgentZoomMapButton" xml:space="preserve">
+    <value>Agent: zoom the map to fit</value>
   </data>
   <data name="AgentZoomToFitButton" xml:space="preserve">
     <value>Agent: zoom to fit</value>
@@ -529,83 +60,375 @@
   <data name="AgentZoomToKitchenButton" xml:space="preserve">
     <value>Agent: zoom to the kitchen</value>
   </data>
-  <data name="AgentSelectBedroomButton" xml:space="preserve">
-    <value>Agent: select the bedroom</value>
-  </data>
-  <data name="ShrinkTitlesToggle" xml:space="preserve">
-    <value>ToggleTabs shrink to icons (else scroll)</value>
-  </data>
-  <data name="ReplayTabTitle" xml:space="preserve">
-    <value>Contact form replay</value>
-  </data>
-  <data name="ReplayPageDescription" xml:space="preserve">
-    <value>The contact form from the A2UI v1.0 specification, played from a JSONL recording.</value>
-  </data>
-  <data name="ReplayButton" xml:space="preserve">
-    <value>Replay</value>
-  </data>
-  <data name="ReplayFailedFormat" xml:space="preserve">
-    <value>The replay failed: {0}</value>
-  </data>
-  <data name="AGUIPageTitle" xml:space="preserve">
-    <value>A2UI over AG-UI</value>
-  </data>
-  <data name="AGUIPageDescription" xml:space="preserve">
-    <value>A scripted agent speaks the AG-UI A2UI binding: surface snapshots come in as activity events, a user action goes out as a new run, and other A2UI messages ride events named a2ui.</value>
-  </data>
-  <data name="AGUIToolsDescription" xml:space="preserve">
-    <value>Start the run, then tap Book on the surface. The zoom button sends a renderer function call as a CUSTOM event.</value>
-  </data>
-  <data name="StartConversationButton" xml:space="preserve">
-    <value>Start the run</value>
-  </data>
-  <data name="AgentZoomMapButton" xml:space="preserve">
-    <value>Agent: zoom the map to fit</value>
-  </data>
-  <data name="AGUISurfaceDescription" xml:space="preserve">
-    <value>The surface the agent's activity snapshots draw.</value>
+  <data name="AGUIEventsDescription" xml:space="preserve">
+    <value>Every event the agent emits, and every run the renderer starts with its forwardedProps.</value>
   </data>
   <data name="AGUIEventsTitle" xml:space="preserve">
     <value>AG-UI events</value>
   </data>
-  <data name="AGUIEventsDescription" xml:space="preserve">
-    <value>Every event the agent emits, and every run the renderer starts with its forwardedProps.</value>
+  <data name="AGUIGroupTitle" xml:space="preserve">
+    <value>AG-UI</value>
   </data>
-  <data name="NoEvents" xml:space="preserve">
-    <value>No events yet.</value>
+  <data name="AGUIPageDescription" xml:space="preserve">
+    <value>A scripted agent speaks the AG-UI A2UI binding: surface snapshots come in as activity events, a user action goes out as a new run, and other A2UI messages ride events named a2ui.</value>
   </data>
-  <data name="CatalogContextTitle" xml:space="preserve">
-    <value>Catalog context</value>
+  <data name="AGUIPageTitle" xml:space="preserve">
+    <value>A2UI over AG-UI</value>
   </data>
-  <data name="CatalogContextDescription" xml:space="preserve">
-    <value>The run context entry a real app sends, so the agent and its model know the catalog.</value>
+  <data name="AGUISurfaceDescription" xml:space="preserve">
+    <value>The surface the agent's activity snapshots draw.</value>
   </data>
-  <data name="CalendarPageTitle" xml:space="preserve">
-    <value>Calendar</value>
+  <data name="AGUIToolsDescription" xml:space="preserve">
+    <value>Start the run, then tap Book on the surface. The zoom button sends a renderer function call as a CUSTOM event.</value>
+  </data>
+  <data name="AllowText" xml:space="preserve">
+    <value>Allow</value>
+  </data>
+  <data name="AppTitle" xml:space="preserve">
+    <value>CodeSoupCafe showcase</value>
+  </data>
+  <data name="BackText" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="BasicCatalogPageDescription" xml:space="preserve">
+    <value>All 18 basic components in three tabs: display, layout, and input.</value>
+  </data>
+  <data name="BasicCatalogPageTitle" xml:space="preserve">
+    <value>Basic catalog</value>
+  </data>
+  <data name="BindingPageDescription" xml:space="preserve">
+    <value>Two-way bindings and a list template with relative paths and @index. Type in a field and watch the data model.</value>
+  </data>
+  <data name="BindingPageTitle" xml:space="preserve">
+    <value>Binding and templates</value>
+  </data>
+  <data name="BusyDescription" xml:space="preserve">
+    <value>The popup blocks the page while real work runs off the UI thread: 200,000 rounds of SHA-256.</value>
+  </data>
+  <data name="BusyDoneFormat" xml:space="preserve">
+    <value>Done. The digest starts with {0}.</value>
+  </data>
+  <data name="BusyIdle" xml:space="preserve">
+    <value>Not run yet.</value>
+  </data>
+  <data name="BusyMessage" xml:space="preserve">
+    <value>Working</value>
+  </data>
+  <data name="BusyTitle" xml:space="preserve">
+    <value>BusyPopup</value>
   </data>
   <data name="CalendarPageDescription" xml:space="preserve">
     <value>CalendarView on Plugin.Maui.Calendar: the month, the week, or one day's events. Tap an event or a day. The range line tells the app which days to load.</value>
   </data>
-  <data name="MonthButton" xml:space="preserve">
-    <value>Month</value>
+  <data name="CalendarPageTitle" xml:space="preserve">
+    <value>Calendar</value>
   </data>
-  <data name="WeekButton" xml:space="preserve">
-    <value>Week</value>
+  <data name="CanvasTabTitle" xml:space="preserve">
+    <value>Vector canvas</value>
+  </data>
+  <data name="CardToggleScrollDescription" xml:space="preserve">
+    <value>The titles always show, in a row that scrolls when it is narrow.</value>
+  </data>
+  <data name="CardToggleScrollTitle" xml:space="preserve">
+    <value>CardToggleView that scrolls</value>
+  </data>
+  <data name="CardToggleShrinkDescription" xml:space="preserve">
+    <value>The titles show while the room beside the toggle has space for them. Make the window narrow: the buttons show icons only.</value>
+  </data>
+  <data name="CardToggleShrinkTitle" xml:space="preserve">
+    <value>CardToggleView that shrinks</value>
+  </data>
+  <data name="CatalogContextDescription" xml:space="preserve">
+    <value>The run context entry a real app sends, so the agent and its model know the catalog.</value>
+  </data>
+  <data name="CatalogContextTitle" xml:space="preserve">
+    <value>Catalog context</value>
+  </data>
+  <data name="ChoseFormat" xml:space="preserve">
+    <value>Chose {0}.</value>
+  </data>
+  <data name="CommitLineFormat" xml:space="preserve">
+    <value>{0} = {1}  (from {2})</value>
+  </data>
+  <data name="CommitsDescription" xml:space="preserve">
+    <value>One line each time you finish an edit that changed a value: Enter or focus loss in a text field, a tap, a slider release, a date pick, or the end of a canvas gesture. Typing alone adds no line. An app saves on each line.</value>
+  </data>
+  <data name="CommitsHeader" xml:space="preserve">
+    <value>Saved edits</value>
+  </data>
+  <data name="ContentInPlaceToggle" xml:space="preserve">
+    <value>Show content in place</value>
+  </data>
+  <data name="ContentRequestedText" xml:space="preserve">
+    <value>The menu does not show content in place, so the app shows it somewhere else.</value>
+  </data>
+  <data name="ContextButton" xml:space="preserve">
+    <value>the button</value>
+  </data>
+  <data name="ContextFinger" xml:space="preserve">
+    <value>the tap</value>
+  </data>
+  <data name="ContextMessage" xml:space="preserve">
+    <value>the message</value>
+  </data>
+  <data name="ContextPoint" xml:space="preserve">
+    <value>the point</value>
+  </data>
+  <data name="CornerMinimapToggle" xml:space="preserve">
+    <value>Corner minimap</value>
+  </data>
+  <data name="CrosshairToggle" xml:space="preserve">
+    <value>Crosshair on tap</value>
+  </data>
+  <data name="DataModelDescription" xml:space="preserve">
+    <value>The surface's JSON data model. It changes as you type and as the agent patches it.</value>
+  </data>
+  <data name="DataModelTitle" xml:space="preserve">
+    <value>The data model</value>
   </data>
   <data name="DayButton" xml:space="preserve">
     <value>Day</value>
   </data>
-  <data name="TodayButton" xml:space="preserve">
-    <value>Today</value>
+  <data name="DayTappedFormat" xml:space="preserve">
+    <value>Tapped day: {0:D}</value>
   </data>
-  <data name="SelectedDayFormat" xml:space="preserve">
-    <value>Selected day: {0:D}</value>
+  <data name="DeclineText" xml:space="preserve">
+    <value>Decline</value>
+  </data>
+  <data name="DrawableToggle" xml:space="preserve">
+    <value>Chart from an IDrawable</value>
+  </data>
+  <data name="DrawQrButton" xml:space="preserve">
+    <value>Draw the QR code</value>
   </data>
   <data name="EventTappedFormat" xml:space="preserve">
     <value>Tapped event: {0} {1}</value>
   </data>
-  <data name="DayTappedFormat" xml:space="preserve">
-    <value>Tapped day: {0:D}</value>
+  <data name="FillValidFormButton" xml:space="preserve">
+    <value>Fill a valid form</value>
+  </data>
+  <data name="FunctionsPageDescription" xml:space="preserve">
+    <value>The format functions, pluralize, openUrl, and the checks: required, regex, length, numeric, email, and, or, not. A button with a failed check stays disabled.</value>
+  </data>
+  <data name="FunctionsPageTitle" xml:space="preserve">
+    <value>Functions and checks</value>
+  </data>
+  <data name="GateMessageFormat" xml:space="preserve">
+    <value>{0}
+{1}</value>
+  </data>
+  <data name="GateTitle" xml:space="preserve">
+    <value>Allow this action?</value>
+  </data>
+  <data name="GateToggle" xml:space="preserve">
+    <value>Ask before each action</value>
+  </data>
+  <data name="GridToggle" xml:space="preserve">
+    <value>Grid</value>
+  </data>
+  <data name="IconsPageTitle" xml:space="preserve">
+    <value>Icons and buttons</value>
+  </data>
+  <data name="InfoButtonRowText" xml:space="preserve">
+    <value>A setting with help</value>
+  </data>
+  <data name="InfoButtonText" xml:space="preserve">
+    <value>This text comes from the InfoButton. It shows in the page's one popover menu.</value>
+  </data>
+  <data name="InfoDescription" xml:space="preserve">
+    <value>A tap shows the text in the page popover, next to the icon. A second tap closes it.</value>
+  </data>
+  <data name="InfoNotchRowText" xml:space="preserve">
+    <value>A card row with a corner notch</value>
+  </data>
+  <data name="InfoNotchText" xml:space="preserve">
+    <value>The notch sits in the card's corner and holds an InfoButton.</value>
+  </data>
+  <data name="InfoTitle" xml:space="preserve">
+    <value>InfoButton and InfoNotch</value>
+  </data>
+  <data name="LastTapFormat" xml:space="preserve">
+    <value>Last tap: {0}</value>
+  </data>
+  <data name="LibraryCatalogPageDescription" xml:space="preserve">
+    <value>Icon on SvgIcon, Tabs on CardToggleView, ToggleTabs, VectorCanvas with its two-way viewport and selection, and Calendar. The agent buttons send zoom calls and calendar views.</value>
+  </data>
+  <data name="LibraryCatalogPageTitle" xml:space="preserve">
+    <value>CodeSoupCafe catalog</value>
+  </data>
+  <data name="LibraryGroupTitle" xml:space="preserve">
+    <value>Library controls</value>
+  </data>
+  <data name="LinkContentFormat" xml:space="preserve">
+    <value>The content of {0}</value>
+  </data>
+  <data name="LinkNight" xml:space="preserve">
+    <value>Night mode</value>
+  </data>
+  <data name="LinkNotes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="LinkOverview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="LinkScan" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="LinkShare" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="LinkSync" xml:space="preserve">
+    <value>Sync</value>
+  </data>
+  <data name="ListIdle" xml:space="preserve">
+    <value>Scroll the list.</value>
+  </data>
+  <data name="ListPhaseFormat" xml:space="preserve">
+    <value>{0}: rows {1} to {2} of {3}</value>
+  </data>
+  <data name="ListsDescription" xml:space="preserve">
+    <value>300 rows with a sparkline tile each. The tile draws once, after the list stops. Drag the fast scroll bar on the right. At the end, the list loads 50 more rows.</value>
+  </data>
+  <data name="ListsPageTitle" xml:space="preserve">
+    <value>Lists</value>
+  </data>
+  <data name="MenuClosedFormat" xml:space="preserve">
+    <value>The menu for {0} closed. {1}</value>
+  </data>
+  <data name="MenuDescription" xml:space="preserve">
+    <value>The header and the list until you pick a link with content. Then a strip at the top, with the content under it. Swipe for the next link.</value>
+  </data>
+  <data name="MenuHeaderText" xml:space="preserve">
+    <value>My app</value>
+  </data>
+  <data name="MenuItemDescription" xml:space="preserve">
+    <value>One link in the three sizes: Compact, Row, and Card.</value>
+  </data>
+  <data name="MenuItemTitle" xml:space="preserve">
+    <value>NavigationMenuItem</value>
+  </data>
+  <data name="MenuListDescription" xml:space="preserve">
+    <value>A list of items. Pick a size mode; Auto picks the size from the width. Tap a pin to move the item ahead.</value>
+  </data>
+  <data name="MenuListTitle" xml:space="preserve">
+    <value>NavigationMenuList</value>
+  </data>
+  <data name="MenuStripDescription" xml:space="preserve">
+    <value>Items in a horizontal scroll, with chevrons when they do not fit.</value>
+  </data>
+  <data name="MenuStripTitle" xml:space="preserve">
+    <value>NavigationMenuStrip</value>
+  </data>
+  <data name="MenuTitle" xml:space="preserve">
+    <value>NavigationMenu</value>
+  </data>
+  <data name="MessagesDescription" xml:space="preserve">
+    <value>Every message the renderer sends, as JSON.</value>
+  </data>
+  <data name="MessagesHeader" xml:space="preserve">
+    <value>Messages to the agent</value>
+  </data>
+  <data name="MonthButton" xml:space="preserve">
+    <value>Month</value>
+  </data>
+  <data name="MoveMinimapButton" xml:space="preserve">
+    <value>Move minimap</value>
+  </data>
+  <data name="NavigationPageTitle" xml:space="preserve">
+    <value>Navigation menu</value>
+  </data>
+  <data name="NewRole" xml:space="preserve">
+    <value>New role</value>
+  </data>
+  <data name="NextButton" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="NextRoomButton" xml:space="preserve">
+    <value>Next room</value>
+  </data>
+  <data name="NoCommits" xml:space="preserve">
+    <value>No saved edits yet.</value>
+  </data>
+  <data name="NoContext" xml:space="preserve">
+    <value>nothing</value>
+  </data>
+  <data name="NoEvents" xml:space="preserve">
+    <value>No events yet.</value>
+  </data>
+  <data name="NoMessages" xml:space="preserve">
+    <value>No messages yet.</value>
+  </data>
+  <data name="NothingChosen" xml:space="preserve">
+    <value>No row chosen yet.</value>
+  </data>
+  <data name="NothingSelected" xml:space="preserve">
+    <value>Nothing selected</value>
+  </data>
+  <data name="NothingTapped" xml:space="preserve">
+    <value>No link tapped yet.</value>
+  </data>
+  <data name="OffText" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="OkText" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="OnText" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="OpenAtPointButton" xml:space="preserve">
+    <value>Open at the center of the box</value>
+  </data>
+  <data name="OpenBesideButton" xml:space="preserve">
+    <value>Open the menu</value>
+  </data>
+  <data name="OpenMessageButton" xml:space="preserve">
+    <value>Open a message</value>
+  </data>
+  <data name="OpenShareButton" xml:space="preserve">
+    <value>Open the share popup</value>
+  </data>
+  <data name="PinText" xml:space="preserve">
+    <value>Pin</value>
+  </data>
+  <data name="PlayIntroButton" xml:space="preserve">
+    <value>Play the intro again</value>
+  </data>
+  <data name="PopoverButtonDescription" xml:space="preserve">
+    <value>The menu opens beside the button and moves to its other side at the screen edge. A message opens in place of the rows.</value>
+  </data>
+  <data name="PopoverButtonTitle" xml:space="preserve">
+    <value>Next to a button</value>
+  </data>
+  <data name="PopoverFingerDescription" xml:space="preserve">
+    <value>Tap anywhere in the box: the menu opens at the finger. The button opens it at a point in the box.</value>
+  </data>
+  <data name="PopoverFingerTitle" xml:space="preserve">
+    <value>At the finger</value>
+  </data>
+  <data name="PopoverMessageText" xml:space="preserve">
+    <value>A short message in the popover, as an InfoButton shows it.</value>
+  </data>
+  <data name="PopoverPageTitle" xml:space="preserve">
+    <value>Popover menu</value>
+  </data>
+  <data name="PopupsPageTitle" xml:space="preserve">
+    <value>Popups and hosts</value>
+  </data>
+  <data name="PreviousButton" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="QrDefaultPayload" xml:space="preserve">
+    <value>Hello from the showcase</value>
+  </data>
+  <data name="QrImageDescription" xml:space="preserve">
+    <value>The text is signed with this device's key, then drawn as a branded QR code.</value>
+  </data>
+  <data name="QrImageTitle" xml:space="preserve">
+    <value>QR image</value>
+  </data>
+  <data name="QrPageTitle" xml:space="preserve">
+    <value>QR share</value>
   </data>
   <data name="RangeFormat" xml:space="preserve">
     <value>On screen: {0:d} to {1:d}</value>
@@ -613,13 +436,193 @@
   <data name="RangeUnknown" xml:space="preserve">
     <value>On screen: not known yet</value>
   </data>
-  <data name="AgentMonthViewButton" xml:space="preserve">
-    <value>Agent: month view</value>
+  <data name="ReadOnlySwitch" xml:space="preserve">
+    <value>Read only</value>
   </data>
-  <data name="AgentWeekViewButton" xml:space="preserve">
-    <value>Agent: week view</value>
+  <data name="ReflectionDescription" xml:space="preserve">
+    <value>A header with a mascot, a glow, and a reflection. The intro plays when it loads.</value>
   </data>
-  <data name="AgentDayViewButton" xml:space="preserve">
-    <value>Agent: day view</value>
+  <data name="ReflectionText" xml:space="preserve">
+    <value>Showcase</value>
+  </data>
+  <data name="ReflectionTitle" xml:space="preserve">
+    <value>ReflectionTextView</value>
+  </data>
+  <data name="RemovePersonButton" xml:space="preserve">
+    <value>Remove the last person</value>
+  </data>
+  <data name="RenamedTitleFormat" xml:space="preserve">
+    <value>Team at {0:t}</value>
+  </data>
+  <data name="RenameTitleButton" xml:space="preserve">
+    <value>Rename the title</value>
+  </data>
+  <data name="ReplayButton" xml:space="preserve">
+    <value>Replay</value>
+  </data>
+  <data name="ReplayFailedFormat" xml:space="preserve">
+    <value>The replay failed: {0}</value>
+  </data>
+  <data name="ReplayPageDescription" xml:space="preserve">
+    <value>The contact form from the A2UI v1.0 specification, played from a JSONL recording.</value>
+  </data>
+  <data name="ReplayTabTitle" xml:space="preserve">
+    <value>Contact form replay</value>
+  </data>
+  <data name="ResetButton" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="RestartButton" xml:space="preserve">
+    <value>Restart</value>
+  </data>
+  <data name="RestoreButton" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="RestoredFormat" xml:space="preserve">
+    <value>Restored from a {0}-character snapshot. The surface was saved, then shown again from that text alone.</value>
+  </data>
+  <data name="RoomText" xml:space="preserve">
+    <value>The room view</value>
+  </data>
+  <data name="RotationToggle" xml:space="preserve">
+    <value>Rotate with two fingers</value>
+  </data>
+  <data name="RowArchive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="RowPin" xml:space="preserve">
+    <value>Pin</value>
+  </data>
+  <data name="RowRename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="RowShare" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="RunBusyButton" xml:space="preserve">
+    <value>Run the work</value>
+  </data>
+  <data name="ScanButton" xml:space="preserve">
+    <value>Scan a QR code</value>
+  </data>
+  <data name="ScanIdle" xml:space="preserve">
+    <value>Nothing scanned yet.</value>
+  </data>
+  <data name="ScanInstruction" xml:space="preserve">
+    <value>Point the camera at a QR code.</value>
+  </data>
+  <data name="ScannerDescription" xml:space="preserve">
+    <value>The camera page reads a QR code. A showcase QR shows its text and whether its signature is trusted.</value>
+  </data>
+  <data name="ScannerTitle" xml:space="preserve">
+    <value>QR scanner</value>
+  </data>
+  <data name="ScanRawFormat" xml:space="preserve">
+    <value>A QR code: {0}</value>
+  </data>
+  <data name="ScanSignedFormat" xml:space="preserve">
+    <value>A signed showcase payload: {0} (trust: {1})</value>
+  </data>
+  <data name="SegmentEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="SegmentShare" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="SegmentView" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="SelectedDayFormat" xml:space="preserve">
+    <value>Selected day: {0:D}</value>
+  </data>
+  <data name="SelectedElementFormat" xml:space="preserve">
+    <value>Selected: {0}</value>
+  </data>
+  <data name="SelectedText" xml:space="preserve">
+    <value>Selected</value>
+  </data>
+  <data name="SentDataModelFormat" xml:space="preserve">
+    <value>  with the data model: {0}</value>
+  </data>
+  <data name="SharePopupDescription" xml:space="preserve">
+    <value>The popup shows the QR code, a button to share it, and the app's own file buttons.</value>
+  </data>
+  <data name="SharePopupSubtitle" xml:space="preserve">
+    <value>Scan it with another device that runs the showcase.</value>
+  </data>
+  <data name="SharePopupTitle" xml:space="preserve">
+    <value>Share popup</value>
+  </data>
+  <data name="ShareTextFileButton" xml:space="preserve">
+    <value>Share as a text file</value>
+  </data>
+  <data name="ShrinkTitlesToggle" xml:space="preserve">
+    <value>ToggleTabs shrink to icons (else scroll)</value>
+  </data>
+  <data name="SizeModePickerTitle" xml:space="preserve">
+    <value>Size mode</value>
+  </data>
+  <data name="StandaloneMinimapCaption" xml:space="preserve">
+    <value>Right: a VectorMinimapView that shares the canvas viewport. Drag its frame to pan; tap it to center there.</value>
+  </data>
+  <data name="StartConversationButton" xml:space="preserve">
+    <value>Start the run</value>
+  </data>
+  <data name="SurfaceDescription" xml:space="preserve">
+    <value>The A2UI surface, drawn with native controls.</value>
+  </data>
+  <data name="SurfaceTitle" xml:space="preserve">
+    <value>The surface</value>
+  </data>
+  <data name="SvgButtonDescription" xml:space="preserve">
+    <value>An icon with a command and a press animation.</value>
+  </data>
+  <data name="SvgButtonTitle" xml:space="preserve">
+    <value>SvgButton</value>
+  </data>
+  <data name="SvgIconDescription" xml:space="preserve">
+    <value>The library icons, and two Material icons from inline SVG markup. Each draws at the real pixel size and takes a tint.</value>
+  </data>
+  <data name="SvgIconTitle" xml:space="preserve">
+    <value>SvgIcon</value>
+  </data>
+  <data name="SwipeAreaText" xml:space="preserve">
+    <value>Swipe here</value>
+  </data>
+  <data name="SwipeDescription" xml:space="preserve">
+    <value>Swipe left or right across the box to move between tabs. Android only.</value>
+  </data>
+  <data name="SwipePositionFormat" xml:space="preserve">
+    <value>Tab position: {0}</value>
+  </data>
+  <data name="SwipeTitle" xml:space="preserve">
+    <value>TabSwipeHost</value>
+  </data>
+  <data name="TapAreaText" xml:space="preserve">
+    <value>Tap here</value>
+  </data>
+  <data name="TapCountFormat" xml:space="preserve">
+    <value>Taps: {0}</value>
+  </data>
+  <data name="TodayButton" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="ToggleIconButtonDescription" xml:space="preserve">
+    <value>One button in a CardToggleView makes a framed on and off button. A tap runs Command while off and OffCommand while on.</value>
+  </data>
+  <data name="ToggleIconButtonTitle" xml:space="preserve">
+    <value>ToggleIconButton</value>
+  </data>
+  <data name="ViewportFormat" xml:space="preserve">
+    <value>Scale {0:0.00}, center {1:0}, {2:0}, rotation {3:0}°</value>
+  </data>
+  <data name="WeatherAnswerFormat" xml:space="preserve">
+    <value>Sunny in {0}, 21 °C (a scripted answer).</value>
+  </data>
+  <data name="WeekButton" xml:space="preserve">
+    <value>Week</value>
+  </data>
+  <data name="ZoomToFitButton" xml:space="preserve">
+    <value>Zoom to fit</value>
   </data>
 </root>

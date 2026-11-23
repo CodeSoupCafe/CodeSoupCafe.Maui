@@ -35,6 +35,7 @@ public sealed class SurfaceRenderer : IDisposable
     // The root path hears every patch, so a render can tell that the data moved while it read.
     dataVersionWatch = surface.DataModel.Subscribe(string.Empty, _ => Interlocked.Increment(ref dataVersion));
     surface.ComponentsChanged += OnComponentsChanged;
+    surface.ReadOnlyChanged += OnReadOnlyChanged;
     RequestFlush();
   }
 
@@ -63,6 +64,7 @@ public sealed class SurfaceRenderer : IDisposable
 
     isDisposed = true;
     Surface.ComponentsChanged -= OnComponentsChanged;
+    Surface.ReadOnlyChanged -= OnReadOnlyChanged;
     dataVersionWatch.Dispose();
     foreach (var entry in rendered.Values)
     {
@@ -161,8 +163,17 @@ public sealed class SurfaceRenderer : IDisposable
     {
       entry.View = adapter.Create(context);
       ApplyChecks(entry);
+      ApplyReadOnly(entry);
     });
     return entry;
+  }
+
+  private void ApplyReadOnly(RenderedComponent entry)
+  {
+    if (entry.View is IEditableView editable)
+    {
+      editable.ShowReadOnly(Surface.IsReadOnly);
+    }
   }
 
   // Runs inside the render, so the paths the checks read are subscribed like any other binding.
@@ -262,17 +273,23 @@ public sealed class SurfaceRenderer : IDisposable
   private static bool IsSameType(ComponentNode current, ComponentNode next) =>
     current.Component == next.Component && current.CatalogId == next.CatalogId;
 
-  private void OnComponentsChanged(object? sender, ComponentsChangedEventArgs e)
+  private void OnComponentsChanged(object? sender, ComponentsChangedEventArgs e) => MarkComponents(e.ComponentIds);
+
+  // A read-only change draws every component again, as if each one changed.
+  private void OnReadOnlyChanged(object? sender, EventArgs e) => MarkComponents(Surface.ComponentIds);
+
+  private void MarkComponents(IEnumerable<string> componentIds)
   {
     lock (sync)
     {
-      changedComponentIds.UnionWith(e.ComponentIds);
+      changedComponentIds.UnionWith(componentIds);
     }
 
     RequestFlush();
   }
 
-  private void MarkKey(string key)
+  /// <summary>Draws one rendered instance again on the next flush, from the current node and data.</summary>
+  internal void MarkKey(string key)
   {
     lock (sync)
     {
@@ -379,6 +396,7 @@ public sealed class SurfaceRenderer : IDisposable
     {
       adapter.Update(entry.View, entry.Context);
       ApplyChecks(entry);
+      ApplyReadOnly(entry);
     });
   }
 

@@ -1,5 +1,5 @@
 ---
-status: planned
+status: complete
 created: 2026-11-12
 priority: high
 tags:
@@ -8,10 +8,13 @@ tags:
 - skiasharp
 - extraction
 created_at: 2026-11-12T21:48:22.740377300Z
-updated_at: 2026-11-12T21:48:28.943821100Z
+updated_at: 2026-11-23T02:08:38.931341200Z
+completed_at: 2026-11-23T02:08:38.931341200Z
 transitions:
 - status: planned
   at: 2026-11-12T21:48:28.943821100Z
+- status: complete
+  at: 2026-11-23T02:08:38.931341200Z
 ---
 # Shared UI extraction from SurfaceBurnCalc and free-friend
 

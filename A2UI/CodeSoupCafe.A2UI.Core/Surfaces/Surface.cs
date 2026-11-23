@@ -31,6 +31,7 @@ public sealed class Surface(string surfaceId, string? catalogId, bool sendDataMo
 
   // Each path the user changed and has not committed, with its value before the first change.
   private readonly Dictionary<string, JsonNode?> pendingEdits = new(StringComparer.Ordinal);
+  private bool isReadOnly;
 
   public string SurfaceId { get; } = surfaceId;
 
@@ -47,6 +48,29 @@ public sealed class Surface(string surfaceId, string? catalogId, bool sendDataMo
 
   /// <summary>Raised once when the user finishes an edit that changed a bound value, such as Enter in a text field or a slider release.</summary>
   public event EventHandler<ValueCommittedEventArgs>? ValueCommitted;
+
+  /// <summary>Raised when IsReadOnly changes, on the thread that set it.</summary>
+  public event EventHandler? ReadOnlyChanged;
+
+  /// <summary>Set by the host only; no A2UI message sets it, so an agent cannot unlock a surface. It is not in the snapshot.</summary>
+  public bool IsReadOnly
+  {
+    get => Volatile.Read(ref isReadOnly);
+    set
+    {
+      lock (editSync)
+      {
+        if (isReadOnly == value)
+        {
+          return;
+        }
+
+        Volatile.Write(ref isReadOnly, value);
+      }
+
+      ReadOnlyChanged?.Invoke(this, EventArgs.Empty);
+    }
+  }
 
   /// <summary>Null until the agent sends the root component.</summary>
   public ComponentNode? Root => TryGetComponent(A2UIConstants.RootComponentId, out var root) ? root : null;

@@ -51,11 +51,15 @@ public sealed class ButtonAdapter : ComponentAdapter<ButtonAdapter.ButtonView>
 
     // The visible child text is the inferred name; an explicit @accessibility label overrides it.
     SemanticProperties.SetDescription(view, AccessibilityDecorator.TextOf(child));
+    view.IsReadOnlyBlocked = context.Surface.IsReadOnly && !context.IsViewingAction(BasicProperty.Action);
   }
 
-  /// <summary>A failed check disables the button, as the spec requires.</summary>
+  /// <summary>A failed check disables the button, as the spec requires. So does a read-only surface, unless the action only views.</summary>
   public sealed class ButtonView : Border, IActivatableView, ICheckableView
   {
+    private bool isCheckValid = true;
+    private bool isReadOnlyBlocked;
+
     public ButtonView()
     {
       Padding = new Thickness(BasicTheme.CardPadding, BasicTheme.Spacing + 2);
@@ -68,6 +72,20 @@ public sealed class ButtonAdapter : ComponentAdapter<ButtonAdapter.ButtonView>
 
     public event EventHandler? Activated;
 
+    /// <summary>True on a read-only surface when the action is not a viewing function.</summary>
+    public bool IsReadOnlyBlocked
+    {
+      get => isReadOnlyBlocked;
+      set
+      {
+        isReadOnlyBlocked = value;
+        ApplyEnabled();
+      }
+    }
+
+    /// <summary>True while this button is the trigger of a Modal. Opening a Modal only views, so a read-only surface keeps it usable; its own action still does not run.</summary>
+    public bool OpensModal => Parent is ModalAdapter.ModalView;
+
     public void Activate()
     {
       if (IsEnabled)
@@ -76,10 +94,23 @@ public sealed class ButtonAdapter : ComponentAdapter<ButtonAdapter.ButtonView>
       }
     }
 
+    protected override void OnParentSet()
+    {
+      base.OnParentSet();
+      ApplyEnabled();
+    }
+
     public void ShowChecks(CheckOutcome outcome)
     {
-      IsEnabled = outcome.IsValid;
-      Opacity = outcome.IsValid ? 1 : BasicTheme.DisabledOpacity;
+      isCheckValid = outcome.IsValid;
+      ApplyEnabled();
+    }
+
+    private void ApplyEnabled()
+    {
+      var isEnabled = isCheckValid && (!isReadOnlyBlocked || OpensModal);
+      IsEnabled = isEnabled;
+      Opacity = isEnabled ? 1 : BasicTheme.DisabledOpacity;
     }
   }
 }
@@ -107,7 +138,7 @@ public sealed class CheckBoxAdapter : ComponentAdapter<CheckBoxAdapter.CheckBoxR
   }
 
   /// <summary>The box and caption on one line, and the check message under them.</summary>
-  public sealed class CheckBoxRow : VerticalStackLayout, ICheckableView
+  public sealed class CheckBoxRow : VerticalStackLayout, ICheckableView, IEditableView
   {
     public CheckBoxRow()
     {
@@ -129,6 +160,8 @@ public sealed class CheckBoxAdapter : ComponentAdapter<CheckBoxAdapter.CheckBoxR
     public CheckMessageLabel Message { get; } = new();
 
     public void ShowChecks(CheckOutcome outcome) => Message.Show(outcome);
+
+    public void ShowReadOnly(bool isReadOnly) => InputTransparent = isReadOnly;
   }
 }
 
@@ -174,7 +207,7 @@ public sealed class TextFieldAdapter : ComponentAdapter<TextFieldAdapter.TextFie
     return input;
   }
 
-  public sealed class TextFieldView : VerticalStackLayout, ICheckableView, IAccessibilityTargetView
+  public sealed class TextFieldView : VerticalStackLayout, ICheckableView, IAccessibilityTargetView, IEditableView
   {
     private InputView? input;
     private string? inputVariant;
@@ -198,6 +231,15 @@ public sealed class TextFieldAdapter : ComponentAdapter<TextFieldAdapter.TextFie
     public View AccessibilityTarget => (View?)input ?? this;
 
     public void ShowChecks(CheckOutcome outcome) => Message.Show(outcome);
+
+    /// <summary>A read-only input keeps its text, which can still be selected and copied.</summary>
+    public void ShowReadOnly(bool isReadOnly)
+    {
+      if (input is not null)
+      {
+        input.IsReadOnly = isReadOnly;
+      }
+    }
 
     /// <summary>The input for the variant. A new variant swaps the control.</summary>
     public InputView InputFor(string variant, Func<InputView> create)
@@ -264,7 +306,7 @@ public sealed class SliderAdapter : ComponentAdapter<SliderAdapter.SliderView>
     view.Control.Value = view.Snap(Math.Clamp(context.Number(BasicProperty.Value) ?? minimum, minimum, maximum));
   }
 
-  public sealed class SliderView : VerticalStackLayout, ICheckableView
+  public sealed class SliderView : VerticalStackLayout, ICheckableView, IEditableView
   {
     private double? stepSize;
 
@@ -285,6 +327,8 @@ public sealed class SliderAdapter : ComponentAdapter<SliderAdapter.SliderView>
     public CheckMessageLabel Message { get; } = new();
 
     public void ShowChecks(CheckOutcome outcome) => Message.Show(outcome);
+
+    public void ShowReadOnly(bool isReadOnly) => InputTransparent = isReadOnly;
 
     // MAUI rejects a minimum above the maximum, so the order of the two writes depends on the direction.
     public void SetRange(double minimum, double maximum, double? steps)
@@ -344,7 +388,7 @@ public sealed class DateTimeInputAdapter : ComponentAdapter<DateTimeInputAdapter
     view.ApplyValue(context.String(BasicProperty.Value));
   }
 
-  public sealed class DateTimeInputView : VerticalStackLayout, ICheckableView
+  public sealed class DateTimeInputView : VerticalStackLayout, ICheckableView, IEditableView
   {
     private const string DateFormat = "yyyy-MM-dd";
     private const string TimeFormat = "HH:mm:ss";
@@ -383,6 +427,8 @@ public sealed class DateTimeInputAdapter : ComponentAdapter<DateTimeInputAdapter
     }
 
     public void ShowChecks(CheckOutcome outcome) => Message.Show(outcome);
+
+    public void ShowReadOnly(bool isReadOnly) => InputTransparent = isReadOnly;
 
     public static bool TryParseDate(string? text, out DateTime date) =>
       DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out date);
@@ -481,7 +527,7 @@ public sealed class ChoicePickerAdapter : ComponentAdapter<ChoicePickerAdapter.C
 
   public sealed record ChoiceOption(string Value, string Label);
 
-  public sealed class ChoicePickerView : VerticalStackLayout, ICheckableView
+  public sealed class ChoicePickerView : VerticalStackLayout, ICheckableView, IEditableView
   {
     private readonly string groupName = Guid.NewGuid().ToString("N");
     private readonly HorizontalStackLayout filterRow = new() { Spacing = BasicTheme.Spacing, IsVisible = false };
@@ -514,6 +560,9 @@ public sealed class ChoicePickerAdapter : ComponentAdapter<ChoicePickerAdapter.C
     public CheckMessageLabel Message { get; } = new();
 
     public void ShowChecks(CheckOutcome outcome) => Message.Show(outcome);
+
+    // The filter only narrows what shows, so it stays usable; the options take no input.
+    public void ShowReadOnly(bool isReadOnly) => optionsLayout.InputTransparent = isReadOnly;
 
     public IReadOnlyCollection<string> Selected => selected;
 

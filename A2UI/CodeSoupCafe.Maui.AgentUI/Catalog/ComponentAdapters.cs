@@ -60,6 +60,12 @@ public interface ICheckableView
   void ShowChecks(CheckOutcome outcome);
 }
 
+/// <summary>A view the user can edit. The renderer calls ShowReadOnly after every create and update; a read-only view keeps its value and takes no input.</summary>
+public interface IEditableView
+{
+  void ShowReadOnly(bool isReadOnly);
+}
+
 /// <summary>Component name to adapter, per catalog. A later registration for the same name replaces the earlier one.</summary>
 public interface IComponentAdapterRegistry
 {

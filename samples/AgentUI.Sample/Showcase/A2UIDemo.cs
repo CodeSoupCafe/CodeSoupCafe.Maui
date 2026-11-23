@@ -33,6 +33,7 @@ public sealed class A2UIDemo
   private IDisposable? dataModelSubscription;
   private Surface? watchedSurface;
   private InProcessA2UITransport? transport;
+  private volatile bool isReadOnly;
 
   /// <summary>The agent callback gets every message the renderer sends, so a page can answer it.</summary>
   public A2UIDemo(string surfaceId, string streamFile, Func<RendererToAgentEnvelope, A2UIDemo, Task>? agent = null, IActionGate? actionGate = null, CodeSoupCafeCatalogOptions? catalogOptions = null)
@@ -59,6 +60,20 @@ public sealed class A2UIDemo
   public Label Commits { get; } = new() { FontSize = LogFontSize };
 
   public A2UISession? Session { get; private set; }
+
+  /// <summary>The host's read-only choice. It applies to the surface now and again to each new surface, such as after Restore.</summary>
+  public bool IsReadOnly
+  {
+    get => isReadOnly;
+    set
+    {
+      isReadOnly = value;
+      if (watchedSurface is not null)
+      {
+        watchedSurface.IsReadOnly = value;
+      }
+    }
+  }
 
   /// <summary>The surface's data model now, or null before the surface exists.</summary>
   public JsonObject? DataModelSnapshot => Session?.Processor.Surfaces.TryGet(SurfaceId, out var surface) == true ? surface.DataModel.Snapshot() : null;
@@ -160,8 +175,12 @@ public sealed class A2UIDemo
     _ = session.RunAsync(transport, CancellationToken.None);
   }
 
-  // The processor queue raises this off the UI thread, so the watch moves to the UI thread.
-  private void OnSurfaceCreated(object? sender, Surface surface) => SurfaceView.Dispatcher.Dispatch(() => Watch(surface));
+  // The snapshot does not carry read-only, so the host sets it before the surface gets components; the watch moves to the UI thread.
+  private void OnSurfaceCreated(object? sender, Surface surface)
+  {
+    surface.IsReadOnly = isReadOnly;
+    SurfaceView.Dispatcher.Dispatch(() => Watch(surface));
+  }
 
   private void Watch(Surface surface)
   {
@@ -175,6 +194,9 @@ public sealed class A2UIDemo
     Unwatch();
     watchedSurface = surface;
     surface.ValueCommitted += OnValueCommitted;
+
+    // A switch change while the watch waited for the UI thread still applies.
+    surface.IsReadOnly = isReadOnly;
     ShowDataModel();
   }
 

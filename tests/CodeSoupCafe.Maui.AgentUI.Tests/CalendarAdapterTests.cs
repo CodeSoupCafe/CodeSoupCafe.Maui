@@ -92,6 +92,28 @@ public class CalendarAdapterTests
     action.Context["source"]!.GetValue<string>().Should().Be("agent");
   }
 
+  [Fact]
+  public async Task ReadOnly_TapSelectsNothing_AndRunsNoAction()
+  {
+    await using var host = new Host();
+    await host.ApplyAsync(Create);
+    await host.ApplyAsync(Model("""{"selected": "2026-11-22", "events": [{"id": "a", "title": "Review", "start": "2026-11-22T10:00:00+00:00"}]}"""));
+    await host.ApplyAsync(Calendar);
+    using var renderer = host.Render();
+    var calendar = (CalendarView)renderer.RootView!;
+    var commits = new List<CodeSoupCafe.A2UI.Core.Surfaces.ValueCommittedEventArgs>();
+    host.Surface.ValueCommitted += (_, commit) => commits.Add(commit);
+
+    host.Surface.IsReadOnly = true;
+    calendar.SelectedDate = new DateTime(2026, 11, 23);
+    calendar.Calendar.DayTappedCommand.Execute(new DateTime(2026, 11, 23));
+
+    calendar.SelectedDate.Should().Be(new DateTime(2026, 11, 22));
+    host.Surface.DataModel.Get("/selected")!.GetValue<string>().Should().Be("2026-11-22");
+    commits.Should().BeEmpty();
+    host.Actions.Should().BeEmpty();
+  }
+
   private static string Model(string valueJson) => $$$"""{"version": "1.0", "updateDataModel": {"surfaceId": "s", "path": "/", "value": {{{valueJson}}}}}""";
 
   private sealed class Host : IAsyncDisposable
@@ -131,6 +153,17 @@ public class CalendarAdapterTests
         lock (sync)
         {
           return [.. sent.Where(message => message.Error is not null)];
+        }
+      }
+    }
+
+    public IReadOnlyList<RendererToAgentEnvelope> Actions
+    {
+      get
+      {
+        lock (sync)
+        {
+          return [.. sent.Where(message => message.Action is not null)];
         }
       }
     }

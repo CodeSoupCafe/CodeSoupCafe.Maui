@@ -29,15 +29,29 @@ public sealed class CalendarAdapter : ComponentAdapter<CalendarAdapter.CalendarC
   protected override CalendarComponentView CreateView(ComponentContext context)
   {
     var view = new CalendarComponentView { HeightRequest = LibraryTheme.CalendarHeight };
-    view.EventTapped += (_, calendarEvent) => context.RunAction(BasicProperty.Action, new Dictionary<string, JsonNode?>(StringComparer.Ordinal)
+
+    // On a read-only surface a tap runs no action; the selection goes back to the model value in Write.
+    view.EventTapped += (_, calendarEvent) =>
     {
-      [LibraryProperty.EventId] = JsonValue.Create(calendarEvent.Id),
-      [LibraryProperty.Date] = JsonValue.Create(calendarEvent.Start.ToLocalTime().ToString(DateFormat, CultureInfo.InvariantCulture)),
-    });
-    view.DayTapped += (_, e) => context.RunAction(BasicProperty.Action, new Dictionary<string, JsonNode?>(StringComparer.Ordinal)
+      if (!context.Surface.IsReadOnly)
+      {
+        context.RunAction(BasicProperty.Action, new Dictionary<string, JsonNode?>(StringComparer.Ordinal)
+        {
+          [LibraryProperty.EventId] = JsonValue.Create(calendarEvent.Id),
+          [LibraryProperty.Date] = JsonValue.Create(calendarEvent.Start.ToLocalTime().ToString(DateFormat, CultureInfo.InvariantCulture)),
+        });
+      }
+    };
+    view.DayTapped += (_, e) =>
     {
-      [LibraryProperty.Date] = JsonValue.Create(e.Start.ToString(DateFormat, CultureInfo.InvariantCulture)),
-    });
+      if (!context.Surface.IsReadOnly)
+      {
+        context.RunAction(BasicProperty.Action, new Dictionary<string, JsonNode?>(StringComparer.Ordinal)
+        {
+          [LibraryProperty.Date] = JsonValue.Create(e.Start.ToString(DateFormat, CultureInfo.InvariantCulture)),
+        });
+      }
+    };
     view.PropertyChanged += (_, e) =>
     {
       if (e.PropertyName == nameof(CalendarView.SelectedDate) && context.Node[LibraryProperty.SelectedDate] is not null)

@@ -1,9 +1,11 @@
 namespace CodeSoupCafe.Maui.AgentUI.Catalog;
 
+using System.Globalization;
 using System.Text.Json.Nodes;
 using CodeSoupCafe.A2UI.Core.Binding;
 using CodeSoupCafe.A2UI.Core.Protocol;
 using CodeSoupCafe.Maui.AgentUI.Hosting;
+using CodeSoupCafe.Maui.Infrastructure.Resources;
 using Microsoft.Extensions.Logging;
 
 /// <summary>A view whose accessible element is a child, such as the Entry of a text field.</summary>
@@ -60,6 +62,13 @@ public sealed class AccessibilityDecorator(IComponentAdapter inner, Action<strin
     var attributes = context.Node[A2UIConstants.AccessibilityProperty] as JsonObject;
     var label = context.ResolveString(attributes?[LabelProperty]);
     var hint = context.ResolveString(attributes?[DescriptionProperty]);
+
+    // An editable view on a read-only surface says so after its value; the agent's hint stays in front.
+    if (view is IEditableView && context.Surface.IsReadOnly)
+    {
+      hint = string.IsNullOrWhiteSpace(hint) ? GlobalStrings.ReadOnly : string.Format(CultureInfo.CurrentCulture, GlobalStrings.ReadOnlyWithHintFormat, hint);
+    }
+
     SetApplied(target, SemanticProperties.DescriptionProperty, AppliedLabelProperty, label);
     SetApplied(target, SemanticProperties.HintProperty, AppliedHintProperty, hint);
 

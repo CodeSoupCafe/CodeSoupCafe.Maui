@@ -512,6 +512,221 @@ public class SurfaceRendererTests
   }
 
   [Fact]
+  public async Task ReadOnly_TextField_KeepsItsText_IsReadOnly_AndCommitsNothing()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Data("/name", "\"Ada\""));
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "TextField", "label": "Name", "value": {"@path": "/name"}}]"""));
+    using var renderer = host.Render(SurfaceId);
+    var commits = Commits(host.Surface);
+    var entry = (Entry)((TextFieldAdapter.TextFieldView)renderer.RootView!).Input!;
+
+    host.Surface.IsReadOnly = true;
+    entry.Text = "Bob";
+    entry.SendCompleted();
+
+    entry.IsReadOnly.Should().BeTrue();
+    entry.Text.Should().Be("Ada");
+    host.Surface.DataModel.Get("/name")!.GetValue<string>().Should().Be("Ada");
+    commits.Should().BeEmpty();
+    SemanticProperties.GetHint(entry).Should().Be("Read only");
+  }
+
+  [Fact]
+  public async Task ReadOnly_TwoWayInputs_TakeNoInput_WriteNothing_AndCommitNothing()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Data("/", """{"done": false, "level": 2, "when": "2026-01-02", "picked": ["a"]}"""));
+    await host.ApplyAsync(Components("""
+      [{"id": "root", "component": "Column", "children": ["done", "level", "when", "picked"]},
+       {"id": "done", "component": "CheckBox", "label": "Done", "value": {"@path": "/done"}},
+       {"id": "level", "component": "Slider", "min": 0, "max": 10, "value": {"@path": "/level"}},
+       {"id": "when", "component": "DateTimeInput", "enableDate": true, "value": {"@path": "/when"}},
+       {"id": "picked", "component": "ChoicePicker", "variant": "multipleSelection", "options": [{"label": "A", "value": "a"}, {"label": "B", "value": "b"}], "value": {"@path": "/picked"}}]
+      """));
+    using var renderer = host.Render(SurfaceId);
+    var commits = Commits(host.Surface);
+    var views = renderer.RenderedViews;
+    var checkBox = (CheckBoxAdapter.CheckBoxRow)views["done"];
+    var slider = (SliderAdapter.SliderView)views["level"];
+    var date = (DateTimeInputAdapter.DateTimeInputView)views["when"];
+    var picker = (ChoicePickerAdapter.ChoicePickerView)views["picked"];
+
+    host.Surface.IsReadOnly = true;
+    checkBox.Box.IsChecked = true;
+    slider.Control.Value = 7;
+    date.DateControl.Date = new DateTime(2026, 3, 4);
+    DescendantsOf(picker).OfType<CheckBox>().Last().IsChecked = true;
+
+    commits.Should().BeEmpty();
+    JsonNode.DeepEquals(host.Surface.DataModel.Get("/"), JsonNode.Parse("""{"done": false, "level": 2, "when": "2026-01-02", "picked": ["a"]}""")).Should().BeTrue();
+    checkBox.Box.IsChecked.Should().BeFalse();
+    slider.Control.Value.Should().Be(2);
+    date.DateControl.Date.Should().Be(new DateTime(2026, 1, 2));
+    picker.Selected.Should().Equal("a");
+    new View[] { checkBox, slider, date }.Should().OnlyContain(view => view.InputTransparent);
+    SemanticProperties.GetHint(checkBox).Should().Be("Read only");
+  }
+
+  [Fact]
+  public async Task ReadOnly_Button_IsDisabledAndSendsNoAction()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "Button", "child": "label", "action": {"event": {"name": "submit"}}}, {"id": "label", "component": "Text", "text": "Send"}]"""));
+    using var renderer = host.Render(SurfaceId);
+    var button = (ButtonAdapter.ButtonView)renderer.RootView!;
+
+    host.Surface.IsReadOnly = true;
+    button.Activate();
+
+    button.IsEnabled.Should().BeFalse();
+    host.Sent.Should().BeEmpty();
+  }
+
+  /// <summary>Spec 016: a Modal still opens on a read-only surface, so its trigger button stays usable, but the button's event is not sent.</summary>
+  [Fact]
+  public async Task ReadOnly_ModalTriggerButton_StaysEnabledAndSendsNoEvent()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "Modal", "trigger": "open", "content": "body"}, {"id": "open", "component": "Button", "child": "label", "action": {"event": {"name": "modalOpened"}}}, {"id": "label", "component": "Text", "text": "Details"}, {"id": "body", "component": "Text", "text": "More"}]"""));
+    using var renderer = host.Render(SurfaceId);
+    var modal = (ModalAdapter.ModalView)renderer.RootView!;
+
+    host.Surface.IsReadOnly = true;
+    var trigger = (ButtonAdapter.ButtonView)modal.Content;
+    trigger.Activate();
+
+    trigger.IsEnabled.Should().BeTrue();
+    trigger.Opacity.Should().Be(1);
+    host.Sent.Should().BeEmpty();
+  }
+
+  [Fact]
+  public async Task ReadOnly_ButtonThatIsNoLongerTheModalTrigger_IsDisabledAgain()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "Modal", "trigger": "open", "content": "body"}, {"id": "open", "component": "Button", "child": "label", "action": {"event": {"name": "modalOpened"}}}, {"id": "label", "component": "Text", "text": "Details"}, {"id": "body", "component": "Text", "text": "More"}]"""));
+    using var renderer = host.Render(SurfaceId);
+    var modal = (ModalAdapter.ModalView)renderer.RootView!;
+    var oldTrigger = (ButtonAdapter.ButtonView)modal.Content;
+    host.Surface.IsReadOnly = true;
+
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "Modal", "trigger": "summary", "content": "body"}, {"id": "summary", "component": "Text", "text": "Summary"}]"""));
+
+    modal.Content.Should().NotBeSameAs(oldTrigger);
+    oldTrigger.OpensModal.Should().BeFalse();
+    oldTrigger.IsEnabled.Should().BeFalse();
+  }
+
+  [Fact]
+  public async Task ReadOnly_ModalTriggerButtonWithAFailedCheck_StaysDisabled()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "Modal", "trigger": "open", "content": "body"}, {"id": "open", "component": "Button", "child": "label", "action": {"event": {"name": "modalOpened"}}, "@checks": [{"condition": {"@call": "required", "args": {"value": {"@path": "/name"}}}}]}, {"id": "label", "component": "Text", "text": "Details"}, {"id": "body", "component": "Text", "text": "More"}]"""));
+    using var renderer = host.Render(SurfaceId);
+    var modal = (ModalAdapter.ModalView)renderer.RootView!;
+
+    host.Surface.IsReadOnly = true;
+    var trigger = (ButtonAdapter.ButtonView)modal.Content;
+
+    trigger.OpensModal.Should().BeTrue();
+    trigger.IsEnabled.Should().BeFalse();
+  }
+
+  [Fact]
+  public async Task ReadOnly_ButtonWithAViewingFunction_StaysEnabledAndRuns()
+  {
+    var opener = new RecordingUrlOpener();
+    await using var host = Host.Create(urlOpener: opener);
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "Button", "child": "label", "action": {"functionCall": {"@call": "openUrl", "args": {"url": "https://example.com/source"}}}}, {"id": "label", "component": "Text", "text": "Open"}]"""));
+    using var renderer = host.Render(SurfaceId);
+    var button = (ButtonAdapter.ButtonView)renderer.RootView!;
+
+    host.Surface.IsReadOnly = true;
+    button.Activate();
+
+    button.IsEnabled.Should().BeTrue();
+    opener.Opened.Should().Equal(new Uri("https://example.com/source"));
+  }
+
+  [Fact]
+  public async Task ReadOnly_ButtonWithAnAgentFunction_SendsNothing()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "Button", "child": "label", "action": {"functionCall": {"@call": "bookRoom"}}}, {"id": "label", "component": "Text", "text": "Book"}]"""));
+    using var renderer = host.Render(SurfaceId);
+    var button = (ButtonAdapter.ButtonView)renderer.RootView!;
+
+    host.Surface.IsReadOnly = true;
+    button.Activate();
+
+    button.IsEnabled.Should().BeFalse();
+    host.Sent.Should().BeEmpty();
+  }
+
+  [Fact]
+  public async Task ReadOnly_AgentDataUpdate_StillShows()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "Column", "children": ["done", "name"]}, {"id": "done", "component": "CheckBox", "label": "Done", "value": {"@path": "/done"}}, {"id": "name", "component": "TextField", "value": {"@path": "/name"}}]"""));
+    using var renderer = host.Render(SurfaceId);
+    var commits = Commits(host.Surface);
+    host.Surface.IsReadOnly = true;
+
+    await host.ApplyAsync(Data("/", """{"done": true, "name": "Ada"}"""));
+
+    ((CheckBoxAdapter.CheckBoxRow)renderer.RenderedViews["done"]).Box.IsChecked.Should().BeTrue();
+    ((TextFieldAdapter.TextFieldView)renderer.RenderedViews["name"]).Input!.Text.Should().Be("Ada");
+    commits.Should().BeEmpty();
+  }
+
+  [Fact]
+  public async Task ReadOnlyChange_RendersEveryViewOfTheSurfaceAgain()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "Column", "children": ["done", "go"]}, {"id": "done", "component": "CheckBox", "label": "Done", "value": {"@path": "/done"}}, {"id": "go", "component": "Button", "child": "label", "action": {"event": {"name": "go"}}}, {"id": "label", "component": "Text", "text": "Go"}]"""));
+    using var first = host.Render(SurfaceId);
+    using var second = host.Render(SurfaceId);
+    SurfaceRenderer[] renderers = [first, second];
+
+    host.Surface.IsReadOnly = true;
+    var readOnlyViews = renderers.Select(renderer => (renderer.RenderedViews["done"].InputTransparent, renderer.RenderedViews["go"].IsEnabled)).ToArray();
+    host.Surface.IsReadOnly = false;
+
+    readOnlyViews.Should().Equal((true, false), (true, false));
+    renderers.Should().OnlyContain(renderer => !renderer.RenderedViews["done"].InputTransparent && renderer.RenderedViews["go"].IsEnabled);
+    SemanticProperties.GetHint(first.RenderedViews["done"]).Should().BeNull();
+  }
+
+  [Fact]
+  public async Task ReadOnly_EditAfterUnlock_CommitsAgain()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "CheckBox", "label": "Done", "value": {"@path": "/done"}}]"""));
+    using var renderer = host.Render(SurfaceId);
+    var commits = Commits(host.Surface);
+    var row = (CheckBoxAdapter.CheckBoxRow)renderer.RootView!;
+
+    host.Surface.IsReadOnly = true;
+    row.Box.IsChecked = true;
+    host.Surface.IsReadOnly = false;
+    row.Box.IsChecked = true;
+
+    commits.Should().ContainSingle().Which.Value!.GetValue<bool>().Should().BeTrue();
+  }
+
+  [Fact]
   public async Task UnknownComponent_IsAPlaceholderAndOneError()
   {
     await using var host = Host.Create();
@@ -638,6 +853,9 @@ public class SurfaceRendererTests
 
   private static string TextOf(Label label) => string.Concat(label.FormattedText?.Spans.Select(span => span.Text) ?? [label.Text]);
 
+  private static IEnumerable<IVisualTreeElement> DescendantsOf(IVisualTreeElement element) =>
+    element.GetVisualChildren().SelectMany(child => DescendantsOf(child).Prepend(child));
+
   private static JsonlReplayA2UITransport ReplayOf(IEnumerable<string> lines)
   {
     var bytes = Encoding.UTF8.GetBytes(string.Join('\n', lines));
@@ -674,6 +892,13 @@ public class SurfaceRendererTests
     protected override Label CreateView(ComponentContext context) => new();
 
     protected override void UpdateView(Label view, ComponentContext context) => view.Text = context.String("title");
+  }
+
+  private sealed class RecordingUrlOpener : IUrlOpener
+  {
+    public List<Uri> Opened { get; } = [];
+
+    public void Open(Uri url) => Opened.Add(url);
   }
 
   private sealed class ScriptedGate(bool allow) : IActionGate
@@ -723,11 +948,11 @@ public class SurfaceRendererTests
 
   private sealed class Host : IAsyncDisposable
   {
-    private Host(Action<IComponentAdapterRegistry>? configure, IActionGate? actionGate, Action<string>? announce)
+    private Host(Action<IComponentAdapterRegistry>? configure, IActionGate? actionGate, Action<string>? announce, IUrlOpener? urlOpener)
     {
       var registry = new ComponentAdapterRegistry(announce).AddBasicCatalog();
       configure?.Invoke(registry);
-      Processor = new A2UIProcessor(FunctionRegistry.CreateBasic());
+      Processor = new A2UIProcessor(FunctionRegistry.CreateBasic(urlOpener));
       Session = new A2UISession(Processor, registry, actionGate: actionGate);
       Session.MessageSent += (_, message) =>
       {
@@ -746,8 +971,8 @@ public class SurfaceRendererTests
 
     public CodeSoupCafe.A2UI.Core.Surfaces.Surface Surface => Processor.Surfaces.TryGet(SurfaceId, out var surface) ? surface : throw new InvalidOperationException("No surface yet.");
 
-    public static Host Create(Action<IComponentAdapterRegistry>? configure = null, IActionGate? actionGate = null, Action<string>? announce = null) =>
-      new(configure, actionGate, announce);
+    public static Host Create(Action<IComponentAdapterRegistry>? configure = null, IActionGate? actionGate = null, Action<string>? announce = null, IUrlOpener? urlOpener = null) =>
+      new(configure, actionGate, announce, urlOpener);
 
     public Task ApplyAsync(string json) => Session.ApplyAsync(AgentToRendererEnvelope.Parse(json));
 

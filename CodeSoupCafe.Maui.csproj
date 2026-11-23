@@ -38,6 +38,8 @@
 	<ItemGroup>
 		<!-- 10.0.130 matches Microsoft.Maui.Graphics.Skia 10.0.130 (spec 012). -->
 		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
+		<!-- Not used here. ReactiveUI.Maui pulls it in at 10.0.110; two versions clash in an app's Windows .pri. -->
+		<PackageReference Include="Microsoft.Maui.Controls.Compatibility" Version="10.0.130" />
 		<PackageReference Include="CommunityToolkit.Maui" Version="16.0.0" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
 		<!-- No System.Reactive: its System.ObservableExtensions clashes with ReactiveUI.Primitives in apps. -->

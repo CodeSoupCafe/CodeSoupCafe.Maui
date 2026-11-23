@@ -43,6 +43,21 @@ public class GlobalStrings
 	public static string AlreadyPurchased => ResourceManager.GetString("AlreadyPurchased", Culture);
 	
 	/// <summary>
+	/// Looks up a localized string similar to No events.
+	/// </summary>
+	public static string CalendarNoEvents => ResourceManager.GetString("CalendarNoEvents", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to To scan a QR code, allow camera access in Settings..
+	/// </summary>
+	public static string CameraPermissionMessage => ResourceManager.GetString("CameraPermissionMessage", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Camera access needed.
+	/// </summary>
+	public static string CameraPermissionTitle => ResourceManager.GetString("CameraPermissionTitle", Culture);
+	
+	/// <summary>
 	/// Looks up a localized string similar to Cancel.
 	/// </summary>
 	public static string Cancel => ResourceManager.GetString("Cancel", Culture);
@@ -78,6 +93,46 @@ public class GlobalStrings
 	public static string Okay => ResourceManager.GetString("Okay", Culture);
 	
 	/// <summary>
+	/// Looks up a localized string similar to Open Settings.
+	/// </summary>
+	public static string OpenSettings => ResourceManager.GetString("OpenSettings", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to QR code to scan with another phone.
+	/// </summary>
+	public static string QrCodeImageDescription => ResourceManager.GetString("QrCodeImageDescription", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Point the camera at a QR code.
+	/// </summary>
+	public static string QrScannerInstruction => ResourceManager.GetString("QrScannerInstruction", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Read only.
+	/// </summary>
+	public static string ReadOnly => ResourceManager.GetString("ReadOnly", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to {0}, read only.
+	/// </summary>
+	public static string ReadOnlyWithHintFormat => ResourceManager.GetString("ReadOnlyWithHintFormat", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Share as file.
+	/// </summary>
+	public static string ShareAsFile => ResourceManager.GetString("ShareAsFile", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Share QR code.
+	/// </summary>
+	public static string ShareQrCode => ResourceManager.GetString("ShareQrCode", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to This is too large for a QR code. Share it as a file..
+	/// </summary>
+	public static string ShareTooLargeForQr => ResourceManager.GetString("ShareTooLargeForQr", Culture);
+	
+	/// <summary>
 	/// Looks up a localized string similar to Field cannot be empty.
 	/// </summary>
 	public static string ValidationCannotBeEmpty => ResourceManager.GetString("ValidationCannotBeEmpty", Culture);
@@ -96,46 +151,4 @@ public class GlobalStrings
 	/// Looks up a localized string similar to Warning.
 	/// </summary>
 	public static string Warning => ResourceManager.GetString("Warning", Culture);
-	
-	/// <summary>
-	/// Looks up a localized string similar to Share QR code.
-	/// </summary>
-	public static string ShareQrCode => ResourceManager.GetString("ShareQrCode", Culture);
-
-	public static string CalendarNoEvents => ResourceManager.GetString("CalendarNoEvents", Culture);
-	
-	/// <summary>
-	/// Looks up a localized string similar to Share as file.
-	/// </summary>
-	public static string ShareAsFile => ResourceManager.GetString("ShareAsFile", Culture);
-	
-	/// <summary>
-	/// Looks up a localized string similar to This is too large for a QR code. Share it as a file..
-	/// </summary>
-	public static string ShareTooLargeForQr => ResourceManager.GetString("ShareTooLargeForQr", Culture);
-	
-	/// <summary>
-	/// Looks up a localized string similar to Point the camera at a QR code.
-	/// </summary>
-	public static string QrScannerInstruction => ResourceManager.GetString("QrScannerInstruction", Culture);
-	
-	/// <summary>
-	/// Looks up a localized string similar to Camera access needed.
-	/// </summary>
-	public static string CameraPermissionTitle => ResourceManager.GetString("CameraPermissionTitle", Culture);
-	
-	/// <summary>
-	/// Looks up a localized string similar to To scan a QR code, allow camera access in Settings..
-	/// </summary>
-	public static string CameraPermissionMessage => ResourceManager.GetString("CameraPermissionMessage", Culture);
-	
-	/// <summary>
-	/// Looks up a localized string similar to Open Settings.
-	/// </summary>
-	public static string OpenSettings => ResourceManager.GetString("OpenSettings", Culture);
-	
-	/// <summary>
-	/// Looks up a localized string similar to QR code to scan with another phone.
-	/// </summary>
-	public static string QrCodeImageDescription => ResourceManager.GetString("QrCodeImageDescription", Culture);
 }

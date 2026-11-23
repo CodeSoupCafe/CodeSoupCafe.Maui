@@ -15,7 +15,10 @@ public abstract class A2UIStreamPage : ShowcasePage
     : base(title)
   {
     Demo = demo;
-    tools = Wrap(Action(SampleStrings.RestoreButton, () => _ = demo.RestoreAsync()), Action(SampleStrings.RestartButton, () => _ = StartAsync()));
+    tools = Wrap(
+      Toggle(SampleStrings.ReadOnlySwitch, demo.IsReadOnly, isOn => demo.IsReadOnly = isOn),
+      Action(SampleStrings.RestoreButton, () => _ = demo.RestoreAsync()),
+      Action(SampleStrings.RestartButton, () => _ = StartAsync()));
     var sections = new List<View>
     {
       new Label { Text = description, FontSize = 13 },

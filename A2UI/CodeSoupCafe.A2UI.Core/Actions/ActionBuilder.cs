@@ -71,6 +71,17 @@ public sealed class ActionBuilder(DynamicValueResolver resolver, TimeProvider ti
     throw new A2UIProtocolException(A2UIErrorCodes.ValidationFailed, $"The action of '{sourceComponentId}' has neither event nor functionCall.");
   }
 
+  /// <summary>True when the action only views: a functionCall to a function its catalog registered as viewing, such as openUrl. An event is never viewing.</summary>
+  public bool IsViewing(Surface surface, JsonObject action)
+  {
+    ArgumentNullException.ThrowIfNull(surface);
+    ArgumentNullException.ThrowIfNull(action);
+    return action[FunctionCallProperty] is JsonObject functionCall
+      && functionCall[A2UIConstants.CallDirective] is JsonValue nameValue
+      && nameValue.TryGetValue<string>(out var name)
+      && resolver.Functions.IsViewing(DynamicValueResolver.ToText(functionCall[CatalogIdProperty]) ?? surface.CatalogId, name);
+  }
+
   /// <summary>Runs a prepared local function call with user activation.</summary>
   public JsonNode? RunLocal(LocalFunctionCall call)
   {

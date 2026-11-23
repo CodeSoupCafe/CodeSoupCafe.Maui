@@ -333,6 +333,7 @@ public sealed class ModalAdapter : ComponentAdapter<ModalAdapter.ModalView>
         hookedTrigger = activatable;
       }
 
+
       ViewPlacement.SetContent(this, trigger);
     }
 

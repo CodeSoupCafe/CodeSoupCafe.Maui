@@ -39,6 +39,9 @@ public interface IFunctionRegistry
 {
   bool TryGet(string catalogId, string name, out IRendererFunction function);
 
+  /// <summary>True when the registration marks the function as viewing: it only shows something, so it runs on a read-only surface.</summary>
+  bool IsViewing(string catalogId, string name);
+
   /// <summary>Every registration, for the catalog schema and the capabilities payload.</summary>
   IReadOnlyList<(string CatalogId, IRendererFunction Function)> Registered { get; }
 }
@@ -46,16 +49,17 @@ public interface IFunctionRegistry
 /// <summary>Functions by catalog id and name. A later registration replaces an earlier one.</summary>
 public sealed class FunctionRegistry : IFunctionRegistry
 {
-  private readonly Dictionary<(string CatalogId, string Name), IRendererFunction> functions = [];
+  private readonly Dictionary<(string CatalogId, string Name), (IRendererFunction Function, bool IsViewing)> functions = [];
   private readonly object sync = new();
 
   /// <summary>A registry with the basic catalog functions in the basic catalog. Without an opener, openUrl fails with EXECUTION_ERROR.</summary>
   public static FunctionRegistry CreateBasic(IUrlOpener? urlOpener = null) =>
     new FunctionRegistry().AddBasicFunctions(Protocol.A2UIConstants.BasicCatalogId, urlOpener);
 
-  /// <summary>A catalog that extends the basic catalog calls this with its own id.</summary>
+  /// <summary>A catalog that extends the basic catalog calls this with its own id. openUrl is the one viewing function.</summary>
   public FunctionRegistry AddBasicFunctions(string catalogId, IUrlOpener? urlOpener = null)
   {
+    var openUrl = new OpenUrlFunction(urlOpener);
     IRendererFunction[] basic =
     [
       new RequiredFunction(),
@@ -68,7 +72,7 @@ public sealed class FunctionRegistry : IFunctionRegistry
       new FormatCurrencyFunction(),
       new FormatDateFunction(),
       new PluralizeFunction(),
-      new OpenUrlFunction(urlOpener),
+      openUrl,
       new AndFunction(),
       new OrFunction(),
       new NotFunction(),
@@ -76,19 +80,20 @@ public sealed class FunctionRegistry : IFunctionRegistry
 
     foreach (var function in basic)
     {
-      Register(catalogId, function);
+      Register(catalogId, function, isViewing: ReferenceEquals(function, openUrl));
     }
 
     return this;
   }
 
-  public FunctionRegistry Register(string catalogId, IRendererFunction function)
+  /// <summary>A viewing function only shows something, such as a page or a zoom, so it still runs from a read-only surface.</summary>
+  public FunctionRegistry Register(string catalogId, IRendererFunction function, bool isViewing = false)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(catalogId);
     ArgumentNullException.ThrowIfNull(function);
     lock (sync)
     {
-      functions[(catalogId, function.Name)] = function;
+      functions[(catalogId, function.Name)] = (function, isViewing);
     }
 
     return this;
@@ -98,7 +103,17 @@ public sealed class FunctionRegistry : IFunctionRegistry
   {
     lock (sync)
     {
-      return functions.TryGetValue((catalogId, name), out function!);
+      var found = functions.TryGetValue((catalogId, name), out var registration);
+      function = registration.Function;
+      return found;
+    }
+  }
+
+  public bool IsViewing(string catalogId, string name)
+  {
+    lock (sync)
+    {
+      return functions.TryGetValue((catalogId, name), out var registration) && registration.IsViewing;
     }
   }
 
@@ -108,7 +123,7 @@ public sealed class FunctionRegistry : IFunctionRegistry
     {
       lock (sync)
       {
-        return functions.Select(entry => (entry.Key.CatalogId, entry.Value)).ToArray();
+        return functions.Select(entry => (entry.Key.CatalogId, entry.Value.Function)).ToArray();
       }
     }
   }

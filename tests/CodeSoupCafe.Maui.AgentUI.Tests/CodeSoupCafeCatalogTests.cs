@@ -178,6 +178,51 @@ public class CodeSoupCafeCatalogTests
   }
 
   [Fact]
+  public async Task ReadOnly_VectorCanvas_PansAndZoomsWithoutWriting_AndATapSelectsNothing()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Model("/canvas", $$"""{"svg": "{{Shapes}}", "selection": "box"}"""));
+    await host.ApplyAsync(Components(Canvas()));
+    using var renderer = host.Render();
+    var canvas = (VectorCanvasAdapter.CanvasView)renderer.RootView!;
+    var commits = new List<CodeSoupCafe.A2UI.Core.Surfaces.ValueCommittedEventArgs>();
+    host.Surface.ValueCommitted += (_, commit) => commits.Add(commit);
+
+    host.Surface.IsReadOnly = true;
+    canvas.Viewport.Apply(new VectorViewportState(3, 40, 60, 0));
+    canvas.SelectedElementId = "circle";
+    var readOnlyGestures = canvas.Gestures!.Select(gesture => gesture.GetType()).ToArray();
+    host.Surface.IsReadOnly = false;
+
+    canvas.Viewport.State.Should().Be(new VectorViewportState(3, 40, 60, 0));
+    host.Surface.DataModel.Get("/canvas/viewport").Should().BeNull();
+    canvas.SelectedElementId.Should().Be("box");
+    host.Surface.DataModel.Get("/canvas/selection")!.GetValue<string>().Should().Be("box");
+    commits.Should().BeEmpty();
+    readOnlyGestures.Should().NotContain(typeof(TapSelectGesture)).And.Contain(typeof(PanGesture)).And.Contain(typeof(PinchZoomGesture));
+    canvas.Gestures.Should().BeNull();
+  }
+
+  [Fact]
+  public async Task ReadOnly_AppAdapter_EventActionIsNotSent()
+  {
+    ComponentContext? captured = null;
+    await using var host = Host.Create(configure: registry => registry.Register(A2UIConstants.BasicCatalogId, new CapturingAdapter(context => captured = context)));
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "Capture", "value": {"@path": "/value"}, "action": {"event": {"name": "tapped"}}}]"""));
+    using var renderer = host.Render();
+    host.Surface.IsReadOnly = true;
+
+    captured!.RunAction(BasicProperty.Action);
+    captured.Write(BasicProperty.Value, JsonValue.Create("typed"));
+    captured.Commit(BasicProperty.Value);
+
+    host.Sent.Should().BeEmpty();
+    host.Surface.DataModel.Get("/value").Should().BeNull();
+  }
+
+  [Fact]
   public async Task ZoomToFit_FromTheAgent_FitsTheCanvasAndAnswersTrue()
   {
     await using var host = Host.Create();
