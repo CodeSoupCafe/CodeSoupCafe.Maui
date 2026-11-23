@@ -13,6 +13,12 @@ public class NavigationMenu : ContentView
     typeof(NavigationMenu),
     propertyChanged: (bindable, _, value) => ((NavigationMenu)bindable).OnItemsChanged((IEnumerable<NavigationLink>?)value));
 
+  public static readonly BindableProperty StripTrailingItemsProperty = BindableProperty.Create(
+    nameof(StripTrailingItems),
+    typeof(IEnumerable<NavigationLink>),
+    typeof(NavigationMenu),
+    propertyChanged: (bindable, _, value) => ((NavigationMenu)bindable).strip.TrailingItems = (IEnumerable<NavigationLink>?)value);
+
   public static readonly BindableProperty SelectedItemProperty = BindableProperty.Create(
     nameof(SelectedItem),
     typeof(NavigationLink),
@@ -155,6 +161,13 @@ public class NavigationMenu : ContentView
   {
     get => (IEnumerable<NavigationLink>?)GetValue(ItemsProperty);
     set => SetValue(ItemsProperty, value);
+  }
+
+  /// <summary>Links at the end of the strip only, such as header shortcuts that the header hides while content shows. The list never shows them.</summary>
+  public IEnumerable<NavigationLink>? StripTrailingItems
+  {
+    get => (IEnumerable<NavigationLink>?)GetValue(StripTrailingItemsProperty);
+    set => SetValue(StripTrailingItemsProperty, value);
   }
 
   /// <summary>The link whose content shows. Null shows the header and the full list.</summary>

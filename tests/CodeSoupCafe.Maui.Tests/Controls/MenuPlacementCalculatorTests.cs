@@ -8,43 +8,63 @@ public class MenuPlacementCalculatorTests
   private static readonly Size Menu = new(200, 150);
 
   [Fact]
-  public void BesideAnchor_FitsRight_MenuTopLeftMeetsAnchorTopRight()
+  public void BelowAnchor_FitsBelow_OpensUnderTheAnchorWithRightEdgesLinedUp()
   {
-    var anchor = new Rect(0, 100, 80, 60);
+    var anchor = new Rect(300, 100, 80, 40);
 
-    var topLeft = MenuPlacementCalculator.BesideAnchor(anchor, Menu, new Size(400, 800));
+    var topLeft = MenuPlacementCalculator.BelowAnchor(anchor, Menu, new Size(400, 800));
 
-    topLeft.Should().Be(new Point(80, 100));
+    topLeft.Should().Be(new Point(380 - 200, 140 + Gap));
   }
 
   [Fact]
-  public void BesideAnchor_NoRoomRight_MovesToTheAnchorsLeftSide()
+  public void BelowAnchor_AnchorAtTheRightEdge_MenuStaysInsideTheRightEdge()
   {
-    var anchor = new Rect(300, 100, 40, 40);
+    var anchor = new Rect(360, 100, 40, 40);
 
-    var topLeft = MenuPlacementCalculator.BesideAnchor(anchor, Menu, new Size(400, 800));
+    var topLeft = MenuPlacementCalculator.BelowAnchor(anchor, Menu, new Size(400, 800));
 
-    topLeft.Should().Be(new Point(300 - 200, 100));
+    topLeft.X.Should().Be(400 - 200);
+    (topLeft.X + Menu.Width).Should().BeLessThanOrEqualTo(400);
   }
 
   [Fact]
-  public void BesideAnchor_NoRoomBelow_BottomLinesUpWithTheAnchorBottom()
+  public void BelowAnchor_AnchorAtTheLeftEdge_MenuStaysInsideTheLeftEdge()
   {
-    var anchor = new Rect(0, 700, 80, 60);
+    var anchor = new Rect(0, 100, 40, 40);
 
-    var topLeft = MenuPlacementCalculator.BesideAnchor(anchor, Menu, new Size(400, 800));
+    var topLeft = MenuPlacementCalculator.BelowAnchor(anchor, Menu, new Size(400, 800));
 
-    topLeft.Should().Be(new Point(80, 760 - 150));
+    topLeft.X.Should().Be(0);
   }
 
   [Fact]
-  public void BesideAnchor_AnchorInTheBottomRightCorner_MenuBottomRightMeetsAnchorBottomLeft()
+  public void BelowAnchor_NoRoomBelow_OpensAboveTheAnchorInsideTheBottomEdge()
   {
-    var anchor = new Rect(360, 760, 40, 40);
+    var anchor = new Rect(360, 700, 40, 40);
 
-    var topLeft = MenuPlacementCalculator.BesideAnchor(anchor, Menu, new Size(400, 800));
+    var topLeft = MenuPlacementCalculator.BelowAnchor(anchor, Menu, new Size(400, 800));
 
-    topLeft.Should().Be(new Point(360 - 200, 800 - 150));
+    topLeft.Y.Should().Be(700 - Gap - 150);
+    (topLeft.Y + Menu.Height).Should().BeLessThanOrEqualTo(800);
+  }
+
+  [Fact]
+  public void BelowAnchor_AnchorStartsAboveTheViewport_OpensUnderItsVisiblePart()
+  {
+    var anchor = new Rect(300, -500, 40, 1000);
+
+    var topLeft = MenuPlacementCalculator.BelowAnchor(anchor, Menu, new Size(400, 800));
+
+    topLeft.Y.Should().Be(500 + Gap);
+  }
+
+  [Fact]
+  public void BelowAnchor_MenuWiderThanTheRoot_PinsToTheLeftEdge()
+  {
+    var topLeft = MenuPlacementCalculator.BelowAnchor(new Rect(100, 100, 40, 40), Menu, new Size(150, 800));
+
+    topLeft.X.Should().Be(0);
   }
 
   [Fact]
@@ -71,14 +91,13 @@ public class MenuPlacementCalculatorTests
   }
 
   [Fact]
-  public void BesideAnchor_RootShrinksAfterRotation_MenuStaysInsideAndBesideTheAnchor()
+  public void BelowAnchor_RootShrinksAfterRotation_MenuStaysInsideTheRoot()
   {
-    var portrait = MenuPlacementCalculator.BesideAnchor(new Rect(300, 600, 40, 40), Menu, new Size(400, 800));
-    var landscape = MenuPlacementCalculator.BesideAnchor(new Rect(700, 300, 40, 40), Menu, new Size(800, 400));
+    var portrait = MenuPlacementCalculator.BelowAnchor(new Rect(360, 600, 40, 40), Menu, new Size(400, 800));
+    var landscape = MenuPlacementCalculator.BelowAnchor(new Rect(760, 300, 40, 40), Menu, new Size(800, 400));
 
-    portrait.Should().Be(new Point(100, 600));
-    landscape.Should().Be(new Point(500, 340 - 150));
-    (landscape.X + 200).Should().BeLessThanOrEqualTo(700, "the menu sits beside the anchor and does not cover it");
+    portrait.Should().Be(new Point(200, 640 + Gap));
+    landscape.Should().Be(new Point(600, 300 - Gap - 150));
   }
 
   [Fact]

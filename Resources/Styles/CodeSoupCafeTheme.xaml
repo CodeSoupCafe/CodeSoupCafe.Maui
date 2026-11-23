@@ -63,6 +63,13 @@
     <Setter Property="Padding" Value="0"/>
   </Style>
 
+  <!-- A popover menu row: no border; the rows touch. -->
+  <Style x:Key="CscActionMenuItemStyle" TargetType="controls:NavigationMenuItem">
+    <Setter Property="BackgroundColor" Value="Transparent"/>
+    <Setter Property="StrokeThickness" Value="0"/>
+    <Setter Property="Padding" Value="0"/>
+  </Style>
+
   <Style x:Key="CscMenuItemSelectedStyle" TargetType="controls:NavigationMenuItem" BasedOn="{StaticResource CscMenuItemStyle}">
     <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CscMenuItemSelectedLight}, Dark={StaticResource CscMenuItemSelectedDark}}"/>
     <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource CscMenuItemSelectedStrokeLight}, Dark={StaticResource CscMenuItemSelectedStrokeDark}}"/>

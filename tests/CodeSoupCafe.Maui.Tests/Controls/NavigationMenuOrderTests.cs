@@ -76,6 +76,34 @@ public class NavigationMenuOrderTests
   }
 
   [Fact]
+  public void Strip_PutsTheTrailingLinksAfterThePinnedOrder()
+  {
+    var voice = Page("Voice");
+    var about = Page("About", isPinned: true, pinOrder: 1);
+    var device = new NavigationLink { Title = "Device" };
+    var models = new NavigationLink { Title = "Models" };
+
+    NavigationMenuStrip.LinksFor([voice, about], [device, models]).Should().Equal(about, voice, device, models);
+  }
+
+  [Fact]
+  public void Strip_WithNoTrailingLinks_ShowsOnlyTheItems()
+  {
+    var voice = Page("Voice");
+
+    NavigationMenuStrip.LinksFor([voice], null).Should().Equal(voice);
+  }
+
+  [Fact]
+  public void Swipe_SkipsTheTrailingShortcuts()
+  {
+    var voice = Page("Voice");
+    var device = new NavigationLink { Title = "Device" };
+
+    NavigationMenu.NeighborWithContent(NavigationMenuStrip.LinksFor([voice], [device]), voice, 1).Should().BeSameAs(voice);
+  }
+
+  [Fact]
   public void WithParameter_KeepsThePin()
   {
     var about = Page("About", isPinned: true, pinOrder: 3);

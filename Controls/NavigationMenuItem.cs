@@ -48,6 +48,13 @@ public class NavigationMenuItem : Border
     false,
     propertyChanged: (bindable, _, _) => ((NavigationMenuItem)bindable).ApplyStyle());
 
+  public static readonly BindableProperty ItemStyleKeyProperty = BindableProperty.Create(
+    nameof(ItemStyleKey),
+    typeof(string),
+    typeof(NavigationMenuItem),
+    StyleKey,
+    propertyChanged: (bindable, _, _) => ((NavigationMenuItem)bindable).ApplyStyle());
+
   public static readonly BindableProperty CanPinProperty = BindableProperty.Create(
     nameof(CanPin),
     typeof(bool),
@@ -117,6 +124,13 @@ public class NavigationMenuItem : Border
   {
     get => (bool)GetValue(IsSelectedProperty);
     set => SetValue(IsSelectedProperty, value);
+  }
+
+  /// <summary>The style key of an unselected item. A popover menu uses one with no border.</summary>
+  public string ItemStyleKey
+  {
+    get => (string)GetValue(ItemStyleKeyProperty);
+    set => SetValue(ItemStyleKeyProperty, value);
   }
 
   /// <summary>True shows the pin on a Row or Card. Compact never shows it.</summary>
@@ -218,7 +232,7 @@ public class NavigationMenuItem : Border
     link.Run();
   }
 
-  private void ApplyStyle() => this.SetDynamicResource(StyleProperty, IsSelected ? SelectedStyleKey : StyleKey);
+  private void ApplyStyle() => this.SetDynamicResource(StyleProperty, IsSelected ? SelectedStyleKey : ItemStyleKey);
 
   // One build per change: the icon kind, the size, and the title all come from the link and the size.
   private void Build()

@@ -21,6 +21,7 @@ public partial class ActionMenuOverlay : Grid
   private object? anchorBindingContext;
   private MenuPlacement placement;
   private Point positionInAnchor;
+  private NavigationMenuItem? rowAwaitingLayout;
 
   public ActionMenuOverlay()
   {
@@ -75,33 +76,36 @@ public partial class ActionMenuOverlay : Grid
 
     var anchorInRoot = AnchorBoundsInRoot(anchor);
     var pointInAnchor = new Point(touchInRoot.X - anchorInRoot.X, touchInRoot.Y - anchorInRoot.Y);
-    Show(anchor, MenuPlacement.TouchPoint, pointInAnchor, items, context);
+    Show(anchor, MenuPlacement.TouchPoint, pointInAnchor, items, context, showsBackdrop: true);
   }
 
-  /// <summary>Opens at a position that the anchor reports in its own units, such as under the start of a text selection.</summary>
+  /// <summary>Opens at a position that the anchor reports in its own units, such as under the start of a text selection. There is no backdrop: the page still scrolls, and the native selection closes the menu when it ends.</summary>
   public void Open(Point positionInAnchor, VisualElement anchor, IReadOnlyList<NavigationLink> items, object? context = null)
   {
     ArgumentNullException.ThrowIfNull(anchor);
-    Show(anchor, MenuPlacement.TouchPoint, positionInAnchor, items, context);
+    Show(anchor, MenuPlacement.TouchPoint, positionInAnchor, items, context, showsBackdrop: false);
   }
 
-  /// <summary>Opens next to the anchor, top edges lined up, and moves to its other side at the screen edges, so it never covers it. For a button, which has no tap position.</summary>
+  /// <summary>Opens under the anchor, or above it when the menu does not fit below; the right edges line up. For a button, which has no tap position.</summary>
   public void Open(VisualElement anchor, IReadOnlyList<NavigationLink> items, object? context = null)
   {
     ArgumentNullException.ThrowIfNull(anchor);
-    Show(anchor, MenuPlacement.AnchorEdge, Point.Zero, items, context);
+    Show(anchor, MenuPlacement.AnchorEdge, Point.Zero, items, context, showsBackdrop: true);
   }
 
-  /// <summary>Opens a short text in place of the rows, next to the anchor like a button menu. For an info button.</summary>
+  /// <summary>Opens a short text in place of the rows, under the anchor like a button menu. For an info button.</summary>
   public void OpenMessage(VisualElement anchor, string text, object? context = null)
   {
     ArgumentNullException.ThrowIfNull(anchor);
     ArgumentException.ThrowIfNullOrWhiteSpace(text);
     SetMessage(text, context);
+    ShowBackdrop(true);
     Anchor(anchor, MenuPlacement.AnchorEdge, Point.Zero);
   }
 
-  public void Close()
+  public void Close() => Close(null);
+
+  private void Close(NavigationLink? ranItem)
   {
     if (!IsVisible)
     {
@@ -110,11 +114,12 @@ public partial class ActionMenuOverlay : Grid
 
     IsVisible = false;
     StopWatchingRoot();
+    StopAwaitingRowLayout();
     anchorReference = null;
     anchorBindingContext = null;
     var context = Context;
     Context = null;
-    Closed?.Invoke(this, new ActionMenuClosedEventArgs(context));
+    Closed?.Invoke(this, new ActionMenuClosedEventArgs(context, ranItem));
   }
 
   // The parent grid the overlay fills; its size and position are valid while the overlay is collapsed.
@@ -123,10 +128,18 @@ public partial class ActionMenuOverlay : Grid
   private bool IsLaidOut => Root.Width > 0 && Root.Height > 0;
 
   // Keeps what the menu was opened with, so a resize can run the same placement again.
-  private void Show(VisualElement anchor, MenuPlacement menuPlacement, Point pointInAnchor, IReadOnlyList<NavigationLink> items, object? context)
+  private void Show(VisualElement anchor, MenuPlacement menuPlacement, Point pointInAnchor, IReadOnlyList<NavigationLink> items, object? context, bool showsBackdrop)
   {
     SetMenu(items, context);
+    ShowBackdrop(showsBackdrop);
     Anchor(anchor, menuPlacement, pointInAnchor);
+  }
+
+  // Without the backdrop, only the menu takes touches; the rest reach the page behind.
+  private void ShowBackdrop(bool shows)
+  {
+    backdrop.IsVisible = shows;
+    InputTransparent = !shows;
   }
 
   private void Anchor(VisualElement anchor, MenuPlacement menuPlacement, Point pointInAnchor)
@@ -184,9 +197,64 @@ public partial class ActionMenuOverlay : Grid
     var anchorInRoot = AnchorBoundsInRoot(anchor);
     var topLeft = placement == MenuPlacement.TouchPoint
       ? MenuPlacementCalculator.AtTouch(new Point(anchorInRoot.X + positionInAnchor.X, anchorInRoot.Y + positionInAnchor.Y), menuSize, rootSize)
-      : MenuPlacementCalculator.BesideAnchor(anchorInRoot, menuSize, rootSize);
+      : MenuPlacementCalculator.BelowAnchor(anchorInRoot, menuSize, rootSize);
     menu.Margin = new Thickness(topLeft.X, topLeft.Y, 0, 0);
     IsVisible = true;
+    if (rows.IsVisible && LaidOutRowsHeight() is null)
+    {
+      PlaceAgainWhenRowsLayOut();
+    }
+  }
+
+  // New rows have no size until their first layout pass, so the menu is placed again with their real heights.
+  private void PlaceAgainWhenRowsLayOut()
+  {
+    StopAwaitingRowLayout();
+    if (Items is not { Count: > 0 } links || rows.ViewFor(links[^1]) is not { } row)
+    {
+      return;
+    }
+
+    rowAwaitingLayout = row;
+    row.SizeChanged += OnAwaitedRowSizeChanged;
+  }
+
+  private void OnAwaitedRowSizeChanged(object? sender, EventArgs e)
+  {
+    StopAwaitingRowLayout();
+    Dispatcher.Dispatch(() =>
+    {
+      if (IsOpen)
+      {
+        Place();
+      }
+    });
+  }
+
+  private void StopAwaitingRowLayout()
+  {
+    if (rowAwaitingLayout is not null)
+    {
+      rowAwaitingLayout.SizeChanged -= OnAwaitedRowSizeChanged;
+      rowAwaitingLayout = null;
+    }
+  }
+
+  // The rows' laid-out height with their margins, or null while any row has no size yet.
+  private double? LaidOutRowsHeight()
+  {
+    var height = 0.0;
+    foreach (var link in Items ?? [])
+    {
+      if (rows.ViewFor(link) is not { Height: > 0 } row)
+      {
+        return null;
+      }
+
+      height += row.Height + row.Margin.VerticalThickness;
+    }
+
+    return height;
   }
 
   // Not laid out yet: show it at the top; the first root size change places it.
@@ -196,7 +264,7 @@ public partial class ActionMenuOverlay : Grid
     IsVisible = true;
   }
 
-  // The rows exist as soon as Items is set, so the menu measures before it shows; a zero measure falls back to the row estimate.
+  // Rows use their laid-out heights; before their first layout pass they can measure to nothing on Android, so the row estimate stands in.
   private Size MenuSize()
   {
     // A measure includes the margin, so the last position must not inflate it.
@@ -205,15 +273,16 @@ public partial class ActionMenuOverlay : Grid
     var rowCount = Items?.Count ?? 0;
     var chromeHeight = menu.Padding.VerticalThickness + menu.StrokeThickness * 2;
     var measured = menu.Measure(Root.Width, Root.Height);
-    var fallbackContentHeight = messageScroll.IsVisible ? FallbackRowHeight : rowCount * FallbackRowHeight;
-    var size = measured.Width > 0 && measured.Height > 0
-      ? measured
-      : new Size(FallbackMenuWidth, fallbackContentHeight + chromeHeight);
+    var measuredContentHeight = measured.Height - chromeHeight;
+    var contentHeight = messageScroll.IsVisible
+      ? (measuredContentHeight > 0 ? measuredContentHeight : FallbackRowHeight)
+      : LaidOutRowsHeight() ?? (measuredContentHeight > 0 ? measuredContentHeight : rowCount * (FallbackRowHeight + rows.ItemSpacing));
+    var width = measured.Width > 0 ? measured.Width : FallbackMenuWidth;
 
     // A long list stops at MaxVisibleRows and scrolls inside the menu.
-    var height = MenuPlacementCalculator.CappedHeight(size.Height, rowCount, chromeHeight, Root.Height);
+    var height = MenuPlacementCalculator.CappedHeight(contentHeight + chromeHeight, rowCount, chromeHeight, Root.Height);
     menu.MaximumHeightRequest = height;
-    return new Size(size.Width, height);
+    return new Size(width, height);
   }
 
   private Rect AnchorBoundsInRoot(VisualElement anchor)
@@ -381,7 +450,7 @@ public partial class ActionMenuOverlay : Grid
   }
 
   // The row closes the menu before its command runs, so the command sees a closed menu.
-  private void OnItemTapped(object? sender, NavigationLink link) => Close();
+  private void OnItemTapped(object? sender, NavigationLink link) => Close(link);
 
   private void OnMessageTapped(object? sender, TappedEventArgs e) => Close();
 

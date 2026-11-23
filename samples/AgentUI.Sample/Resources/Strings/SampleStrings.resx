@@ -395,7 +395,7 @@
     <value>Play the intro again</value>
   </data>
   <data name="PopoverButtonDescription" xml:space="preserve">
-    <value>The menu opens beside the button and moves to its other side at the screen edge. A message opens in place of the rows.</value>
+    <value>The menu opens under the button with the right edges lined up, and above it at the bottom edge. A message opens in place of the rows.</value>
   </data>
   <data name="PopoverButtonTitle" xml:space="preserve">
     <value>Next to a button</value>

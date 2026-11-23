@@ -16,16 +16,15 @@ internal static class MenuPlacementCalculator
     return Math.Min(cap, rootHeight);
   }
 
-  /// <summary>Next to the anchor, never over it: the menu's top-left meets the anchor's top-right. Off the right edge it moves to the anchor's left side; off the bottom its bottom lines up with the anchor's bottom.</summary>
-  internal static Point BesideAnchor(Rect anchorInRoot, Size menu, Size root)
+  /// <summary>Below the anchor, right edges lined up, so the menu grows to the left; above it when it does not fit below. It stays inside the root.</summary>
+  internal static Point BelowAnchor(Rect anchorInRoot, Size menu, Size root)
   {
+    // A tall anchor can run past the viewport; its visible part decides the placement.
     var anchorTop = Math.Clamp(anchorInRoot.Top, 0, root.Height);
     var anchorBottom = Math.Clamp(anchorInRoot.Bottom, 0, root.Height);
-    var left = anchorInRoot.Right + menu.Width <= root.Width ? anchorInRoot.Right : anchorInRoot.Left - menu.Width;
-    var top = anchorTop + menu.Height <= root.Height ? anchorTop : anchorBottom - menu.Height;
     return new Point(
-      ClampLeft(left, menu.Width, root.Width),
-      Math.Clamp(top, 0, Math.Max(0, root.Height - menu.Height)));
+      ClampLeft(anchorInRoot.Right - menu.Width, menu.Width, root.Width),
+      TopFor(anchorTop, anchorBottom, menu.Height, root.Height));
   }
 
   /// <summary>Just below and to the right of the touch, flipped above where the root ends. A touch off screen is pulled onto it.</summary>

@@ -674,7 +674,7 @@ public class SampleStrings
 	public static string PlayIntroButton => ResourceManager.GetString("PlayIntroButton", Culture);
 	
 	/// <summary>
-	/// Looks up a localized string similar to The menu opens beside the button and moves to its other side at the screen edge. A message opens in place of the rows..
+	/// Looks up a localized string similar to The menu opens under the button with the right edges lined up, and above it at the bottom edge. A message opens in place of the rows..
 	/// </summary>
 	public static string PopoverButtonDescription => ResourceManager.GetString("PopoverButtonDescription", Culture);
 	

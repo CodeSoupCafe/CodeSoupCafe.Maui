@@ -35,6 +35,7 @@ public class SvgIcon : SKCanvasView
   public SvgIcon()
   {
     ApplyIconSize();
+    Loaded += OnLoaded;
   }
 
   /// <summary>A CscIcons constant, an SVG file name in the app package, or inline SVG markup.</summary>
@@ -74,6 +75,9 @@ public class SvgIcon : SKCanvasView
     canvas.DrawPicture(picture, paint);
     canvas.Restore();
   }
+
+  // WinUI frees the canvas bitmap on unload and redraws only on a size or DPI change, so a load must redraw.
+  private void OnLoaded(object? sender, EventArgs e) => InvalidateSurface();
 
   private void ApplyIconSize()
   {
