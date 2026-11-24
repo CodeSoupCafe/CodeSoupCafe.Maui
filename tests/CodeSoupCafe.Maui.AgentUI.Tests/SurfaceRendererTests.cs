@@ -403,6 +403,54 @@ public class SurfaceRendererTests
   }
 
   [Fact]
+  public async Task TextField_EachKeyNamesItsInstance_AndTheSaveStateShowsUnderTheField()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "TextField", "value": {"@path": "/name"}}]"""));
+    using var renderer = host.Render(SurfaceId);
+    var edits = new List<CodeSoupCafe.A2UI.Core.Surfaces.UserValueWrittenEventArgs>();
+    host.Surface.UserValueWritten += (_, edit) => edits.Add(edit);
+    var view = (TextFieldAdapter.TextFieldView)renderer.RootView!;
+    view.SaveState.IsVisible.Should().BeFalse();
+
+    ((Entry)view.Input!).Text = "A";
+    ((Entry)view.Input!).Text = "Ad";
+
+    edits.Should().HaveCount(2).And.OnlyContain(edit => edit.EditorKey == "root" && edit.Path == "/name" && !edit.IsViewState);
+    host.Surface.SetSaveState(["root"], CodeSoupCafe.A2UI.Core.Surfaces.SurfaceSaveState.Saving);
+    view.SaveState.IsVisible.Should().BeTrue();
+    view.SaveState.Spinner.IsRunning.Should().BeTrue();
+    host.Surface.SetSaveState(["root"], CodeSoupCafe.A2UI.Core.Surfaces.SurfaceSaveState.Saved);
+    view.SaveState.Spinner.IsRunning.Should().BeFalse();
+    view.SaveState.Caption.Text.Should().Be(CodeSoupCafe.Maui.Infrastructure.Resources.GlobalStrings.SaveStateSaved);
+  }
+
+  [Fact]
+  public async Task TemplateRowEdit_ShowsTheSaveStateOnlyUnderThatRow()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Data("/items", """[{"done": false}, {"done": false}]"""));
+    await host.ApplyAsync(Components(
+      """
+      [{"id": "root", "component": "List", "children": {"path": "/items", "componentId": "row"}},
+       {"id": "row", "component": "CheckBox", "label": "Item", "value": {"@path": "done"}}]
+      """));
+    using var renderer = host.Render(SurfaceId);
+    string? editorKey = null;
+    host.Surface.UserValueWritten += (_, edit) => editorKey = edit.EditorKey;
+    var rows = DescendantsOf(renderer.RootView!).OfType<CheckBoxAdapter.CheckBoxRow>().ToArray();
+    rows.Should().HaveCount(2);
+
+    rows[1].Box.IsChecked = true;
+    host.Surface.SetSaveState([editorKey!], CodeSoupCafe.A2UI.Core.Surfaces.SurfaceSaveState.Saving);
+
+    rows[0].SaveState.IsVisible.Should().BeFalse();
+    rows[1].SaveState.IsVisible.Should().BeTrue();
+  }
+
+  [Fact]
   public async Task CheckBoxTap_CommitsOnce()
   {
     await using var host = Host.Create();

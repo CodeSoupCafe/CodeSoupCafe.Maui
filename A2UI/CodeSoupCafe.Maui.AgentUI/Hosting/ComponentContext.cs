@@ -95,7 +95,12 @@ public sealed class ComponentContext
   }
 
   /// <summary>Writes user input to the data path that the property binds. A literal property has no path, so the input stays in the view. A read-only surface keeps its value, and the component draws that value again.</summary>
-  public void Write(string propertyName, JsonNode? value)
+  public void Write(string propertyName, JsonNode? value) => Write(propertyName, value, isViewState: false);
+
+  /// <summary>Writes view state, such as a canvas viewport, the same way as Write. An app saves it but does not report it as the user's data.</summary>
+  public void WriteViewState(string propertyName, JsonNode? value) => Write(propertyName, value, isViewState: true);
+
+  private void Write(string propertyName, JsonNode? value, bool isViewState)
   {
     if (IsApplyingModel || BoundPath(propertyName) is not { } path)
     {
@@ -110,7 +115,7 @@ public sealed class ComponentContext
 
     Guard(() =>
     {
-      Surface.WriteUserValue(Scope.Resolve(path), value);
+      Surface.WriteUserValue(Scope.Resolve(path), value, Key, isViewState);
       return true;
     }, false);
   }

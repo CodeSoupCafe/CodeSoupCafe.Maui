@@ -3,6 +3,7 @@ namespace CodeSoupCafe.Maui.AgentUI.Catalog.Basic;
 using System.Globalization;
 using System.Text.Json.Nodes;
 using CodeSoupCafe.A2UI.Core.Binding;
+using CodeSoupCafe.A2UI.Core.Surfaces;
 using CodeSoupCafe.Maui.AgentUI.Hosting;
 using Microsoft.Maui.Controls.Shapes;
 
@@ -138,7 +139,7 @@ public sealed class CheckBoxAdapter : ComponentAdapter<CheckBoxAdapter.CheckBoxR
   }
 
   /// <summary>The box and caption on one line, and the check message under them.</summary>
-  public sealed class CheckBoxRow : VerticalStackLayout, ICheckableView, IEditableView
+  public sealed class CheckBoxRow : VerticalStackLayout, ICheckableView, IEditableView, ISaveStateView
   {
     public CheckBoxRow()
     {
@@ -151,6 +152,7 @@ public sealed class CheckBoxAdapter : ComponentAdapter<CheckBoxAdapter.CheckBoxR
       line.Children.Add(Caption);
       Children.Add(line);
       Children.Add(Message);
+      Children.Add(SaveState);
     }
 
     public CheckBox Box { get; } = new();
@@ -158,6 +160,10 @@ public sealed class CheckBoxAdapter : ComponentAdapter<CheckBoxAdapter.CheckBoxR
     public Label Caption { get; } = new();
 
     public CheckMessageLabel Message { get; } = new();
+
+    public SaveStateIndicator SaveState { get; } = new();
+
+    public void ShowSaveState(SurfaceSaveState state) => SaveState.Show(state);
 
     public void ShowChecks(CheckOutcome outcome) => Message.Show(outcome);
 
@@ -207,7 +213,7 @@ public sealed class TextFieldAdapter : ComponentAdapter<TextFieldAdapter.TextFie
     return input;
   }
 
-  public sealed class TextFieldView : VerticalStackLayout, ICheckableView, IAccessibilityTargetView, IEditableView
+  public sealed class TextFieldView : VerticalStackLayout, ICheckableView, IAccessibilityTargetView, IEditableView, ISaveStateView
   {
     private InputView? input;
     private string? inputVariant;
@@ -219,11 +225,16 @@ public sealed class TextFieldAdapter : ComponentAdapter<TextFieldAdapter.TextFie
       Caption.SetAppThemeColor(Label.TextColorProperty, BasicTheme.MutedLight, BasicTheme.MutedDark);
       Children.Add(Caption);
       Children.Add(Message);
+      Children.Add(SaveState);
     }
 
     public Label Caption { get; } = new();
 
     public CheckMessageLabel Message { get; } = new();
+
+    public SaveStateIndicator SaveState { get; } = new();
+
+    public void ShowSaveState(SurfaceSaveState state) => SaveState.Show(state);
 
     public InputView? Input => input;
 
@@ -306,7 +317,7 @@ public sealed class SliderAdapter : ComponentAdapter<SliderAdapter.SliderView>
     view.Control.Value = view.Snap(Math.Clamp(context.Number(BasicProperty.Value) ?? minimum, minimum, maximum));
   }
 
-  public sealed class SliderView : VerticalStackLayout, ICheckableView, IEditableView
+  public sealed class SliderView : VerticalStackLayout, ICheckableView, IEditableView, ISaveStateView
   {
     private double? stepSize;
 
@@ -315,6 +326,7 @@ public sealed class SliderAdapter : ComponentAdapter<SliderAdapter.SliderView>
       Children.Add(Caption);
       Children.Add(Control);
       Children.Add(Message);
+      Children.Add(SaveState);
     }
 
     public Label Caption { get; } = new();
@@ -325,6 +337,10 @@ public sealed class SliderAdapter : ComponentAdapter<SliderAdapter.SliderView>
     public bool IsDragging { get; set; }
 
     public CheckMessageLabel Message { get; } = new();
+
+    public SaveStateIndicator SaveState { get; } = new();
+
+    public void ShowSaveState(SurfaceSaveState state) => SaveState.Show(state);
 
     public void ShowChecks(CheckOutcome outcome) => Message.Show(outcome);
 
@@ -388,7 +404,7 @@ public sealed class DateTimeInputAdapter : ComponentAdapter<DateTimeInputAdapter
     view.ApplyValue(context.String(BasicProperty.Value));
   }
 
-  public sealed class DateTimeInputView : VerticalStackLayout, ICheckableView, IEditableView
+  public sealed class DateTimeInputView : VerticalStackLayout, ICheckableView, IEditableView, ISaveStateView
   {
     private const string DateFormat = "yyyy-MM-dd";
     private const string TimeFormat = "HH:mm:ss";
@@ -404,11 +420,16 @@ public sealed class DateTimeInputAdapter : ComponentAdapter<DateTimeInputAdapter
       Children.Add(Caption);
       Children.Add(pickers);
       Children.Add(Message);
+      Children.Add(SaveState);
     }
 
     public Label Caption { get; } = new();
 
     public CheckMessageLabel Message { get; } = new();
+
+    public SaveStateIndicator SaveState { get; } = new();
+
+    public void ShowSaveState(SurfaceSaveState state) => SaveState.Show(state);
 
     public DatePicker DateControl { get; } = new();
 
@@ -527,7 +548,7 @@ public sealed class ChoicePickerAdapter : ComponentAdapter<ChoicePickerAdapter.C
 
   public sealed record ChoiceOption(string Value, string Label);
 
-  public sealed class ChoicePickerView : VerticalStackLayout, ICheckableView, IEditableView
+  public sealed class ChoicePickerView : VerticalStackLayout, ICheckableView, IEditableView, ISaveStateView
   {
     private readonly string groupName = Guid.NewGuid().ToString("N");
     private readonly HorizontalStackLayout filterRow = new() { Spacing = BasicTheme.Spacing, IsVisible = false };
@@ -550,6 +571,7 @@ public sealed class ChoicePickerAdapter : ComponentAdapter<ChoicePickerAdapter.C
       Children.Add(filterRow);
       Children.Add(optionsLayout);
       Children.Add(Message);
+      Children.Add(SaveState);
     }
 
     /// <summary>Raised with the option values in option order when the user changes the selection.</summary>
@@ -558,6 +580,10 @@ public sealed class ChoicePickerAdapter : ComponentAdapter<ChoicePickerAdapter.C
     public Label Caption { get; } = new();
 
     public CheckMessageLabel Message { get; } = new();
+
+    public SaveStateIndicator SaveState { get; } = new();
+
+    public void ShowSaveState(SurfaceSaveState state) => SaveState.Show(state);
 
     public void ShowChecks(CheckOutcome outcome) => Message.Show(outcome);
 

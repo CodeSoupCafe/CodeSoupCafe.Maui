@@ -4,6 +4,7 @@ using System.Collections.Concurrent;
 using System.Text.Json.Nodes;
 using CodeSoupCafe.A2UI.Core.Binding;
 using CodeSoupCafe.A2UI.Core.Catalogs;
+using CodeSoupCafe.A2UI.Core.Surfaces;
 using CodeSoupCafe.Maui.AgentUI.Hosting;
 
 /// <summary>Draws one catalog component with a MAUI view (Adapter). One instance serves every component of its name, so it keeps no per-view state.</summary>
@@ -64,6 +65,12 @@ public interface ICheckableView
 public interface IEditableView
 {
   void ShowReadOnly(bool isReadOnly);
+}
+
+/// <summary>A view that shows the save state of the user's edit under its control. The renderer calls it after every create and update.</summary>
+public interface ISaveStateView
+{
+  void ShowSaveState(SurfaceSaveState state);
 }
 
 /// <summary>Component name to adapter, per catalog. A later registration for the same name replaces the earlier one.</summary>

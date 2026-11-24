@@ -92,6 +92,7 @@ public static class BasicTheme
   public const double ButtonCornerRadius = 8;
   public const double IconSize = 24;
   public const double CaptionFontSize = 12;
+  public const double SaveSpinnerSize = 12;
   public const double ChipCornerRadius = 16;
 
   public static Color TextLight { get; } = Color.FromArgb("#202124");

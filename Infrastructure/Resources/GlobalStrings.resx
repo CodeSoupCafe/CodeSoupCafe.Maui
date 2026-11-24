@@ -165,6 +165,15 @@
   <data name="ReadOnlyWithHintFormat" xml:space="preserve">
     <value>{0}, read only</value>
   </data>
+  <data name="SaveStateNotSaved" xml:space="preserve">
+    <value>Not saved</value>
+  </data>
+  <data name="SaveStateSaved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="SaveStateSaving" xml:space="preserve">
+    <value>Saving</value>
+  </data>
   <data name="ShareAsFile" xml:space="preserve">
     <value>Share as file</value>
   </data>

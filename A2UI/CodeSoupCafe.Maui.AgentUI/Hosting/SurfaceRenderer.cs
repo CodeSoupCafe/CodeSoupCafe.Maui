@@ -16,6 +16,7 @@ public sealed class SurfaceRenderer : IDisposable
   private readonly Dictionary<string, RenderedComponent> rendered = new(StringComparer.Ordinal);
   private readonly HashSet<string> changedComponentIds = new(StringComparer.Ordinal);
   private readonly HashSet<string> changedKeys = new(StringComparer.Ordinal);
+  private readonly HashSet<string> changedSaveStateKeys = new(StringComparer.Ordinal);
   private readonly HashSet<string> renderPath = new(StringComparer.Ordinal);
   private readonly HashSet<string> reportedErrors = new(StringComparer.Ordinal);
   private readonly IDisposable dataVersionWatch;
@@ -36,6 +37,7 @@ public sealed class SurfaceRenderer : IDisposable
     dataVersionWatch = surface.DataModel.Subscribe(string.Empty, _ => Interlocked.Increment(ref dataVersion));
     surface.ComponentsChanged += OnComponentsChanged;
     surface.ReadOnlyChanged += OnReadOnlyChanged;
+    surface.SaveStateChanged += OnSaveStateChanged;
     RequestFlush();
   }
 
@@ -65,6 +67,7 @@ public sealed class SurfaceRenderer : IDisposable
     isDisposed = true;
     Surface.ComponentsChanged -= OnComponentsChanged;
     Surface.ReadOnlyChanged -= OnReadOnlyChanged;
+    Surface.SaveStateChanged -= OnSaveStateChanged;
     dataVersionWatch.Dispose();
     foreach (var entry in rendered.Values)
     {
@@ -164,6 +167,7 @@ public sealed class SurfaceRenderer : IDisposable
       entry.View = adapter.Create(context);
       ApplyChecks(entry);
       ApplyReadOnly(entry);
+      ApplySaveState(entry);
     });
     return entry;
   }
@@ -173,6 +177,14 @@ public sealed class SurfaceRenderer : IDisposable
     if (entry.View is IEditableView editable)
     {
       editable.ShowReadOnly(Surface.IsReadOnly);
+    }
+  }
+
+  private void ApplySaveState(RenderedComponent entry)
+  {
+    if (entry.View is ISaveStateView saveStateView)
+    {
+      saveStateView.ShowSaveState(Surface.SaveStateOf(entry.Context.Key));
     }
   }
 
@@ -278,6 +290,17 @@ public sealed class SurfaceRenderer : IDisposable
   // A read-only change draws every component again, as if each one changed.
   private void OnReadOnlyChanged(object? sender, EventArgs e) => MarkComponents(Surface.ComponentIds);
 
+  // A save state change only shows the new state; the component is not drawn again.
+  private void OnSaveStateChanged(object? sender, SaveStateChangedEventArgs e)
+  {
+    lock (sync)
+    {
+      changedSaveStateKeys.UnionWith(e.EditorKeys);
+    }
+
+    RequestFlush();
+  }
+
   private void MarkComponents(IEnumerable<string> componentIds)
   {
     lock (sync)
@@ -326,18 +349,29 @@ public sealed class SurfaceRenderer : IDisposable
   {
     string[] componentIds;
     string[] keys;
+    string[] saveStateKeys;
     lock (sync)
     {
       componentIds = changedComponentIds.ToArray();
       keys = changedKeys.ToArray();
+      saveStateKeys = changedSaveStateKeys.ToArray();
       changedComponentIds.Clear();
       changedKeys.Clear();
+      changedSaveStateKeys.Clear();
       isFlushPending = false;
     }
 
     if (isDisposed)
     {
       return;
+    }
+
+    foreach (var key in saveStateKeys)
+    {
+      if (rendered.TryGetValue(key, out var entry))
+      {
+        ApplySaveState(entry);
+      }
     }
 
     if (root is null)
@@ -397,6 +431,7 @@ public sealed class SurfaceRenderer : IDisposable
       adapter.Update(entry.View, entry.Context);
       ApplyChecks(entry);
       ApplyReadOnly(entry);
+      ApplySaveState(entry);
     });
   }
 

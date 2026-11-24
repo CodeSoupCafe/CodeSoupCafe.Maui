@@ -136,7 +136,7 @@ public sealed class VectorCanvasAdapter(IVectorSourceResolver sourceResolver, Ve
     }
 
     view.LastSyncedViewport = state;
-    context.Write(LibraryProperty.Viewport, new JsonObject
+    context.WriteViewState(LibraryProperty.Viewport, new JsonObject
     {
       [LibraryProperty.Scale] = state.Scale,
       [LibraryProperty.CenterX] = state.CenterX,

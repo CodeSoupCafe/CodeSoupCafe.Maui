@@ -118,6 +118,21 @@ public class GlobalStrings
 	public static string ReadOnlyWithHintFormat => ResourceManager.GetString("ReadOnlyWithHintFormat", Culture);
 	
 	/// <summary>
+	/// Looks up a localized string similar to Not saved.
+	/// </summary>
+	public static string SaveStateNotSaved => ResourceManager.GetString("SaveStateNotSaved", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Saved.
+	/// </summary>
+	public static string SaveStateSaved => ResourceManager.GetString("SaveStateSaved", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Saving.
+	/// </summary>
+	public static string SaveStateSaving => ResourceManager.GetString("SaveStateSaving", Culture);
+	
+	/// <summary>
 	/// Looks up a localized string similar to Share as file.
 	/// </summary>
 	public static string ShareAsFile => ResourceManager.GetString("ShareAsFile", Culture);
