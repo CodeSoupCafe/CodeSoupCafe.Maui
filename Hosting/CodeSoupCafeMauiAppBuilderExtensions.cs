@@ -15,6 +15,13 @@ public static class CodeSoupCafeMauiAppBuilderExtensions
 #endif
     });
 
+    // Only a SelectableLabel takes these mappings, so every app gets them.
+#if ANDROID
+    Platforms.Android.SelectableLabelMapping.Register();
+#elif WINDOWS
+    Platforms.Windows.SelectableLabelMapping.Register();
+#endif
+
     // The calendar header pickers sit in themed chips, so they draw no native underline or border. The key is a name, not a property: it runs at handler connect.
     PickerHandler.Mapper.AppendToMapping(nameof(CalendarHeaderPicker), (handler, view) =>
     {
@@ -30,6 +37,15 @@ public static class CodeSoupCafeMauiAppBuilderExtensions
 #endif
     });
 
+    return builder;
+  }
+
+  /// <summary>Opt in: on Android, a CollectionView holds its position while the user selects text in a row. It replaces the handler of every CollectionView.</summary>
+  public static MauiAppBuilder UseSelectableTextLists(this MauiAppBuilder builder)
+  {
+#if ANDROID
+    builder.ConfigureMauiHandlers(handlers => handlers.AddHandler<CollectionView, Platforms.Android.SelectableTextCollectionViewHandler>());
+#endif
     return builder;
   }
 }

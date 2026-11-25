@@ -211,6 +211,7 @@ public sealed class TitleBarSearchPlacement
   private ScrollSettleDetector SettleDetector => settleDetector ??= new ScrollSettleDetector(
     Dispatcher,
     static () => { },
+    static () => { },
     OnScrollSettled);
 
   private IDispatcher Dispatcher =>

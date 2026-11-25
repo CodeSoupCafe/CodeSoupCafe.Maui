@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: complete
 created: 2026-11-23
 priority: medium
 tags:
@@ -9,12 +9,15 @@ depends_on:
 - 015-surface-commit-signal-and-snapshot
 - 011-a2ui-renderer-core-and-maui-host
 created_at: 2026-11-23T01:23:25.533406700Z
-updated_at: 2026-11-23T02:17:29.169059600Z
+updated_at: 2026-11-24T23:56:46.495571900Z
+completed_at: 2026-11-24T23:56:46.495571900Z
 transitions:
 - status: planned
   at: 2026-11-23T01:23:59.149550600Z
 - status: in-progress
   at: 2026-11-23T02:17:29.169059600Z
+- status: complete
+  at: 2026-11-24T23:56:46.495571900Z
 ---
 # Read-only surfaces - the host shows a surface that the user can view but not change
 
@@ -64,7 +67,7 @@ Spec 015 makes every two-way control save the user's edits. Some results only re
 - [x] Agent data updates still show on a read-only surface.
 - [x] A change of `IsReadOnly` renders the surface again.
 - [x] TextField keeps its text and is `IsReadOnly`.
-- [ ] Device check (user): in the showcase, turn on "Read only". No input changes a value, "Saved edits" stays empty, tabs and canvas pan and zoom still work, and a screen reader says "read only" on each input.
+- [x] Device check (user): in the showcase, turn on "Read only". No input changes a value, "Saved edits" stays empty, tabs and canvas pan and zoom still work, and a screen reader says "read only" on each input.
 
 ## Open questions
 
@@ -83,3 +86,4 @@ Spec 015 makes every two-way control save the user's edits. Some results only re
 - 2026-11-22: Known, not fixed (low): a tap on a Calendar with a literal or missing `selectedDate` still highlights the day in the view; in day mode with a bound `selectedDate`, the day arrows go back to the model day; a text edit that is pending when the host turns read-only on keeps its value in the model with no commit.
 - 2026-11-22: Spec 018 adds `Chip`, `Stepper`, `ProgressBar`, and `Loading`. Each one has a read-only view by this spec: `Chip` and `Stepper` take no input, and the other two are display only.
 - 2026-11-22: Spec created at the user's request: a read-only mode where nothing can be changed, for results from other sources that only represent the object. Fact checked: no read-only or enabled property exists in the library; only `@checks` disables a button.
+- 2026-11-24: Device checks done (user). All checks of this spec pass.

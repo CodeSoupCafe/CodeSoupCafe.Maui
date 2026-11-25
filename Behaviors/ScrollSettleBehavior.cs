@@ -6,7 +6,7 @@ using ReactiveUI.Primitives.Signals;
 using System.Windows.Input;
 using CodeSoupCafe.Maui.Models;
 
-/// <summary>Tells when a list moves and when it settles. At a settle near an edge it runs the paging command once. Nothing should change the list while it moves.</summary>
+/// <summary>Tells when a list moves and when it settles. At a settle near an edge it runs the paging command once, and it paces the heavy loads rows ask for. Nothing should change the list while it moves.</summary>
 public sealed class ScrollSettleBehavior : Behavior<ItemsView>
 {
   private static readonly BindablePropertyKey IsMovingPropertyKey = BindableProperty.CreateReadOnly(
@@ -37,6 +37,7 @@ public sealed class ScrollSettleBehavior : Behavior<ItemsView>
   private readonly IDispatcher? dispatcherOverride;
   private ItemsView? itemsView;
   private ScrollSettleDetector? detector;
+  private LoadPacer? pacer;
   private VisibleRange latestRange;
 
   public ScrollSettleBehavior()
@@ -49,7 +50,7 @@ public sealed class ScrollSettleBehavior : Behavior<ItemsView>
     dispatcherOverride = dispatcher;
   }
 
-  /// <summary>One Moving and one Settled per gesture, on the UI thread.</summary>
+  /// <summary>One Moving and one Settled per gesture, with one FastScroll between them when the gesture is a fling, on the UI thread.</summary>
   public IObservable<ScrollPhase> Phases => phases.AsObservable();
 
   /// <summary>True from the first Scrolled event of a gesture until the list settles.</summary>
@@ -98,6 +99,15 @@ public sealed class ScrollSettleBehavior : Behavior<ItemsView>
     return null;
   }
 
+  /// <summary>Queues one row's heavy load: it starts at a settle, in visual order, at most half the visible rows at once, one start per 80 ms. UI thread only.</summary>
+  /// <remarks>A row that left the screen before its turn is dropped and its task is cancelled. Keep the result in the view model: a row that has its data must not ask again.</remarks>
+  public Task RequestLoad(object item, Func<CancellationToken, Task> load)
+  {
+    ArgumentNullException.ThrowIfNull(item);
+    ArgumentNullException.ThrowIfNull(load);
+    return Pacer.Request(item, load);
+  }
+
   protected override void OnAttachedTo(ItemsView bindable)
   {
     base.OnAttachedTo(bindable);
@@ -115,6 +125,7 @@ public sealed class ScrollSettleBehavior : Behavior<ItemsView>
     bindable.Unloaded -= OnViewUnloaded;
     Stop();
     detector = null;
+    pacer = null;
     itemsView = null;
     BindingContext = null;
     base.OnDetachingFrom(bindable);
@@ -132,30 +143,73 @@ public sealed class ScrollSettleBehavior : Behavior<ItemsView>
     Detector.OnScrolled(e.VerticalOffset + e.HorizontalOffset);
   }
 
-  private ScrollSettleDetector Detector => detector ??= new ScrollSettleDetector(
-    dispatcherOverride ?? itemsView?.Dispatcher ?? throw new InvalidOperationException("The list has no dispatcher."),
-    OnMoving,
-    OnSettled);
+  private IDispatcher Dispatcher => dispatcherOverride ?? itemsView?.Dispatcher ?? throw new InvalidOperationException("The list has no dispatcher.");
+
+  private ScrollSettleDetector Detector => detector ??= new ScrollSettleDetector(Dispatcher, OnMoving, OnFastScroll, OnSettled);
+
+  // A pacer born mid-gesture starts held, so a row bound during the scroll waits for the settle.
+  private LoadPacer Pacer
+  {
+    get
+    {
+      if (pacer is null)
+      {
+        pacer = new LoadPacer(Dispatcher);
+        if (IsMoving)
+        {
+          pacer.Hold();
+        }
+      }
+
+      return pacer;
+    }
+  }
 
   private void OnMoving()
   {
     IsMoving = true;
+    pacer?.Hold();
     phases.OnNext(ScrollPhase.Moving);
   }
+
+  private void OnFastScroll() => phases.OnNext(ScrollPhase.FastScroll);
 
   private void OnSettled()
   {
     IsMoving = false;
     SettledRange = latestRange;
+    pacer?.Release(SettledRange, CreateIndexLookup());
     phases.OnNext(ScrollPhase.Settled);
     RunEdgeCommands(SettledRange);
   }
 
-  // A settle that is still pending is dropped; no edge command runs.
+  // A settle that is still pending is dropped; no edge command runs, waiting loads go, and the next request gets a fresh pacer.
   private void Stop()
   {
     detector?.Stop();
+    pacer?.Stop();
+    pacer = null;
     IsMoving = false;
+  }
+
+  // One pass over the source per settle, built on first use. A row inside a group has no index and is kept.
+  private Func<object, int> CreateIndexLookup()
+  {
+    Dictionary<object, int>? indexes = null;
+    return item =>
+    {
+      if (indexes is null)
+      {
+        indexes = new Dictionary<object, int>(ReferenceEqualityComparer.Instance);
+        var index = 0;
+        foreach (var row in itemsView?.ItemsSource?.Cast<object>() ?? [])
+        {
+          indexes.TryAdd(row, index++);
+        }
+      }
+
+      return indexes.TryGetValue(item, out var found) ? found : -1;
+    };
   }
 
   private void RunEdgeCommands(VisibleRange range)

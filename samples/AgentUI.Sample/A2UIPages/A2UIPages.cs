@@ -151,6 +151,10 @@ public sealed class LibraryCatalogPage : A2UIStreamPage
 {
   private const string PlanComponentId = "plan";
   private const string ZoomCallIdFormat = "zoom_{0}";
+  private const string CommonPath = "common";
+  private const string ProgressKey = "progress";
+  private const string BusyKey = "busy";
+  private const double ProgressStep = 0.25;
 
   private readonly TitleFitPreference preference;
   private int callNumber;
@@ -171,6 +175,8 @@ public sealed class LibraryCatalogPage : A2UIStreamPage
     AddAgentTool(SampleStrings.AgentMonthViewButton, () => Demo.PostAsync(Demo.UpdateDataModel("/calendar/view", "month")));
     AddAgentTool(SampleStrings.AgentWeekViewButton, () => Demo.PostAsync(Demo.UpdateDataModel("/calendar/view", "week")));
     AddAgentTool(SampleStrings.AgentDayViewButton, () => Demo.PostAsync(Demo.UpdateDataModel("/calendar/view", "day")));
+    AddAgentTool(SampleStrings.AgentAdvanceProgressButton, AdvanceProgressAsync);
+    AddAgentTool(SampleStrings.AgentToggleLoadingButton, ToggleLoadingAsync);
     AddAgentToggle(SampleStrings.ShrinkTitlesToggle, true, isOn =>
     {
       this.preference.Fit = isOn ? ToggleTitleFit.Shrink : ToggleTitleFit.Scroll;
@@ -184,6 +190,20 @@ public sealed class LibraryCatalogPage : A2UIStreamPage
     await Demo.PostAsync(Demo.UpdateDataModel("/canvas/svg", VectorCanvasPage.FloorPlanSvg));
     await Demo.PostAsync(Demo.UpdateDataModel("/calendar/events", SampleCalendar.EventsJson()));
     await Demo.PostAsync(Demo.UpdateDataModel("/calendar/selected", DateTime.Today.ToString(CalendarAdapter.DateFormat, CultureInfo.InvariantCulture)));
+  }
+
+  // The agent moves the bar a quarter at a time and wraps to zero, so the bar is never stuck at full.
+  private Task AdvanceProgressAsync()
+  {
+    var current = Demo.DataModelSnapshot?[CommonPath]?[ProgressKey]?.GetValue<double>() ?? 0;
+    var next = current >= 1 ? 0 : current + ProgressStep;
+    return Demo.PostAsync(Demo.UpdateDataModel($"/{CommonPath}/{ProgressKey}", next));
+  }
+
+  private Task ToggleLoadingAsync()
+  {
+    var busy = Demo.DataModelSnapshot?[CommonPath]?[BusyKey]?.GetValue<bool>() ?? false;
+    return Demo.PostAsync(Demo.UpdateDataModel($"/{CommonPath}/{BusyKey}", !busy));
   }
 
   private Task CallAsync(string name, JsonObject arguments)

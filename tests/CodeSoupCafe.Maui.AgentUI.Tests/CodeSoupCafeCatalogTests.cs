@@ -36,6 +36,46 @@ public class CodeSoupCafeCatalogTests
   }
 
   [Fact]
+  public async Task Text_DrawsWithAMarkdownLabel_ThatPassesTapsOn()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "Text", "text": "- top\n  - nested **item**"}]"""));
+    using var renderer = host.Render();
+
+    var label = renderer.RootView.Should().BeOfType<MarkdownLabel>().Subject;
+
+    label.IsTextSelectable.Should().BeFalse();
+    string.Concat(label.FormattedText!.Spans.Select(span => span.Text)).Should().Be("•  top\n  •  nested item");
+  }
+
+  [Fact]
+  public async Task Text_SelectableFlag_MakesTheLabelSelectable()
+  {
+    await using var host = Host.Create(configure: registry => registry.Register(A2UIConstants.BasicCatalogId, new MarkdownTextAdapter(isTextSelectable: true)));
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "Text", "text": "pick **this** up"}]"""));
+    using var renderer = host.Render();
+
+    renderer.RootView.Should().BeOfType<MarkdownLabel>().Which.IsTextSelectable.Should().BeTrue();
+  }
+
+  [Fact]
+  public async Task Text_Caption_IsSmallerAndPlainTextSkipsTheSpans()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "Text", "text": "Saved at four", "variant": "caption"}]"""));
+    using var renderer = host.Render();
+
+    var label = (MarkdownLabel)renderer.RootView!;
+
+    label.FontSize.Should().Be(BasicTheme.CaptionFontSize);
+    label.FormattedText.Should().BeNull();
+    label.Text.Should().Be("Saved at four");
+  }
+
+  [Fact]
   public async Task Icon_SvgPath_UsesThePathBoundsAsTheViewBox()
   {
     await using var host = Host.Create();
@@ -292,7 +332,7 @@ public class CodeSoupCafeCatalogTests
     var schema = host.Session.CatalogSchema(CodeSoupCafeCatalog.CatalogId);
     var capabilities = host.Session.Capabilities(agentAcceptsInlineCatalogs: true).ToJsonString();
 
-    schema["components"]!.AsObject().Select(entry => entry.Key).Should().BeEquivalentTo(["VectorCanvas", "ToggleTabs", "Calendar"]);
+    schema["components"]!.AsObject().Select(entry => entry.Key).Should().BeEquivalentTo(["VectorCanvas", "ToggleTabs", "Calendar", "Chip", "Stepper", "ProgressBar", "Loading"]);
     schema["functions"]!.AsObject().Select(entry => entry.Key).Should().BeEquivalentTo(["zoomToFit", "zoomToElement", "zoomToRect"]);
     schema.ToJsonString().Should().Contain("https://a2ui.org/specification/v1_0/common_types.json#");
     capabilities.Should().Contain(CodeSoupCafeCatalog.CatalogId).And.Contain(A2UIConstants.BasicCatalogId);
@@ -334,10 +374,14 @@ public class CodeSoupCafeCatalogTests
   {
     private readonly SemaphoreSlim sentSignal = new(0);
 
+    // A canvas load ends on another thread, so it is held until the test body is done.
+    private readonly GatedVectorSourceResolver sourceResolver = new();
+
     private Host(ToggleTitleFit titleFit, Action<IComponentAdapterRegistry>? configure)
     {
       var functions = FunctionRegistry.CreateBasic();
-      var registry = new ComponentAdapterRegistry().AddBasicCatalog().UseCodeSoupCafeCatalog(functions, new CodeSoupCafeCatalogOptions { TitleFit = () => titleFit });
+      var options = new CodeSoupCafeCatalogOptions { TitleFit = () => titleFit, SourceResolver = sourceResolver };
+      var registry = new ComponentAdapterRegistry().AddBasicCatalog().UseCodeSoupCafeCatalog(functions, options);
       configure?.Invoke(registry);
       Processor = new A2UIProcessor(functions);
       Session = new A2UISession(Processor, registry);
@@ -378,6 +422,10 @@ public class CodeSoupCafeCatalogTests
     // No dispatcher: each change flushes at once on the thread that made it.
     public SurfaceRenderer Render() => new(Session, Surface, null, NullLogger.Instance);
 
-    public ValueTask DisposeAsync() => Session.DisposeAsync();
+    public ValueTask DisposeAsync()
+    {
+      sourceResolver.Open();
+      return Session.DisposeAsync();
+    }
   }
 }

@@ -7,7 +7,7 @@ using SkiaSharp;
 using SkiaSharp.Views.Maui;
 using SkiaSharp.Views.Maui.Controls;
 
-/// <summary>A canvas tile that draws once into a snapshot and draws the snapshot again when the surface is recreated. Inside a list with a ScrollSettleBehavior it draws only when the list is not moving.</summary>
+/// <summary>A canvas tile that draws once into a snapshot and draws the snapshot again when the surface is recreated. Inside a list with a ScrollSettleBehavior it draws only when the list is not moving, and a draw held by a scroll takes its paced turn at the settle.</summary>
 public abstract class SnapshotCanvasView : SKCanvasView, IDisposable
 {
   private SKImage? snapshot;
@@ -125,15 +125,25 @@ public abstract class SnapshotCanvasView : SKCanvasView, IDisposable
 
   private void OnUnloaded(object? sender, EventArgs e) => DetachFromScrollGate();
 
+  // The tile is the key, so two tiles in one row each get their turn.
   private void OnListSettled()
   {
-    if (!isDrawPending)
+    if (!isDrawPending || scrollGate is null)
     {
       return;
     }
 
     isDrawPending = false;
-    InvalidateSurface();
+    _ = scrollGate.RequestLoad(this, _ =>
+    {
+      // The turn may come after the tile left the tree; a redraw then has nowhere to go.
+      if (!isDisposed && Handler is not null)
+      {
+        InvalidateSurface();
+      }
+
+      return Task.CompletedTask;
+    });
   }
 
   private void DetachFromScrollGate()

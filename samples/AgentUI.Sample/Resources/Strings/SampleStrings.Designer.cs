@@ -1057,4 +1057,149 @@ public class SampleStrings
 	/// Looks up a localized string similar to Zoom to fit.
 	/// </summary>
 	public static string ZoomToFitButton => ResourceManager.GetString("ZoomToFitButton", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Common controls.
+	/// </summary>
+	public static string CommonControlsPageTitle => ResourceManager.GetString("CommonControlsPageTitle", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to ChipView.
+	/// </summary>
+	public static string ChipTitle => ResourceManager.GetString("ChipTitle", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to One chip control for every look: filter chips (one on), option chips (many on), compact chips in a line, and chips with an icon. The owner sets IsSelected; a tap runs the command..
+	/// </summary>
+	public static string ChipDescription => ResourceManager.GetString("ChipDescription", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to All;Today;Week;Month.
+	/// </summary>
+	public static string FilterChipNames => ResourceManager.GetString("FilterChipNames", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Work;Home;Errands;Health.
+	/// </summary>
+	public static string OptionChipNames => ResourceManager.GetString("OptionChipNames", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Selected: {0}.
+	/// </summary>
+	public static string SelectedChipsFormat => ResourceManager.GetString("SelectedChipsFormat", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to none.
+	/// </summary>
+	public static string NoneText => ResourceManager.GetString("NoneText", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Tomorrow.
+	/// </summary>
+	public static string CompactChipText => ResourceManager.GetString("CompactChipText", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Starred.
+	/// </summary>
+	public static string IconChipText => ResourceManager.GetString("IconChipText", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to SliderView.
+	/// </summary>
+	public static string SliderTitle => ResourceManager.GetString("SliderTitle", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to A caption, a snap to steps, and a two-way value. The unit slider (0 to 1) needs no setup. The same view draws the basic A2UI Slider..
+	/// </summary>
+	public static string SliderDescription => ResourceManager.GetString("SliderDescription", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Value {0:0.00}.
+	/// </summary>
+	public static string SliderValueFormat => ResourceManager.GetString("SliderValueFormat", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Unit slider.
+	/// </summary>
+	public static string UnitSliderLabel => ResourceManager.GetString("UnitSliderLabel", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to 0 to 10 in 5 steps.
+	/// </summary>
+	public static string SteppedSliderLabel => ResourceManager.GetString("SteppedSliderLabel", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to StepperView.
+	/// </summary>
+	public static string StepperTitle => ResourceManager.GetString("StepperTitle", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to A caption, the value in its own format, and minus and plus buttons on one line..
+	/// </summary>
+	public static string StepperDescription => ResourceManager.GetString("StepperDescription", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Columns.
+	/// </summary>
+	public static string ColumnsLabel => ResourceManager.GetString("ColumnsLabel", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to {0} columns.
+	/// </summary>
+	public static string ColumnsValueFormat => ResourceManager.GetString("ColumnsValueFormat", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to ProgressBarView.
+	/// </summary>
+	public static string ProgressBarTitle => ResourceManager.GetString("ProgressBarTitle", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to A caption, a bar from 0 to 1, and the percent. Advance moves it a quarter..
+	/// </summary>
+	public static string ProgressBarDescription => ResourceManager.GetString("ProgressBarDescription", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Download.
+	/// </summary>
+	public static string DownloadLabel => ResourceManager.GetString("DownloadLabel", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Advance.
+	/// </summary>
+	public static string AdvanceButton => ResourceManager.GetString("AdvanceButton", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to LoadingOverlay.
+	/// </summary>
+	public static string LoadingTitle => ResourceManager.GetString("LoadingTitle", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Inline, it is a spinner with a message. With a body, it covers the body while loading. The spinner runs only while shown..
+	/// </summary>
+	public static string LoadingDescription => ResourceManager.GetString("LoadingDescription", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Loading….
+	/// </summary>
+	public static string LoadingMessage => ResourceManager.GetString("LoadingMessage", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Content under the overlay. Toggle loading to cover it..
+	/// </summary>
+	public static string LoadingBodyText => ResourceManager.GetString("LoadingBodyText", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Toggle loading.
+	/// </summary>
+	public static string ToggleLoadingButton => ResourceManager.GetString("ToggleLoadingButton", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Agent: advance progress.
+	/// </summary>
+	public static string AgentAdvanceProgressButton => ResourceManager.GetString("AgentAdvanceProgressButton", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Agent: toggle loading.
+	/// </summary>
+	public static string AgentToggleLoadingButton => ResourceManager.GetString("AgentToggleLoadingButton", Culture);
 }

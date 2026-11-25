@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using CodeSoupCafe.A2UI.Core.Binding;
 using CodeSoupCafe.A2UI.Core.Surfaces;
 using CodeSoupCafe.Maui.AgentUI.Hosting;
+using CodeSoupCafe.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
 
 /// <summary>A tappable border around any child component. It runs its action and raises Activated, so a Modal can open from it.</summary>
@@ -273,24 +274,17 @@ public sealed class TextFieldAdapter : ComponentAdapter<TextFieldAdapter.TextFie
   }
 }
 
-/// <summary>A labeled slider. With steps, the value snaps to the divisions. The value is two-way.</summary>
-public sealed class SliderAdapter : ComponentAdapter<SliderAdapter.SliderView>
+/// <summary>A labeled slider on the library SliderView. With steps, the value snaps to the divisions. The value is two-way.</summary>
+public sealed class SliderAdapter : ComponentAdapter<SliderAdapter.SliderField>
 {
   public override string ComponentName => BasicComponent.Slider;
 
-  protected override SliderView CreateView(ComponentContext context)
+  protected override SliderField CreateView(ComponentContext context)
   {
-    var view = new SliderView();
-    view.Control.ValueChanged += (_, e) =>
+    var view = new SliderField();
+    view.ValueChanged += (_, e) =>
     {
-      var snapped = view.Snap(e.NewValue);
-      if (snapped != e.NewValue)
-      {
-        view.Control.Value = snapped;
-        return;
-      }
-
-      context.Write(BasicProperty.Value, JsonValue.Create(snapped));
+      context.Write(BasicProperty.Value, JsonValue.Create(e.NewValue));
 
       // A change with no drag, such as a screen reader step, is done at once.
       if (!view.IsDragging)
@@ -298,43 +292,27 @@ public sealed class SliderAdapter : ComponentAdapter<SliderAdapter.SliderView>
         context.Commit(BasicProperty.Value);
       }
     };
-    view.Control.DragStarted += (_, _) => view.IsDragging = true;
-    view.Control.DragCompleted += (_, _) =>
-    {
-      view.IsDragging = false;
-      context.Commit(BasicProperty.Value);
-    };
+    view.DragCompleted += (_, _) => context.Commit(BasicProperty.Value);
     return view;
   }
 
-  protected override void UpdateView(SliderView view, ComponentContext context)
+  protected override void UpdateView(SliderField view, ComponentContext context)
   {
     var minimum = context.LiteralNumber(BasicProperty.Minimum) ?? 0;
     var maximum = context.LiteralNumber(BasicProperty.Maximum) is { } declared && declared > minimum ? declared : minimum + 1;
     view.SetRange(minimum, maximum, context.LiteralNumber(BasicProperty.Steps));
-    view.Caption.Text = context.String(BasicProperty.Label);
-    view.Caption.IsVisible = !string.IsNullOrEmpty(view.Caption.Text);
-    view.Control.Value = view.Snap(Math.Clamp(context.Number(BasicProperty.Value) ?? minimum, minimum, maximum));
+    view.Label = context.String(BasicProperty.Label);
+    view.Value = Math.Clamp(context.Number(BasicProperty.Value) ?? minimum, minimum, maximum);
   }
 
-  public sealed class SliderView : VerticalStackLayout, ICheckableView, IEditableView, ISaveStateView
+  /// <summary>The library slider with the check message and the save state under it.</summary>
+  public sealed class SliderField : SliderView, ICheckableView, IEditableView, ISaveStateView
   {
-    private double? stepSize;
-
-    public SliderView()
+    public SliderField()
     {
-      Children.Add(Caption);
-      Children.Add(Control);
       Children.Add(Message);
       Children.Add(SaveState);
     }
-
-    public Label Caption { get; } = new();
-
-    public Slider Control { get; } = new();
-
-    /// <summary>True between DragStarted and DragCompleted.</summary>
-    public bool IsDragging { get; set; }
 
     public CheckMessageLabel Message { get; } = new();
 
@@ -345,26 +323,6 @@ public sealed class SliderAdapter : ComponentAdapter<SliderAdapter.SliderView>
     public void ShowChecks(CheckOutcome outcome) => Message.Show(outcome);
 
     public void ShowReadOnly(bool isReadOnly) => InputTransparent = isReadOnly;
-
-    // MAUI rejects a minimum above the maximum, so the order of the two writes depends on the direction.
-    public void SetRange(double minimum, double maximum, double? steps)
-    {
-      if (minimum >= Control.Maximum)
-      {
-        Control.Maximum = maximum;
-        Control.Minimum = minimum;
-      }
-      else
-      {
-        Control.Minimum = minimum;
-        Control.Maximum = maximum;
-      }
-
-      stepSize = steps is > 0 ? (maximum - minimum) / steps.Value : null;
-    }
-
-    public double Snap(double value) =>
-      stepSize is { } step ? Control.Minimum + (Math.Round((value - Control.Minimum) / step) * step) : value;
   }
 }
 

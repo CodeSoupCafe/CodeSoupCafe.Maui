@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: complete
 created: 2026-11-23
 priority: medium
 tags:
@@ -11,12 +11,15 @@ depends_on:
 - 012-vector-canvas-view
 - 013-calendar-view
 created_at: 2026-11-23T00:11:56.320609500Z
-updated_at: 2026-11-23T00:19:30.989861400Z
+updated_at: 2026-11-24T23:56:46.407891800Z
+completed_at: 2026-11-24T23:56:46.407891800Z
 transitions:
 - status: planned
   at: 2026-11-23T00:12:16.311369700Z
 - status: in-progress
   at: 2026-11-23T00:19:30.989861400Z
+- status: complete
+  at: 2026-11-24T23:56:46.407891800Z
 ---
 # Surface commit signal and snapshot - one commit per two-way edit, save and restore a surface as A2UI messages
 
@@ -71,7 +74,7 @@ An app (Free Friend spec 340) must save every surface and send each user edit to
 
 - [x] Core (`SurfaceCommitTests`): one commit for a changed value; none for no change, a repeat, or typing back the agent value; typing survives an agent update on another path; an agent update of the path is the new baseline; snapshot round trip; same snapshot text twice; a restored surface raises no commits; nested template resolves the inner path against the item.
 - [x] Host (`SurfaceRendererTests`): TextField commits on Enter, not on each key; CheckBox commits once; agent data shows in the control with no commit; Slider commits on release only, and at once with no drag; date pick commits; a template row commits its item path.
-- [ ] Device check (user): in the showcase, leave a text field, end a canvas gesture, then tap Restore. Each edit adds one line to "Saved edits", and Restore shows the same surface and data.
+- [x] Device check (user): in the showcase, leave a text field, end a canvas gesture, then tap Restore. Each edit adds one line to "Saved edits", and Restore shows the same surface and data.
 
 ## Notes
 
@@ -93,3 +96,4 @@ User decision: every key press and every commit go through the same debounced sa
 - Tests: `SurfaceAutoSaveTests` (12, with `FakeTimeProvider` from Microsoft.Extensions.TimeProvider.Testing 10.11.1); two new `SurfaceRendererTests`. Filtered runs: Core 41 passed (`SurfaceAutoSaveTests`, `SurfaceCommitTests`, `ReadOnlySurfaceTests`); AgentUI 72 passed (`SurfaceRendererTests`, `CalendarAdapterTests`, `CodeSoupCafeCatalogTests`).
 - Review fixes (code-reviewer-agent, 2026-11-23): a cancel thrown by the save delegate itself is a failure ("Not saved", logged), not a stop; a real stop (the caller's token) keeps the edits, shows Saving, and starts the delay again. `FlushAsync` and `DisposeAsync` throw a failed save, so the app knows the data was not saved. The timer stops only after the save holds the gate. Every save-state change runs under the auto-save lock, so a late "Saved" cannot overwrite a newer "Saving". An edit after dispose is logged as an error. The renderer shows a save-state change on `ISaveStateView` views only, with no adapter update, so a canvas gesture draws nothing extra. While saving, the indicator shows only the spinner (its screen reader text is "Saving"); then "Saved" or "Not saved". New tests: delegate cancel, failed flush, failed dispose, stopped flush. Filtered runs: Core 45 passed; AgentUI 72 passed.
 - Known (low): `Surface` keeps the save state of a template row key after the row is gone; a new row with the same key shows the old state until it edits.
+- 2026-11-24: Device checks done (user). All checks of this spec pass.

@@ -81,10 +81,13 @@ public class ScriptedAGUIAgentTests
     private readonly List<(Func<string, bool> Matches, TaskCompletionSource<string> Done)> logWaiters = [];
     private readonly Task running;
 
+    // A canvas load ends on another thread, so it is held until the test body is done.
+    private readonly GatedVectorSourceResolver sourceResolver = new();
+
     public Host()
     {
       var functions = FunctionRegistry.CreateBasic();
-      var registry = new ComponentAdapterRegistry().AddBasicCatalog().UseCodeSoupCafeCatalog(functions);
+      var registry = new ComponentAdapterRegistry().AddBasicCatalog().UseCodeSoupCafeCatalog(functions, new CodeSoupCafeCatalogOptions { SourceResolver = sourceResolver });
       Processor = new A2UIProcessor(functions);
       Session = new A2UISession(Processor, registry);
       Session.MessageSent += (_, message) =>
@@ -177,6 +180,7 @@ public class ScriptedAGUIAgentTests
 
     public async ValueTask DisposeAsync()
     {
+      sourceResolver.Open();
       Agent.Transport.Complete();
       await running;
       await Session.DisposeAsync();

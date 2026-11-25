@@ -49,6 +49,8 @@
 		<PackageReference Include="SkiaSharp" Version="4.157.0" />
 		<PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="4.157.0" />
 		<PackageReference Include="Svg.Skia" Version="5.2.3" />
+		<!-- MarkdownLabel and the A2UI Text parse Markdown with it (free-friend spec 337 slice 3). -->
+		<PackageReference Include="Markdig" Version="1.0.1" />
 		<!-- Records a MAUI IDrawable into an SKPicture (DrawableVectorSource, spec 012). -->
 		<PackageReference Include="Microsoft.Maui.Graphics.Skia" Version="10.0.130" />
 		<PackageReference Include="AsyncAwaitBestPractices.MVVM" Version="6.0.4" />

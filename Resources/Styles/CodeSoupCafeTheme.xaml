@@ -336,4 +336,101 @@
     <Setter Property="EventIndicatorSelectedTextColor" Value="{AppThemeBinding Light={StaticResource CscCalendarOnAccentLight}, Dark={StaticResource CscCalendarOnAccentDark}}"/>
   </Style>
 
+  <!-- Common controls (spec 018). The setters read these keys once, so an app changes a look with its own style BasedOn the Csc style. -->
+  <Color x:Key="CscChipFillLight">#FAFAFA</Color>
+  <Color x:Key="CscChipFillDark">#2C2C2E</Color>
+  <Color x:Key="CscChipTextLight">#222222</Color>
+  <Color x:Key="CscChipTextDark">#DDDDDD</Color>
+  <Color x:Key="CscChipSelectedFillLight">#42A5F5</Color>
+  <Color x:Key="CscChipSelectedFillDark">#1E88E5</Color>
+  <Color x:Key="CscChipSelectedTextLight">#FFFFFF</Color>
+  <Color x:Key="CscChipSelectedTextDark">#FFFFFF</Color>
+  <SolidColorBrush x:Key="CscChipStrokeLight" Color="#E5E5EA"/>
+  <SolidColorBrush x:Key="CscChipStrokeDark" Color="#3A3A3C"/>
+  <SolidColorBrush x:Key="CscChipSelectedStrokeLight" Color="#42A5F5"/>
+  <SolidColorBrush x:Key="CscChipSelectedStrokeDark" Color="#1E88E5"/>
+
+  <Style x:Key="CscChipStyle" TargetType="controls:ChipView">
+    <Setter Property="Padding" Value="12,6"/>
+    <Setter Property="StrokeThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="16"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FillColor" Value="{AppThemeBinding Light={StaticResource CscChipFillLight}, Dark={StaticResource CscChipFillDark}}"/>
+    <Setter Property="SelectedFillColor" Value="{AppThemeBinding Light={StaticResource CscChipSelectedFillLight}, Dark={StaticResource CscChipSelectedFillDark}}"/>
+    <Setter Property="StrokeBrush" Value="{AppThemeBinding Light={StaticResource CscChipStrokeLight}, Dark={StaticResource CscChipStrokeDark}}"/>
+    <Setter Property="SelectedStrokeBrush" Value="{AppThemeBinding Light={StaticResource CscChipSelectedStrokeLight}, Dark={StaticResource CscChipSelectedStrokeDark}}"/>
+    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CscChipTextLight}, Dark={StaticResource CscChipTextDark}}"/>
+    <Setter Property="SelectedTextColor" Value="{AppThemeBinding Light={StaticResource CscChipSelectedTextLight}, Dark={StaticResource CscChipSelectedTextDark}}"/>
+  </Style>
+
+  <!-- A small chip inside a line of text, such as a date under a task name. -->
+  <Style x:Key="CscChipCompactStyle" TargetType="controls:ChipView" BasedOn="{StaticResource CscChipStyle}">
+    <Setter Property="Padding" Value="8,2"/>
+    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="IconSize" Value="14"/>
+  </Style>
+
+  <!-- Selected keeps the fill and the text color and shows an accent outline. -->
+  <SolidColorBrush x:Key="CscChipOutlineStrokeLight" Color="#007AFF"/>
+  <SolidColorBrush x:Key="CscChipOutlineStrokeDark" Color="#0A84FF"/>
+  <Style x:Key="CscChipOutlineStyle" TargetType="controls:ChipView" BasedOn="{StaticResource CscChipStyle}">
+    <Setter Property="SelectedFillColor" Value="{AppThemeBinding Light={StaticResource CscChipFillLight}, Dark={StaticResource CscChipFillDark}}"/>
+    <Setter Property="SelectedTextColor" Value="{AppThemeBinding Light={StaticResource CscChipTextLight}, Dark={StaticResource CscChipTextDark}}"/>
+    <Setter Property="SelectedStrokeBrush" Value="{AppThemeBinding Light={StaticResource CscChipOutlineStrokeLight}, Dark={StaticResource CscChipOutlineStrokeDark}}"/>
+    <Setter Property="SelectedStrokeThickness" Value="2"/>
+  </Style>
+
+  <!-- No fill until selected, then an accent fill with white text. -->
+  <Color x:Key="CscChipClearText">#808080</Color>
+  <Color x:Key="CscChipClearSelectedFill">#42A5F5</Color>
+  <SolidColorBrush x:Key="CscChipClearStroke" Color="#C7C7CC"/>
+  <SolidColorBrush x:Key="CscChipClearSelectedStroke" Color="#42A5F5"/>
+  <Style x:Key="CscChipClearStyle" TargetType="controls:ChipView" BasedOn="{StaticResource CscChipStyle}">
+    <Setter Property="Padding" Value="10,4"/>
+    <Setter Property="CornerRadius" Value="14"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="FillColor" Value="Transparent"/>
+    <Setter Property="SelectedFillColor" Value="{StaticResource CscChipClearSelectedFill}"/>
+    <Setter Property="StrokeBrush" Value="{StaticResource CscChipClearStroke}"/>
+    <Setter Property="SelectedStrokeBrush" Value="{StaticResource CscChipClearSelectedStroke}"/>
+    <Setter Property="TextColor" Value="{StaticResource CscChipClearText}"/>
+    <Setter Property="SelectedTextColor" Value="White"/>
+  </Style>
+
+  <Color x:Key="CscSliderActiveLight">#007AFF</Color>
+  <Color x:Key="CscSliderActiveDark">#FFFFFF</Color>
+  <Color x:Key="CscSliderTrackLight">#C8C8C8</Color>
+  <Color x:Key="CscSliderTrackDark">#404040</Color>
+  <Color x:Key="CscSliderDisabledLight">#ACACAC</Color>
+  <Color x:Key="CscSliderDisabledDark">#404040</Color>
+
+  <!-- The free-friend slider look: accent thumb and track, white in dark mode, gray when disabled. -->
+  <Style x:Key="CscSliderStyle" TargetType="controls:SliderView">
+    <Setter Property="Spacing" Value="2"/>
+    <Setter Property="ThumbColor" Value="{AppThemeBinding Light={StaticResource CscSliderActiveLight}, Dark={StaticResource CscSliderActiveDark}}"/>
+    <Setter Property="TrackColor" Value="{AppThemeBinding Light={StaticResource CscSliderActiveLight}, Dark={StaticResource CscSliderActiveDark}}"/>
+    <Setter Property="MaximumTrackColor" Value="{AppThemeBinding Light={StaticResource CscSliderTrackLight}, Dark={StaticResource CscSliderTrackDark}}"/>
+    <Setter Property="DisabledColor" Value="{AppThemeBinding Light={StaticResource CscSliderDisabledLight}, Dark={StaticResource CscSliderDisabledDark}}"/>
+  </Style>
+
+  <Style x:Key="CscStepperStyle" TargetType="controls:StepperView">
+    <Setter Property="Spacing" Value="2"/>
+  </Style>
+
+  <Style x:Key="CscProgressBarStyle" TargetType="controls:ProgressBarView">
+    <Setter Property="Spacing" Value="4"/>
+    <Setter Property="ProgressColor" Value="{AppThemeBinding Light={StaticResource CscAccentLight}, Dark={StaticResource CscAccentDark}}"/>
+  </Style>
+
+  <Color x:Key="CscLoadingCoverLight">#80FFFFFF</Color>
+  <Color x:Key="CscLoadingCoverDark">#80000000</Color>
+
+  <Style x:Key="CscLoadingStyle" TargetType="controls:LoadingOverlay">
+    <Setter Property="SpinnerColor" Value="{AppThemeBinding Light={StaticResource CscAccentLight}, Dark={StaticResource CscAccentDark}}"/>
+    <Setter Property="MessageColor" Value="{AppThemeBinding Light={StaticResource CscMenuTextLight}, Dark={StaticResource CscMenuTextDark}}"/>
+    <Setter Property="CoverColor" Value="{AppThemeBinding Light={StaticResource CscLoadingCoverLight}, Dark={StaticResource CscLoadingCoverDark}}"/>
+    <Setter Property="CardColor" Value="{AppThemeBinding Light={StaticResource CscPopupSurfaceLight}, Dark={StaticResource CscPopupSurfaceDark}}"/>
+  </Style>
+
 </ResourceDictionary>

@@ -31,7 +31,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
     <PackageReference Include="CommunityToolkit.Maui" Version="16.0.0" />
-    <PackageReference Include="Markdig" Version="1.0.1" />
     <!-- AG-UI event types for the AG-UI transport (spec 011 slice 5). -->
     <PackageReference Include="AGUI.Abstractions" Version="1.0.1" />
   </ItemGroup>

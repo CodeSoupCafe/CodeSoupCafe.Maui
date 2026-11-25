@@ -206,3 +206,4 @@ None.
   - `CoalescedMainThreadAction` is the one "run once per main-thread turn" helper for the canvas redraw, the overlay redraw, and the minimap redraw.
   - The sample canvas page shows the corner minimap.
   Tests: `VectorMinimapTests` (13) and `VectorOverlayTests` (7). All 60 vector tests pass. The minimap drag and tap feel on a device are the user's checks.
+- 2026-11-24: Device checks done (user). All checks of this spec pass.

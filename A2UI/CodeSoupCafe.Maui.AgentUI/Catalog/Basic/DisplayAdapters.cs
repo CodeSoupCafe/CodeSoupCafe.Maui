@@ -2,22 +2,21 @@ namespace CodeSoupCafe.Maui.AgentUI.Catalog.Basic;
 
 using System.Text.Json.Nodes;
 using CodeSoupCafe.Maui.AgentUI.Hosting;
-using Markdig;
-using Markdig.Syntax;
-using Markdig.Syntax.Inlines;
+using CodeSoupCafe.Maui.Controls;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Controls.Shapes;
 using Path = Microsoft.Maui.Controls.Shapes.Path;
 
-/// <summary>Text with the simple Markdown of the basic catalog: headings, emphasis, code, and lists. No HTML, images, or links.</summary>
+/// <summary>Text with the simple Markdown of the basic catalog, through <see cref="MarkdownFormatter"/>. Links show their text; HTML shows as written.</summary>
 public sealed class TextAdapter : ComponentAdapter<Label>
 {
   public override string ComponentName => BasicComponent.Text;
 
-  protected override Label CreateView(ComponentContext context) => new() { LineBreakMode = LineBreakMode.WordWrap };
-
-  protected override void UpdateView(Label view, ComponentContext context)
+  /// <summary>The caption variant is smaller and muted. The CodeSoupCafe Text uses it too.</summary>
+  public static void ApplyVariant(Label view, ComponentContext context)
   {
+    ArgumentNullException.ThrowIfNull(view);
+    ArgumentNullException.ThrowIfNull(context);
     if (context.Literal(BasicProperty.Variant) == BasicValue.Caption)
     {
       view.FontSize = BasicTheme.CaptionFontSize;
@@ -28,131 +27,14 @@ public sealed class TextAdapter : ComponentAdapter<Label>
       view.ClearValue(Label.FontSizeProperty);
       view.SetAppThemeColor(Label.TextColorProperty, BasicTheme.TextLight, BasicTheme.TextDark);
     }
-
-    view.FormattedText = MarkdownText.ToFormattedString(context.String(BasicProperty.Text) ?? string.Empty);
-  }
-}
-
-/// <summary>Turns simple Markdown into spans. Markdig parses; this only maps the blocks and inlines it finds.</summary>
-public static class MarkdownText
-{
-  private const string ListBullet = "• ";
-  private const string LineSeparator = "\n";
-
-  private static readonly double[] HeadingFontSizes = [22, 20, 18, 16, 15, 14];
-
-  public static FormattedString ToFormattedString(string markdown)
-  {
-    var formatted = new FormattedString();
-    var isFirstBlock = true;
-    foreach (var block in Markdown.Parse(markdown))
-    {
-      AppendBlock(block, formatted, ref isFirstBlock);
-    }
-
-    return formatted;
   }
 
-  private static void AppendBlock(Block block, FormattedString formatted, ref bool isFirstBlock)
+  protected override Label CreateView(ComponentContext context) => new() { LineBreakMode = LineBreakMode.WordWrap };
+
+  protected override void UpdateView(Label view, ComponentContext context)
   {
-    switch (block)
-    {
-      case HeadingBlock heading:
-        StartBlock(formatted, ref isFirstBlock);
-        AppendInlines(heading.Inline, formatted, new SpanStyle(Bold: true, FontSize: HeadingFontSizes[Math.Clamp(heading.Level, 1, HeadingFontSizes.Length) - 1]));
-        break;
-
-      case ParagraphBlock paragraph:
-        StartBlock(formatted, ref isFirstBlock);
-        AppendInlines(paragraph.Inline, formatted, default);
-        break;
-
-      case ListBlock list:
-        var number = int.TryParse(list.OrderedStart, out var start) ? start : 1;
-        foreach (var item in list.OfType<ListItemBlock>())
-        {
-          StartBlock(formatted, ref isFirstBlock);
-          formatted.Spans.Add(new Span { Text = list.IsOrdered ? $"{number++}. " : ListBullet });
-          var isFirstInItem = true;
-          foreach (var child in item)
-          {
-            if (!isFirstInItem)
-            {
-              formatted.Spans.Add(new Span { Text = LineSeparator });
-            }
-
-            isFirstInItem = false;
-            if (child is LeafBlock { Inline: { } inline })
-            {
-              AppendInlines(inline, formatted, default);
-            }
-          }
-        }
-
-        break;
-
-      case LeafBlock { Inline: null } leaf when leaf.Lines.Count > 0:
-        StartBlock(formatted, ref isFirstBlock);
-        formatted.Spans.Add(new Span { Text = leaf.Lines.ToString() });
-        break;
-
-      case ContainerBlock container:
-        foreach (var child in container)
-        {
-          AppendBlock(child, formatted, ref isFirstBlock);
-        }
-
-        break;
-    }
-  }
-
-  private static void StartBlock(FormattedString formatted, ref bool isFirstBlock)
-  {
-    if (!isFirstBlock)
-    {
-      formatted.Spans.Add(new Span { Text = LineSeparator });
-    }
-
-    isFirstBlock = false;
-  }
-
-  private static void AppendInlines(ContainerInline? container, FormattedString formatted, SpanStyle style)
-  {
-    for (var inline = container?.FirstChild; inline is not null; inline = inline.NextSibling)
-    {
-      switch (inline)
-      {
-        case LiteralInline literal:
-          formatted.Spans.Add(style.ToSpan(literal.Content.ToString()));
-          break;
-        case CodeInline code:
-          formatted.Spans.Add(style.ToSpan(code.Content));
-          break;
-        case LineBreakInline:
-          formatted.Spans.Add(new Span { Text = LineSeparator });
-          break;
-        case EmphasisInline emphasis:
-          AppendInlines(emphasis, formatted, emphasis.DelimiterCount >= 2 ? style with { Bold = true } : style with { Italic = true });
-          break;
-        case ContainerInline nested:
-          AppendInlines(nested, formatted, style);
-          break;
-      }
-    }
-  }
-
-  private readonly record struct SpanStyle(bool Bold = false, bool Italic = false, double? FontSize = null)
-  {
-    public Span ToSpan(string text)
-    {
-      var span = new Span { Text = text, FontAttributes = (Bold ? FontAttributes.Bold : FontAttributes.None) | (Italic ? FontAttributes.Italic : FontAttributes.None) };
-      if (FontSize is { } size)
-      {
-        span.FontSize = size;
-      }
-
-      return span;
-    }
+    ApplyVariant(view, context);
+    view.FormattedText = MarkdownFormatter.Format(context.String(BasicProperty.Text) ?? string.Empty, view.FontSize, view.FontAttributes);
   }
 }
 

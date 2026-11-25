@@ -41,6 +41,19 @@ public class SurfaceRendererTests
   }
 
   [Fact]
+  public async Task BasicText_KeepsNestedItemsAndEntities_OnAStockLabel()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync("""{"version": "1.0", "createSurface": {"surfaceId": "s"}}""");
+    await host.ApplyAsync(Components("""[{"id": "root", "component": "Text", "text": "- fish &amp; chips\n  - peas"}]"""));
+    using var renderer = host.Render("s");
+
+    var label = renderer.RootView.Should().BeOfType<Label>().Subject;
+
+    TextOf(label).Should().Be("•  fish &amp; chips\n  •  peas");
+  }
+
+  [Fact]
   public async Task ContactFormReplay_NoFlexLayoutIsADirectChildOfAnother()
   {
     await using var host = Host.Create();
@@ -361,7 +374,7 @@ public class SurfaceRendererTests
     await host.ApplyAsync(Components("""[{"id": "root", "component": "Slider", "min": 0, "max": 10, "steps": 5, "value": {"@path": "/level"}}]"""));
     using var renderer = host.Render(SurfaceId);
 
-    ((SliderAdapter.SliderView)renderer.RootView!).Control.Value = 3.1;
+    ((SliderAdapter.SliderField)renderer.RootView!).Control.Value = 3.1;
 
     host.Surface.DataModel.Get("/level")!.GetValue<double>().Should().Be(4);
   }
@@ -487,7 +500,7 @@ public class SurfaceRendererTests
     await host.ApplyAsync(Components("""[{"id": "root", "component": "Slider", "min": 0, "max": 10, "value": {"@path": "/level"}}]"""));
     using var renderer = host.Render(SurfaceId);
     var commits = Commits(host.Surface);
-    var slider = ((SliderAdapter.SliderView)renderer.RootView!).Control;
+    var slider = ((SliderAdapter.SliderField)renderer.RootView!).Control;
 
     ((Microsoft.Maui.ISlider)slider).DragStarted();
     slider.Value = 2;
@@ -507,7 +520,7 @@ public class SurfaceRendererTests
     using var renderer = host.Render(SurfaceId);
     var commits = Commits(host.Surface);
 
-    ((SliderAdapter.SliderView)renderer.RootView!).Control.Value = 3;
+    ((SliderAdapter.SliderField)renderer.RootView!).Control.Value = 3;
 
     commits.Should().ContainSingle().Which.Value!.GetValue<double>().Should().Be(3);
   }
@@ -598,7 +611,7 @@ public class SurfaceRendererTests
     var commits = Commits(host.Surface);
     var views = renderer.RenderedViews;
     var checkBox = (CheckBoxAdapter.CheckBoxRow)views["done"];
-    var slider = (SliderAdapter.SliderView)views["level"];
+    var slider = (SliderAdapter.SliderField)views["level"];
     var date = (DateTimeInputAdapter.DateTimeInputView)views["when"];
     var picker = (ChoicePickerAdapter.ChoicePickerView)views["picked"];
 

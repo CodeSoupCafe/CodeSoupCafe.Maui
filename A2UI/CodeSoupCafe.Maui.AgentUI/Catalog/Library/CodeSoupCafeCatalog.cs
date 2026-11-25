@@ -22,6 +22,9 @@ public sealed class CodeSoupCafeCatalogOptions
 
   /// <summary>Which VectorCanvas source forms are allowed. The default allows no network.</summary>
   public IVectorSourceResolver SourceResolver { get; init; } = VectorSourceResolver.CreateDefault();
+
+  /// <summary>Off by default. On Android a selectable Text takes the tap, so turn it on only where no Text sits in a Button, CheckBox, Tabs header, Modal trigger, or ChoicePicker row.</summary>
+  public bool IsTextSelectable { get; init; }
 }
 
 /// <summary>The CodeSoupCafe catalog: basic components drawn with library controls, and the mixable codesoupcafe.maui/1.0 catalog.</summary>
@@ -29,7 +32,7 @@ public static class CodeSoupCafeCatalog
 {
   public const string CatalogId = "codesoupcafe.maui/1.0";
 
-  /// <summary>Registers Icon on SvgIcon and Tabs on CardToggleView in the basic catalog, then VectorCanvas, ToggleTabs, Calendar, and the zoom functions in codesoupcafe.maui/1.0. Call it after AddBasicCatalog.</summary>
+  /// <summary>Registers Text on MarkdownLabel, Icon on SvgIcon, and Tabs on CardToggleView in the basic catalog, then VectorCanvas, ToggleTabs, Calendar, Chip, Stepper, ProgressBar, Loading, and the zoom functions in codesoupcafe.maui/1.0. Call it after AddBasicCatalog.</summary>
   public static IComponentAdapterRegistry UseCodeSoupCafeCatalog(this IComponentAdapterRegistry registry, FunctionRegistry functions, CodeSoupCafeCatalogOptions? options = null)
   {
     ArgumentNullException.ThrowIfNull(registry);
@@ -37,11 +40,16 @@ public static class CodeSoupCafeCatalog
     options ??= new CodeSoupCafeCatalogOptions();
     var canvases = new VectorCanvasViewRegistry();
     registry
+      .Register(A2UIConstants.BasicCatalogId, new MarkdownTextAdapter(options.IsTextSelectable))
       .Register(A2UIConstants.BasicCatalogId, new SvgIconAdapter())
       .Register(A2UIConstants.BasicCatalogId, new CardToggleTabsAdapter())
       .Register(CatalogId, new ToggleTabsAdapter(options.TitleFit))
       .Register(CatalogId, new VectorCanvasAdapter(options.SourceResolver, canvases))
-      .Register(CatalogId, new CalendarAdapter());
+      .Register(CatalogId, new CalendarAdapter())
+      .Register(CatalogId, new ChipAdapter())
+      .Register(CatalogId, new StepperAdapter())
+      .Register(CatalogId, new ProgressBarAdapter())
+      .Register(CatalogId, new LoadingAdapter());
     // A zoom changes only the view, so it is a viewing function.
     functions
       .Register(CatalogId, new ZoomToFitFunction(canvases), isViewing: true)
@@ -57,6 +65,10 @@ public static class LibraryComponent
   public const string VectorCanvas = "VectorCanvas";
   public const string ToggleTabs = "ToggleTabs";
   public const string Calendar = "Calendar";
+  public const string Chip = "Chip";
+  public const string Stepper = "Stepper";
+  public const string ProgressBar = "ProgressBar";
+  public const string Loading = "Loading";
 }
 
 public static class LibraryProperty
@@ -88,6 +100,8 @@ public static class LibraryProperty
   public const string ShownDate = "shownDate";
   public const string EventId = "eventId";
   public const string Date = "date";
+  public const string Step = "step";
+  public const string Active = "active";
   public const string Id = "id";
   public const string Title = "title";
   public const string Start = "start";

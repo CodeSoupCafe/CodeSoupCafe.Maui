@@ -251,7 +251,7 @@
     <value>Last tap: {0}</value>
   </data>
   <data name="LibraryCatalogPageDescription" xml:space="preserve">
-    <value>Icon on SvgIcon, Tabs on CardToggleView, ToggleTabs, VectorCanvas with its two-way viewport and selection, and Calendar. The agent buttons send zoom calls and calendar views.</value>
+    <value>Icon on SvgIcon, Tabs on CardToggleView, ToggleTabs, VectorCanvas with its two-way viewport and selection, Calendar, Chip, Stepper, ProgressBar, and Loading. The agent buttons send zoom calls, calendar views, progress, and the loading state.</value>
   </data>
   <data name="LibraryCatalogPageTitle" xml:space="preserve">
     <value>CodeSoupCafe catalog</value>
@@ -624,5 +624,92 @@
   </data>
   <data name="ZoomToFitButton" xml:space="preserve">
     <value>Zoom to fit</value>
+  </data>
+  <data name="CommonControlsPageTitle" xml:space="preserve">
+    <value>Common controls</value>
+  </data>
+  <data name="ChipTitle" xml:space="preserve">
+    <value>ChipView</value>
+  </data>
+  <data name="ChipDescription" xml:space="preserve">
+    <value>One chip control for every look: filter chips (one on), option chips (many on), compact chips in a line, and chips with an icon. The owner sets IsSelected; a tap runs the command.</value>
+  </data>
+  <data name="FilterChipNames" xml:space="preserve">
+    <value>All;Today;Week;Month</value>
+  </data>
+  <data name="OptionChipNames" xml:space="preserve">
+    <value>Work;Home;Errands;Health</value>
+  </data>
+  <data name="SelectedChipsFormat" xml:space="preserve">
+    <value>Selected: {0}</value>
+  </data>
+  <data name="NoneText" xml:space="preserve">
+    <value>none</value>
+  </data>
+  <data name="CompactChipText" xml:space="preserve">
+    <value>Tomorrow</value>
+  </data>
+  <data name="IconChipText" xml:space="preserve">
+    <value>Starred</value>
+  </data>
+  <data name="SliderTitle" xml:space="preserve">
+    <value>SliderView</value>
+  </data>
+  <data name="SliderDescription" xml:space="preserve">
+    <value>A caption, a snap to steps, and a two-way value. The unit slider (0 to 1) needs no setup. The same view draws the basic A2UI Slider.</value>
+  </data>
+  <data name="SliderValueFormat" xml:space="preserve">
+    <value>Value {0:0.00}</value>
+  </data>
+  <data name="UnitSliderLabel" xml:space="preserve">
+    <value>Unit slider</value>
+  </data>
+  <data name="SteppedSliderLabel" xml:space="preserve">
+    <value>0 to 10 in 5 steps</value>
+  </data>
+  <data name="StepperTitle" xml:space="preserve">
+    <value>StepperView</value>
+  </data>
+  <data name="StepperDescription" xml:space="preserve">
+    <value>A caption, the value in its own format, and minus and plus buttons on one line.</value>
+  </data>
+  <data name="ColumnsLabel" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="ColumnsValueFormat" xml:space="preserve">
+    <value>{0} columns</value>
+  </data>
+  <data name="ProgressBarTitle" xml:space="preserve">
+    <value>ProgressBarView</value>
+  </data>
+  <data name="ProgressBarDescription" xml:space="preserve">
+    <value>A caption, a bar from 0 to 1, and the percent. Advance moves it a quarter.</value>
+  </data>
+  <data name="DownloadLabel" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="AdvanceButton" xml:space="preserve">
+    <value>Advance</value>
+  </data>
+  <data name="LoadingTitle" xml:space="preserve">
+    <value>LoadingOverlay</value>
+  </data>
+  <data name="LoadingDescription" xml:space="preserve">
+    <value>Inline, it is a spinner with a message. With a body, it covers the body while loading. The spinner runs only while shown.</value>
+  </data>
+  <data name="LoadingMessage" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="LoadingBodyText" xml:space="preserve">
+    <value>Content under the overlay. Toggle loading to cover it.</value>
+  </data>
+  <data name="ToggleLoadingButton" xml:space="preserve">
+    <value>Toggle loading</value>
+  </data>
+  <data name="AgentAdvanceProgressButton" xml:space="preserve">
+    <value>Agent: advance progress</value>
+  </data>
+  <data name="AgentToggleLoadingButton" xml:space="preserve">
+    <value>Agent: toggle loading</value>
   </data>
 </root>

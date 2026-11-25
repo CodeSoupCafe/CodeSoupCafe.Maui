@@ -14,6 +14,7 @@
     <FlyoutItem Title="{x:Static strings:SampleStrings.LibraryGroupTitle}" FlyoutDisplayOptions="AsMultipleItems">
         <ShellContent Title="{x:Static strings:SampleStrings.CanvasTabTitle}" ContentTemplate="{DataTemplate library:VectorCanvasPage}" Route="VectorCanvas" />
         <ShellContent Title="{x:Static strings:SampleStrings.IconsPageTitle}" ContentTemplate="{DataTemplate library:IconsAndButtonsPage}" Route="IconsAndButtons" />
+        <ShellContent Title="{x:Static strings:SampleStrings.CommonControlsPageTitle}" ContentTemplate="{DataTemplate library:CommonControlsPage}" Route="CommonControls" />
         <ShellContent Title="{x:Static strings:SampleStrings.NavigationPageTitle}" ContentTemplate="{DataTemplate library:NavigationMenuPage}" Route="NavigationMenu" />
         <ShellContent Title="{x:Static strings:SampleStrings.PopoverPageTitle}" ContentTemplate="{DataTemplate library:PopoverMenuPage}" Route="PopoverMenu" />
         <ShellContent Title="{x:Static strings:SampleStrings.ListsPageTitle}" ContentTemplate="{DataTemplate library:ListsPage}" Route="Lists" />

@@ -9,14 +9,18 @@ public class ScrollSettleBehaviorTests
   private const int ItemCount = 50;
 
   private readonly ManualDispatcher dispatcher = new();
-  private readonly CollectionView list = new() { ItemsSource = Enumerable.Range(0, ItemCount).ToList() };
+  // Boxed once: rows are matched by reference, as real row objects are.
+  private readonly List<object> items = Enumerable.Range(0, ItemCount).Cast<object>().ToList();
+  private readonly CollectionView list;
   private readonly ScrollSettleBehavior behavior;
   private readonly List<ScrollPhase> phases = [];
+  private readonly List<int> startedLoads = [];
   private int newerLoads;
   private int olderLoads;
 
   public ScrollSettleBehaviorTests()
   {
+    list = new CollectionView { ItemsSource = items };
     behavior = new ScrollSettleBehavior(dispatcher)
     {
       EdgeThreshold = 5,
@@ -35,15 +39,33 @@ public class ScrollSettleBehaviorTests
       LastVisibleItemIndex = lastVisible,
     });
 
-  // One tick sees the last movement, then two quiet ticks confirm the settle.
-  private void Settle() => dispatcher.Tick(3);
+  // One tick sees the last movement, then three quiet ticks confirm the settle.
+  private void Settle() => dispatcher.Tick(4);
+
+  // A load that never finishes on its own; the test completes it.
+  private TaskCompletionSource RequestPendingLoad(int item)
+  {
+    var completion = new TaskCompletionSource();
+    behavior.RequestLoad(items[item], _ =>
+    {
+      startedLoads.Add(item);
+      return completion.Task;
+    });
+    return completion;
+  }
+
+  private Task RequestInstantLoad(int item) => behavior.RequestLoad(items[item], _ =>
+  {
+    startedLoads.Add(item);
+    return Task.CompletedTask;
+  });
 
   [Fact]
   public void OneGesture_RaisesOneMovingAndOneSettled()
   {
     Scroll(100, 20, 28);
-    Scroll(400, 22, 30);
-    Scroll(900, 24, 32);
+    Scroll(130, 22, 30);
+    Scroll(160, 24, 32);
     behavior.IsMoving.Should().BeTrue();
 
     Settle();
@@ -59,9 +81,9 @@ public class ScrollSettleBehaviorTests
   {
     Scroll(100, 20, 28);
     dispatcher.Tick();
-    Scroll(300, 21, 29);
+    Scroll(150, 21, 29);
     dispatcher.Tick();
-    Scroll(500, 22, 30);
+    Scroll(200, 22, 30);
     dispatcher.Tick();
 
     phases.Should().Equal(ScrollPhase.Moving);
@@ -69,9 +91,55 @@ public class ScrollSettleBehaviorTests
   }
 
   [Fact]
+  public void SlowDrag_KeepsTheGateClosed()
+  {
+    Scroll(100, 20, 28);
+    dispatcher.Tick();
+    Scroll(102, 20, 28);
+    dispatcher.Tick();
+    Scroll(104, 20, 28);
+    dispatcher.Tick();
+    Scroll(106, 20, 28);
+    dispatcher.Tick();
+
+    phases.Should().Equal(ScrollPhase.Moving);
+    behavior.IsMoving.Should().BeTrue();
+  }
+
+  [Fact]
+  public void TwoQuietTicks_DoNotSettle_ThreeDo()
+  {
+    Scroll(100, 20, 28);
+    Scroll(130, 20, 28);
+
+    dispatcher.Tick(3);
+    behavior.IsMoving.Should().BeTrue();
+
+    dispatcher.Tick();
+    phases.Should().Equal(ScrollPhase.Moving, ScrollPhase.Settled);
+  }
+
+  [Fact]
+  public void Fling_RaisesFastScroll_AndSettlesOnlyAfterTenSlowTicks()
+  {
+    Scroll(0, 0, 8);
+    Scroll(500, 10, 18);
+
+    dispatcher.Tick();
+    phases.Should().Equal(ScrollPhase.Moving, ScrollPhase.FastScroll);
+
+    dispatcher.Tick(9);
+    behavior.IsMoving.Should().BeTrue("a fling stays moving until ten slow ticks pass");
+
+    dispatcher.Tick();
+    phases.Should().Equal(ScrollPhase.Moving, ScrollPhase.FastScroll, ScrollPhase.Settled);
+    behavior.IsMoving.Should().BeFalse();
+  }
+
+  [Fact]
   public void SettleNearTheFirstItem_RunsLoadNewerOnce()
   {
-    Scroll(200, 10, 18);
+    Scroll(80, 10, 18);
     Scroll(20, 2, 10);
 
     Settle();
@@ -156,5 +224,177 @@ public class ScrollSettleBehaviorTests
     list.AddLogicalChild(row);
 
     ScrollSettleBehavior.FindFor(row).Should().BeSameAs(behavior);
+  }
+
+  [Fact]
+  public void RequestLoadWhileMoving_StartsAtTheSettle()
+  {
+    Scroll(100, 20, 29);
+    Scroll(130, 20, 29);
+    RequestPendingLoad(24);
+    dispatcher.Tick(3);
+    startedLoads.Should().BeEmpty("nothing loads while the list moves");
+
+    dispatcher.Tick();
+
+    startedLoads.Should().Equal(24);
+  }
+
+  [Fact]
+  public void Settle_StartsRowsInVisualOrder_OnePerStaggerTick()
+  {
+    Scroll(100, 20, 29);
+    Scroll(130, 20, 29);
+    RequestPendingLoad(27);
+    RequestPendingLoad(22);
+    RequestPendingLoad(25);
+
+    Settle();
+    startedLoads.Should().Equal(22);
+
+    dispatcher.Tick();
+    startedLoads.Should().Equal(22, 25);
+
+    dispatcher.Tick();
+    startedLoads.Should().Equal(22, 25, 27);
+
+    dispatcher.Tick();
+    dispatcher.RunningTimerCount.Should().Be(0, "no stagger timer runs once the queue is empty");
+  }
+
+  [Fact]
+  public void Settle_CapsLoadsAtHalfTheVisibleRows()
+  {
+    Scroll(100, 20, 29);
+    Scroll(130, 20, 29);
+    var completions = Enumerable.Range(20, 8).Select(RequestPendingLoad).ToList();
+
+    Settle();
+    dispatcher.Tick(10);
+
+    startedLoads.Should().HaveCount(5, "ten visible rows allow five loads at once");
+
+    completions[0].SetResult();
+    startedLoads.Should().HaveCount(6, "a finished load frees a slot for the next row");
+  }
+
+  [Fact]
+  public void RowThatLeftTheScreen_IsDroppedAtTheSettle()
+  {
+    Scroll(100, 20, 28);
+    var offScreen = behavior.RequestLoad(items[5], _ =>
+    {
+      startedLoads.Add(5);
+      return Task.CompletedTask;
+    });
+    RequestInstantLoad(24);
+
+    Settle();
+
+    offScreen.IsCanceled.Should().BeTrue();
+    startedLoads.Should().Equal(24);
+  }
+
+  [Fact]
+  public void SameRowRequestedTwice_LoadsOnce()
+  {
+    object row = items[20];
+    var completion = new TaskCompletionSource();
+    var first = behavior.RequestLoad(row, _ =>
+    {
+      startedLoads.Add(20);
+      return completion.Task;
+    });
+    var second = behavior.RequestLoad(row, _ =>
+    {
+      startedLoads.Add(20);
+      return Task.CompletedTask;
+    });
+
+    startedLoads.Should().Equal(20);
+    second.Should().BeSameAs(first, "the second request shares the first load");
+    second.IsCompleted.Should().BeFalse();
+  }
+
+  [Fact]
+  public void SeveralInstantLoads_StillStartOnePerStaggerTick()
+  {
+    RequestInstantLoad(20);
+    RequestInstantLoad(21);
+    RequestInstantLoad(22);
+
+    startedLoads.Should().Equal(20);
+
+    dispatcher.Tick();
+    startedLoads.Should().Equal(20, 21);
+
+    dispatcher.Tick();
+    startedLoads.Should().Equal(20, 21, 22);
+  }
+
+  [Fact]
+  public void StopThenRequest_StartsAgainOnTheIdleList()
+  {
+    Scroll(100, 20, 28);
+    RequestPendingLoad(24);
+
+    list.Behaviors.Remove(behavior);
+    list.Behaviors.Add(behavior);
+    RequestInstantLoad(25);
+
+    startedLoads.Should().Equal([25], "a stop drops the held rows and the next request is not held");
+  }
+
+  [Fact]
+  public void IdleListWithNoSettleYet_PacesByTheRowsAskedFor()
+  {
+    RequestPendingLoad(0);
+    RequestPendingLoad(1);
+    RequestPendingLoad(2);
+    RequestPendingLoad(3);
+
+    startedLoads.Should().Equal(0);
+
+    dispatcher.Tick();
+    startedLoads.Should().Equal([0, 1], "four rows asked, so two may load at once");
+
+    dispatcher.Tick(3);
+    startedLoads.Should().Equal(0, 1);
+  }
+
+  [Fact]
+  public void InstantLoads_CompleteTheCallerTask()
+  {
+    var task = RequestInstantLoad(20);
+
+    task.IsCompletedSuccessfully.Should().BeTrue();
+  }
+
+  [Fact]
+  public void FaultedLoad_FaultsTheCallerTask_AndFreesTheSlot()
+  {
+    var faulted = behavior.RequestLoad(items[20], _ => Task.FromException(new InvalidOperationException("boom")));
+    RequestInstantLoad(21);
+
+    faulted.IsFaulted.Should().BeTrue();
+    dispatcher.Tick();
+    startedLoads.Should().Equal(21);
+  }
+
+  [Fact]
+  public void DetachWithWaitingLoads_CancelsThem()
+  {
+    Scroll(100, 20, 28);
+    var waiting = behavior.RequestLoad(items[24], _ =>
+    {
+      startedLoads.Add(24);
+      return Task.CompletedTask;
+    });
+
+    list.Behaviors.Remove(behavior);
+    Settle();
+
+    waiting.IsCanceled.Should().BeTrue();
+    startedLoads.Should().BeEmpty();
   }
 }
