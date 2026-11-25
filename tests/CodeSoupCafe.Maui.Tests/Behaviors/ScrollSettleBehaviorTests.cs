@@ -15,6 +15,7 @@ public class ScrollSettleBehaviorTests
   private readonly ScrollSettleBehavior behavior;
   private readonly List<ScrollPhase> phases = [];
   private readonly List<int> startedLoads = [];
+  private readonly Dictionary<int, CancellationToken> startedTokens = [];
   private int newerLoads;
   private int olderLoads;
 
@@ -42,13 +43,15 @@ public class ScrollSettleBehaviorTests
   // One tick sees the last movement, then three quiet ticks confirm the settle.
   private void Settle() => dispatcher.Tick(4);
 
-  // A load that never finishes on its own; the test completes it.
+  // A load that never finishes on its own; the test completes it, and it follows its token like a real load.
   private TaskCompletionSource RequestPendingLoad(int item)
   {
     var completion = new TaskCompletionSource();
-    behavior.RequestLoad(items[item], _ =>
+    behavior.RequestLoad(items[item], token =>
     {
       startedLoads.Add(item);
+      startedTokens[item] = token;
+      token.Register(() => completion.TrySetCanceled(token));
       return completion.Task;
     });
     return completion;
@@ -330,6 +333,82 @@ public class ScrollSettleBehaviorTests
 
     dispatcher.Tick();
     startedLoads.Should().Equal(20, 21, 22);
+  }
+
+  [Fact]
+  public void RowThatLeftTheScreenWhileLoading_SeesItsTokenCancel()
+  {
+    Scroll(100, 20, 28);
+    Scroll(130, 20, 28);
+    var load = behavior.RequestLoad(items[24], token =>
+    {
+      startedLoads.Add(24);
+      startedTokens[24] = token;
+      var completion = new TaskCompletionSource();
+      token.Register(() => completion.TrySetCanceled(token));
+      return completion.Task;
+    });
+    Settle();
+    startedLoads.Should().Equal(24);
+    startedTokens[24].IsCancellationRequested.Should().BeFalse();
+
+    Scroll(3000, 40, 48);
+    Scroll(3030, 40, 48);
+    Settle();
+
+    startedTokens[24].IsCancellationRequested.Should().BeTrue("the row left the screen while its load ran");
+    load.IsCanceled.Should().BeTrue();
+  }
+
+  [Fact]
+  public void CancelledRowsThatFinishInline_LetTheNextRowsStart()
+  {
+    Scroll(100, 20, 23);
+    Scroll(130, 20, 23);
+    RequestPendingLoad(20);
+    RequestPendingLoad(21);
+    Settle();
+    dispatcher.Tick();
+    startedLoads.Should().Equal(20, 21);
+
+    Scroll(900, 30, 33);
+    Scroll(930, 30, 33);
+    RequestPendingLoad(31);
+    RequestPendingLoad(32);
+    Settle();
+    dispatcher.Tick();
+
+    startedTokens[20].IsCancellationRequested.Should().BeTrue();
+    startedTokens[21].IsCancellationRequested.Should().BeTrue();
+    startedLoads.Should().Equal(20, 21, 31, 32);
+  }
+
+  [Fact]
+  public void RowStillOnScreenWhileLoading_KeepsItsToken()
+  {
+    Scroll(100, 20, 28);
+    Scroll(130, 20, 28);
+    RequestPendingLoad(24);
+    Settle();
+
+    Scroll(160, 21, 29);
+    Scroll(190, 21, 29);
+    Settle();
+
+    startedTokens[24].IsCancellationRequested.Should().BeFalse();
+  }
+
+  [Fact]
+  public void DetachWhileLoading_CancelsTheRunningToken()
+  {
+    Scroll(100, 20, 28);
+    Scroll(130, 20, 28);
+    RequestPendingLoad(24);
+    Settle();
+
+    list.Behaviors.Remove(behavior);
+
+    startedTokens[24].IsCancellationRequested.Should().BeTrue();
   }
 
   [Fact]

@@ -100,7 +100,7 @@ public sealed class ScrollSettleBehavior : Behavior<ItemsView>
   }
 
   /// <summary>Queues one row's heavy load: it starts at a settle, in visual order, at most half the visible rows at once, one start per 80 ms. UI thread only.</summary>
-  /// <remarks>A row that left the screen before its turn is dropped and its task is cancelled. Keep the result in the view model: a row that has its data must not ask again.</remarks>
+  /// <remarks>A row that left the screen before its turn is dropped; one that was loading sees its token cancel. Either way the caller's task is cancelled. Keep the result in the view model: a row that has its data must not ask again.</remarks>
   public Task RequestLoad(object item, Func<CancellationToken, Task> load)
   {
     ArgumentNullException.ThrowIfNull(item);

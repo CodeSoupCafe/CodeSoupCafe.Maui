@@ -45,7 +45,8 @@ Both apps need the same rule: while a list moves, nothing changes the list and n
 - [x] README usage example for a CollectionView with paging.
 - [x] Slower-scroll gate and fling rule in the detector; `FastScroll` phase.
 - [x] `LoadPacer` behind `RequestLoad`; `SnapshotCanvasView` takes its paced turn at the settle.
-- [ ] Adopt in free-friend (spec 006): `ConversationsPage` waveform sweep and `GalleryView` cards call `RequestLoad` instead of loading every visible row at once.
+- [x] One token per row (2026-11-25): `LoadPacer` gives each load its own `CancellationTokenSource`. A settle that finds a loading row outside the range cancels it; `Stop` cancels every waiting and running row; `Finish` disposes the source once the load is over. The cancel loop works on a snapshot, because a load can finish inline and start the next row. Tests: a running row that leaves the screen sees its token cancel and its task cancels; a row still on screen keeps its token; detach cancels the running token; inline-finishing cancels let the next rows start (54 in the filtered run).
+- [x] Adopt in free-friend (spec 006, 2026-11-25): both Conversations lists, the gallery, the model picker and the transcript lines carry the behavior; `ConversationPlaybackView` asks the gate for its waveform; the app's detector, sweep, `RemainingItemsThreshold` paging and waveform cancel API are gone.
 
 ## Progress (2026-11-12)
 

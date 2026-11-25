@@ -2,7 +2,7 @@ namespace CodeSoupCafe.Maui.Behaviors;
 
 using CodeSoupCafe.Maui.Models;
 
-/// <summary>Starts the heavy loads of list rows a few at a time: held while the list moves, then in visual order, at most half the visible rows at once, one new start per stagger tick. UI thread only.</summary>
+/// <summary>Starts the heavy loads of list rows a few at a time: held while the list moves, then in visual order, at most half the visible rows at once, one new start per stagger tick. Each row's load gets its own token, cancelled when the row leaves the screen or the list goes away. UI thread only.</summary>
 internal sealed class LoadPacer
 {
   /// <summary>The share of visible rows that may load at once.</summary>
@@ -14,7 +14,6 @@ internal sealed class LoadPacer
   private readonly IDispatcher dispatcher;
   private readonly List<PendingLoad> waiting = [];
   private readonly Dictionary<object, PendingLoad> inFlight = new(ReferenceEqualityComparer.Instance);
-  private CancellationTokenSource lifetime = new();
   private bool isHeld;
   private bool isStaggering;
   private int visibleCount;
@@ -51,21 +50,21 @@ internal sealed class LoadPacer
   /// <summary>The list moves: nothing new starts until the settle.</summary>
   public void Hold() => isHeld = true;
 
-  /// <summary>The list settled: rows that left the screen are dropped, the rest start in visual order.</summary>
+  /// <summary>The list settled: rows that left the screen are dropped, or cancelled if they were loading, and the rest start in visual order.</summary>
   public void Release(VisibleRange range, Func<object, int> indexOf)
   {
     isHeld = false;
     var isRangeKnown = range.FirstIndex >= 0 && range.LastIndex >= range.FirstIndex;
     visibleCount = isRangeKnown ? range.LastIndex - range.FirstIndex + 1 : 0;
-    if (isRangeKnown && waiting.Count > 0)
+    if (isRangeKnown)
     {
-      foreach (var pending in waiting)
+      foreach (var pending in waiting.Concat(inFlight.Values))
       {
         pending.Index = indexOf(pending.Item);
       }
 
       // A row with an unknown index stays and goes last; ties keep their request order.
-      foreach (var dropped in waiting.Where(pending => pending.Index >= 0 && (pending.Index < range.FirstIndex || pending.Index > range.LastIndex)))
+      foreach (var dropped in waiting.Where(pending => IsOutside(pending, range)))
       {
         dropped.Completion.TrySetCanceled();
       }
@@ -74,26 +73,33 @@ internal sealed class LoadPacer
       var ordered = waiting.OrderBy(OrderIndex).ToList();
       waiting.Clear();
       waiting.AddRange(ordered);
+
+      // A snapshot, because a cancel can finish the load inline, and Finish edits the in-flight set and starts the next row.
+      foreach (var running in inFlight.Values.Where(pending => IsOutside(pending, range)).ToList())
+      {
+        running.Cancellation.Cancel();
+      }
     }
 
     Pump();
   }
 
-  /// <summary>Unload or detach: every waiting and running load is cancelled for its caller, and running loads see a cancelled token. The pacer is done after this.</summary>
+  /// <summary>Unload or detach: every waiting and running load is cancelled for its caller, and running loads see their token cancel. The pacer is done after this.</summary>
   public void Stop()
   {
     isHeld = true;
-    foreach (var pending in waiting.Concat(inFlight.Values))
+    foreach (var pending in waiting.Concat(inFlight.Values).ToList())
     {
+      pending.Cancellation.Cancel();
       pending.Completion.TrySetCanceled();
     }
 
     waiting.Clear();
     inFlight.Clear();
-    // Not disposed: a running load may still register on this token.
-    lifetime.Cancel();
-    lifetime = new CancellationTokenSource();
   }
+
+  private static bool IsOutside(PendingLoad pending, VisibleRange range) =>
+    pending.Index >= 0 && (pending.Index < range.FirstIndex || pending.Index > range.LastIndex);
 
   private static int OrderIndex(PendingLoad pending) => pending.Index < 0 ? int.MaxValue : pending.Index;
 
@@ -134,7 +140,7 @@ internal sealed class LoadPacer
     Task task;
     try
     {
-      task = pending.Load(lifetime.Token);
+      task = pending.Load(pending.Cancellation.Token);
     }
     catch (Exception exception)
     {
@@ -165,6 +171,8 @@ internal sealed class LoadPacer
       pending.Completion.TrySetResult();
     }
 
+    // The load is over, so nothing registers on the token any more.
+    pending.Cancellation.Dispose();
     Pump();
   }
 
@@ -175,6 +183,8 @@ internal sealed class LoadPacer
     public Func<CancellationToken, Task> Load { get; } = load;
 
     public TaskCompletionSource Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public CancellationTokenSource Cancellation { get; } = new();
 
     public int Index { get; set; } = -1;
   }
