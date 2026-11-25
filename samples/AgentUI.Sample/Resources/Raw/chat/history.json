@@ -1,0 +1,129 @@
+{
+  "id": "history",
+  "title": "Long history, the last turn edits the first",
+  "turns": [
+    {
+      "user": "Plan my Saturday.",
+      "answer": {
+        "text": "Here is a plan for Saturday.",
+        "surface": "saturday",
+        "operations": [
+          { "version": "1.0", "createSurface": { "surfaceId": "saturday", "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json" } },
+          {
+            "version": "1.0",
+            "updateDataModel": {
+              "surfaceId": "saturday",
+              "path": "/plan",
+              "value": [
+                { "time": "09:00", "what": "Run by the river" },
+                { "time": "11:00", "what": "Market for fruit and bread" },
+                { "time": "13:00", "what": "Lunch with Ana" },
+                { "time": "16:00", "what": "Fix the bike" },
+                { "time": "19:00", "what": "Cook dinner" }
+              ]
+            }
+          },
+          {
+            "version": "1.0",
+            "updateComponents": {
+              "surfaceId": "saturday",
+              "components": [
+                { "id": "root", "component": "Card", "child": "s_column" },
+                { "id": "s_column", "component": "Column", "children": [ "s_title", "s_list" ] },
+                { "id": "s_title", "component": "Text", "text": "## Saturday" },
+                { "id": "s_list", "component": "List", "direction": "vertical", "children": { "componentId": "s_row", "path": "/plan" } },
+                { "id": "s_row", "component": "Row", "children": [ "s_time", "s_what" ] },
+                { "id": "s_time", "component": "Text", "text": { "@path": "time" } },
+                { "id": "s_what", "component": "Text", "text": { "@path": "what" } }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "user": "What should I cook for dinner?",
+      "answer": {
+        "text": "Try a tomato and bean stew. Here is what you need.",
+        "surface": "dinner",
+        "operations": [
+          { "version": "1.0", "createSurface": { "surfaceId": "dinner", "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json" } },
+          {
+            "version": "1.0",
+            "updateDataModel": {
+              "surfaceId": "dinner",
+              "path": "/items",
+              "value": [
+                { "name": "Tomatoes", "have": true },
+                { "name": "White beans", "have": false },
+                { "name": "Onion", "have": true },
+                { "name": "Garlic", "have": true },
+                { "name": "Bread", "have": false }
+              ]
+            }
+          },
+          {
+            "version": "1.0",
+            "updateComponents": {
+              "surfaceId": "dinner",
+              "components": [
+                { "id": "root", "component": "Card", "child": "d_column" },
+                { "id": "d_column", "component": "Column", "children": [ "d_title", "d_list" ] },
+                { "id": "d_title", "component": "Text", "text": "## Tomato and bean stew" },
+                { "id": "d_list", "component": "List", "direction": "vertical", "children": { "componentId": "d_row", "path": "/items" } },
+                { "id": "d_row", "component": "CheckBox", "label": { "@path": "name" }, "value": { "@path": "have" } }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "user": "Find me a film for the evening.",
+      "answer": {
+        "text": "Three films that fit a quiet evening.",
+        "surface": "film",
+        "operations": [
+          { "version": "1.0", "createSurface": { "surfaceId": "film", "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json" } },
+          {
+            "version": "1.0",
+            "updateDataModel": {
+              "surfaceId": "film",
+              "path": "/films",
+              "value": [
+                { "title": "A slow river", "detail": "Drama, 1 h 52 min" },
+                { "title": "The night garden", "detail": "Mystery, 1 h 40 min" },
+                { "title": "Paper boats", "detail": "Comedy, 1 h 35 min" }
+              ]
+            }
+          },
+          {
+            "version": "1.0",
+            "updateComponents": {
+              "surfaceId": "film",
+              "components": [
+                { "id": "root", "component": "Card", "child": "f_column" },
+                { "id": "f_column", "component": "Column", "children": [ "f_title", "f_list" ] },
+                { "id": "f_title", "component": "Text", "text": "## Films" },
+                { "id": "f_list", "component": "List", "direction": "vertical", "children": { "componentId": "f_row", "path": "/films" } },
+                { "id": "f_row", "component": "Column", "children": [ "f_name", "f_detail" ] },
+                { "id": "f_name", "component": "Text", "text": { "@path": "title" } },
+                { "id": "f_detail", "component": "Text", "text": { "@path": "detail" } }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "user": "Move the run on Saturday to 10:00.",
+      "answer": {
+        "text": "Done. I moved the run in your Saturday plan to 10:00.",
+        "surface": "saturday",
+        "operations": [
+          { "version": "1.0", "updateDataModel": { "surfaceId": "saturday", "path": "/plan/0/time", "value": "10:00" } }
+        ]
+      }
+    }
+  ]
+}

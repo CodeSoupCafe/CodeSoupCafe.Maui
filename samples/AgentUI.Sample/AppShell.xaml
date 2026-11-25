@@ -7,6 +7,7 @@
     xmlns:library="clr-namespace:AgentUI.Sample.Library"
     xmlns:a2ui="clr-namespace:AgentUI.Sample.A2UIPages"
     xmlns:agui="clr-namespace:AgentUI.Sample.AGUIPages"
+    xmlns:chat="clr-namespace:AgentUI.Sample.Chat"
     xmlns:strings="clr-namespace:AgentUI.Sample.Resources.Strings"
     Title="{x:Static strings:SampleStrings.AppTitle}"
     FlyoutBehavior="Flyout">
@@ -35,6 +36,8 @@
 
     <FlyoutItem Title="{x:Static strings:SampleStrings.AGUIGroupTitle}" FlyoutDisplayOptions="AsMultipleItems">
         <ShellContent Title="{x:Static strings:SampleStrings.AGUIPageTitle}" ContentTemplate="{DataTemplate agui:AGUIPage}" Route="AGUI" />
+        <!-- Spec 019: the chat page; //Chat?scenario=<id> and agentui-sample://chat/<id> open a scenario. -->
+        <ShellContent Title="{x:Static strings:SampleStrings.ChatPageTitle}" ContentTemplate="{DataTemplate chat:ChatPage}" Route="Chat" />
     </FlyoutItem>
 
 </Shell>

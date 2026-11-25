@@ -1202,4 +1202,94 @@ public class SampleStrings
 	/// Looks up a localized string similar to Agent: toggle loading.
 	/// </summary>
 	public static string AgentToggleLoadingButton => ResourceManager.GetString("AgentToggleLoadingButton", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to Chat with A2UI.
+	/// </summary>
+	public static string ChatPageTitle => ResourceManager.GetString("ChatPageTitle", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to Scenario.
+	/// </summary>
+	public static string ChatScenarioPickerTitle => ResourceManager.GetString("ChatScenarioPickerTitle", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to Next turn.
+	/// </summary>
+	public static string ChatNextTurnButton => ResourceManager.GetString("ChatNextTurnButton", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to Reload history.
+	/// </summary>
+	public static string ChatReloadHistoryButton => ResourceManager.GetString("ChatReloadHistoryButton", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to Send.
+	/// </summary>
+	public static string ChatSendButton => ResourceManager.GetString("ChatSendButton", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to {0} - ready.
+	/// </summary>
+	public static string ChatStatusReadyFormat => ResourceManager.GetString("ChatStatusReadyFormat", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to {0} - step {1} done.
+	/// </summary>
+	public static string ChatStatusDoneFormat => ResourceManager.GetString("ChatStatusDoneFormat", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to Turn {0} of {1}.
+	/// </summary>
+	public static string ChatStepTurnFormat => ResourceManager.GetString("ChatStepTurnFormat", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to Answered {0}.
+	/// </summary>
+	public static string ChatStepAnswerFormat => ResourceManager.GetString("ChatStepAnswerFormat", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to History reloaded.
+	/// </summary>
+	public static string ChatStepReloadedText => ResourceManager.GetString("ChatStepReloadedText", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to The script has no more turns. Tap Restart to play it again.
+	/// </summary>
+	public static string ChatNoMoreTurns => ResourceManager.GetString("ChatNoMoreTurns", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to Changed {0} to {1}.
+	/// </summary>
+	public static string ChatEditFormat => ResourceManager.GetString("ChatEditFormat", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to You declined {0}..
+	/// </summary>
+	public static string ChatDeclinedFormat => ResourceManager.GetString("ChatDeclinedFormat", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to Reloaded {0} surfaces from their snapshots. Earlier answers are read-only.
+	/// </summary>
+	public static string ChatReloadedFormat => ResourceManager.GetString("ChatReloadedFormat", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to Building the card….
+	/// </summary>
+	public static string ChatBuildingText => ResourceManager.GetString("ChatBuildingText", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to Card ready.
+	/// </summary>
+	public static string ChatBuiltText => ResourceManager.GetString("ChatBuiltText", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to Updated a card in an earlier answer.
+	/// </summary>
+	public static string ChatEditedEarlierText => ResourceManager.GetString("ChatEditedEarlierText", Culture);
+
+	/// <summary>
+	/// Looks up a localized string similar to {0} - failed: {1}.
+	/// </summary>
+	public static string ChatFailedFormat => ResourceManager.GetString("ChatFailedFormat", Culture);
 }

@@ -1,0 +1,57 @@
+{
+  "id": "tasks",
+  "title": "Packing list you can edit",
+  "turns": [
+    {
+      "user": "Make me a packing list for a beach trip.",
+      "answer": {
+        "text": "Here is a list. Tick what you packed, and add a note if you like.",
+        "surface": "packing",
+        "building": true,
+        "operations": [
+          { "version": "1.0", "createSurface": { "surfaceId": "packing", "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json" } },
+          {
+            "version": "1.0",
+            "updateDataModel": {
+              "surfaceId": "packing",
+              "path": "/",
+              "value": {
+                "items": [
+                  { "name": "Towel", "done": false },
+                  { "name": "Swimsuit", "done": true },
+                  { "name": "Sunglasses", "done": false }
+                ],
+                "note": ""
+              }
+            }
+          },
+          {
+            "version": "1.0",
+            "updateComponents": {
+              "surfaceId": "packing",
+              "components": [
+                { "id": "root", "component": "Card", "child": "p_column" },
+                { "id": "p_column", "component": "Column", "children": [ "p_title", "p_list", "p_note", "p_add" ] },
+                { "id": "p_title", "component": "Text", "text": "## Beach packing list" },
+                { "id": "p_list", "component": "List", "direction": "vertical", "children": { "componentId": "p_row", "path": "/items" } },
+                { "id": "p_row", "component": "CheckBox", "label": { "@path": "name" }, "value": { "@path": "done" } },
+                { "id": "p_note", "component": "TextField", "label": "Notes", "value": { "@path": "/note" } },
+                { "id": "p_add", "component": "Button", "child": "p_add_label", "variant": "primary", "action": { "event": { "name": "addItem" } } },
+                { "id": "p_add_label", "component": "Text", "text": "Add sunscreen" }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "onAction": {
+    "addItem": {
+      "text": "Added sunscreen to your list.",
+      "surface": "packing",
+      "operations": [
+        { "version": "1.0", "updateDataModel": { "surfaceId": "packing", "path": "/items/-", "value": { "name": "Sunscreen", "done": false } } }
+      ]
+    }
+  }
+}

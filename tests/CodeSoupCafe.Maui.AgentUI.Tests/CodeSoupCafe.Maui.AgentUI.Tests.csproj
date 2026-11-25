@@ -32,6 +32,11 @@
     <None Include="..\..\samples\AgentUI.Sample\Resources\Raw\a2ui\*.jsonl" Link="SampleStreams\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- The showcase's scripted AG-UI agent has no MAUI code, so its event sequence is tested here. -->
     <Compile Include="..\..\samples\AgentUI.Sample\AGUI\ScriptedAGUIAgent.cs" Link="SampleAgent\ScriptedAGUIAgent.cs" />
+    <!-- The chat page's scenario format and scripted agent (spec 019) have no MAUI code, so the bundled scenarios are tested here. -->
+    <Compile Include="..\..\samples\AgentUI.Sample\Chat\ChatScenario.cs" Link="SampleChat\ChatScenario.cs" />
+    <Compile Include="..\..\samples\AgentUI.Sample\Chat\ChatScenarioAgent.cs" Link="SampleChat\ChatScenarioAgent.cs" />
+    <Compile Include="..\..\samples\AgentUI.Sample\Chat\ChatLink.cs" Link="SampleChat\ChatLink.cs" />
+    <None Include="..\..\samples\AgentUI.Sample\Resources\Raw\chat\*.json" Link="SampleChat\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- The calendar package needs a dispatcher when a calendar is created. -->
     <Compile Include="..\CodeSoupCafe.Maui.Tests\InlineDispatcher.cs" Link="InlineDispatcher.cs" />
   </ItemGroup>

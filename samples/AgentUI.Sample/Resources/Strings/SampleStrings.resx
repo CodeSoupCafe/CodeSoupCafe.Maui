@@ -712,4 +712,58 @@
   <data name="AgentToggleLoadingButton" xml:space="preserve">
     <value>Agent: toggle loading</value>
   </data>
+  <data name="ChatPageTitle" xml:space="preserve">
+    <value>Chat with A2UI</value>
+  </data>
+  <data name="ChatScenarioPickerTitle" xml:space="preserve">
+    <value>Scenario</value>
+  </data>
+  <data name="ChatNextTurnButton" xml:space="preserve">
+    <value>Next turn</value>
+  </data>
+  <data name="ChatReloadHistoryButton" xml:space="preserve">
+    <value>Reload history</value>
+  </data>
+  <data name="ChatSendButton" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="ChatStatusReadyFormat" xml:space="preserve">
+    <value>{0} - ready</value>
+  </data>
+  <data name="ChatStatusDoneFormat" xml:space="preserve">
+    <value>{0} - step {1} done</value>
+  </data>
+  <data name="ChatStepTurnFormat" xml:space="preserve">
+    <value>Turn {0} of {1}</value>
+  </data>
+  <data name="ChatStepAnswerFormat" xml:space="preserve">
+    <value>Answered {0}</value>
+  </data>
+  <data name="ChatStepReloadedText" xml:space="preserve">
+    <value>History reloaded</value>
+  </data>
+  <data name="ChatNoMoreTurns" xml:space="preserve">
+    <value>The script has no more turns. Tap Restart to play it again.</value>
+  </data>
+  <data name="ChatEditFormat" xml:space="preserve">
+    <value>Changed {0} to {1}</value>
+  </data>
+  <data name="ChatDeclinedFormat" xml:space="preserve">
+    <value>You declined {0}.</value>
+  </data>
+  <data name="ChatReloadedFormat" xml:space="preserve">
+    <value>Reloaded {0} surfaces from their snapshots. Earlier answers are read-only.</value>
+  </data>
+  <data name="ChatBuildingText" xml:space="preserve">
+    <value>Building the card…</value>
+  </data>
+  <data name="ChatBuiltText" xml:space="preserve">
+    <value>Card ready</value>
+  </data>
+  <data name="ChatEditedEarlierText" xml:space="preserve">
+    <value>Updated a card in an earlier answer</value>
+  </data>
+  <data name="ChatFailedFormat" xml:space="preserve">
+    <value>{0} - failed: {1}</value>
+  </data>
 </root>

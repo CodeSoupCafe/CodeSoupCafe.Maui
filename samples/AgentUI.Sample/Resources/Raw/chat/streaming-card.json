@@ -1,0 +1,58 @@
+{
+  "id": "streaming-card",
+  "title": "A card that builds, paints, then grows",
+  "turns": [
+    {
+      "user": "What is the weather in Lisbon this week?",
+      "answer": {
+        "text": "Here is the weather now. The forecast follows in the same card.",
+        "surface": "weather",
+        "building": true,
+        "operations": [
+          { "version": "1.0", "createSurface": { "surfaceId": "weather", "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json" } },
+          { "version": "1.0", "updateDataModel": { "surfaceId": "weather", "path": "/", "value": { "now": "21 °C and sunny" } } },
+          {
+            "version": "1.0",
+            "updateComponents": {
+              "surfaceId": "weather",
+              "components": [
+                { "id": "root", "component": "Card", "child": "w_column" },
+                { "id": "w_column", "component": "Column", "children": [ "w_title", "w_now" ] },
+                { "id": "w_title", "component": "Text", "text": "## Weather in Lisbon" },
+                { "id": "w_now", "component": "Text", "text": { "@path": "/now" } }
+              ]
+            }
+          }
+        ],
+        "moreOperations": [
+          {
+            "version": "1.0",
+            "updateDataModel": {
+              "surfaceId": "weather",
+              "path": "/days",
+              "value": [
+                { "day": "Thursday", "sky": "Sunny, 22 °C" },
+                { "day": "Friday", "sky": "Clouds, 19 °C" },
+                { "day": "Saturday", "sky": "Rain, 16 °C" }
+              ]
+            }
+          },
+          {
+            "version": "1.0",
+            "updateComponents": {
+              "surfaceId": "weather",
+              "components": [
+                { "id": "w_column", "component": "Column", "children": [ "w_title", "w_now", "w_days_title", "w_days" ] },
+                { "id": "w_days_title", "component": "Text", "text": "### Next days" },
+                { "id": "w_days", "component": "List", "direction": "vertical", "children": { "componentId": "w_day_row", "path": "/days" } },
+                { "id": "w_day_row", "component": "Row", "children": [ "w_day", "w_sky" ] },
+                { "id": "w_day", "component": "Text", "text": { "@path": "day" } },
+                { "id": "w_sky", "component": "Text", "text": { "@path": "sky" } }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

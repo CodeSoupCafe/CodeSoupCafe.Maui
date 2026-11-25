@@ -102,28 +102,6 @@ public sealed class ActionsPage : A2UIStreamPage
       await demo.PostAsync(demo.UpdateDataModel("/lastAnswer", string.Format(CultureInfo.CurrentCulture, SampleStrings.ActionReceivedFormat, action.Name, action.Context.ToJsonString())));
     }
   }
-
-  /// <summary>Asks the user before each action runs or goes to the agent, on the main thread.</summary>
-  private sealed class DialogActionGate : IActionGate
-  {
-    public bool IsEnabled { get; set; } = true;
-
-    public Page? Page { get; set; }
-
-    public async ValueTask<bool> AllowAsync(ActionRequest request, CancellationToken cancellationToken)
-    {
-      if (!IsEnabled || Page is not { } page)
-      {
-        return true;
-      }
-
-      var prepared = request.Action;
-      var what = prepared.Message?.Action?.Name ?? prepared.LocalCall?.Name ?? prepared.AgentCall?.Name ?? string.Empty;
-      var details = prepared.Message?.Action?.Context.ToJsonString() ?? prepared.LocalCall?.Arguments.ToJsonString() ?? prepared.AgentCall?.Arguments.ToJsonString() ?? string.Empty;
-      var text = string.Format(CultureInfo.CurrentCulture, SampleStrings.GateMessageFormat, what, details);
-      return await MainThread.InvokeOnMainThreadAsync(() => page.DisplayAlertAsync(SampleStrings.GateTitle, text, SampleStrings.AllowText, SampleStrings.DeclineText));
-    }
-  }
 }
 
 /// <summary>@accessibility: labels, a bound description, a live region, and a bound hidden flag.</summary>

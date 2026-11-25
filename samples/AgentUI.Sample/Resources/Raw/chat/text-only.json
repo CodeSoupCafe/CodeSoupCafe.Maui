@@ -1,0 +1,18 @@
+{
+  "id": "text-only",
+  "title": "Text answers with no surface",
+  "turns": [
+    {
+      "user": "What is A2UI?",
+      "answer": {
+        "text": "A2UI is a protocol for agent-made screens. The agent sends the screen as JSON, and the app draws it with its own controls. This answer has text only, so no surface shows below it."
+      }
+    },
+    {
+      "user": "And AG-UI?",
+      "answer": {
+        "text": "AG-UI carries the conversation: runs, text messages, and activity snapshots. A2UI surfaces ride inside those snapshots."
+      }
+    }
+  ]
+}
