@@ -164,6 +164,7 @@ card.Buttons.Add(new ToggleIconButton { Source = CscIcons.Pin, Text = "Pin" });
 <CollectionView ItemsSource="{Binding Recordings}">
   <CollectionView.Behaviors>
     <behaviors:ScrollSettleBehavior EdgeThreshold="5"
+                                    IsPaging="{Binding IsPageLoading}"
                                     LoadNewerCommand="{Binding LoadNewerCommand}"
                                     LoadOlderCommand="{Binding LoadOlderCommand}" />
   </CollectionView.Behaviors>
@@ -172,6 +173,8 @@ card.Buttons.Add(new ToggleIconButton { Source = CscIcons.Pin, Text = "Pin" });
 
 - `IsMoving` is true from the first `Scrolled` event of a gesture until the list settles. Do not change the list or start heavy work while it is true.
 - At a settle, `LoadNewerCommand` runs once when the first visible index is `EdgeThreshold` or less. `LoadOlderCommand` runs once when the last visible index is within `EdgeThreshold` of the end.
+- A row hands its heavy load to `RequestLoad(item, load)`. The loads start at a settle, in visual order, at most half the visible rows at once, one start per 80 ms. A row that left the screen sees its token cancel.
+- A page read outranks the row loads. The paging command runs before the first row load starts. Bind `IsPaging` to the flag that is true while a page read runs: no new row load starts until the flag turns false. A running row load goes on to its end; the gate never cancels it for a page. A paging command that finishes at once needs no flag.
 - `SettledRange` is the visible range at the last settle. Load per-row data for that range only.
 - `Phases` sends `ScrollPhase.Moving` and `ScrollPhase.Settled` once per gesture.
 - The offset poll stops at the settle. Nothing runs while the list is idle.

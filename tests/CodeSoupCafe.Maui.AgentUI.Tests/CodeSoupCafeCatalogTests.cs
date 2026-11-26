@@ -338,6 +338,18 @@ public class CodeSoupCafeCatalogTests
     capabilities.Should().Contain(CodeSoupCafeCatalog.CatalogId).And.Contain(A2UIConstants.BasicCatalogId);
   }
 
+  [Fact]
+  public async Task DecoderDefinitions_HoldEveryRegisteredComponent_AndNoExternalReference()
+  {
+    await using var host = Host.Create();
+
+    var definitions = host.Session.DecoderDefinitions();
+
+    var components = definitions["anyComponent"]!["oneOf"]!.AsArray().Select(item => item!["$ref"]!.GetValue<string>()["#/$defs/".Length..]).ToArray();
+    components.Should().HaveCount(25).And.Contain(["Text", "Button", "VectorCanvas", "Calendar", "Chip", "Stepper", "ProgressBar", "Loading", "ToggleTabs"]);
+    definitions.ToJsonString().Should().NotContain("common_types.json");
+  }
+
   private static string Canvas(string extraProperties = "") =>
     $$"""
     [{"id": "root", "component": "VectorCanvas", {{LibraryCatalog}},

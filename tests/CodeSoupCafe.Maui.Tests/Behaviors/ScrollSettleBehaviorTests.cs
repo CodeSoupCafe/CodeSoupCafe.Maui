@@ -16,6 +16,7 @@ public class ScrollSettleBehaviorTests
   private readonly List<ScrollPhase> phases = [];
   private readonly List<int> startedLoads = [];
   private readonly Dictionary<int, CancellationToken> startedTokens = [];
+  private readonly Dictionary<int, Task> callerTasks = [];
   private int newerLoads;
   private int olderLoads;
 
@@ -47,7 +48,7 @@ public class ScrollSettleBehaviorTests
   private TaskCompletionSource RequestPendingLoad(int item)
   {
     var completion = new TaskCompletionSource();
-    behavior.RequestLoad(items[item], token =>
+    callerTasks[item] = behavior.RequestLoad(items[item], token =>
     {
       startedLoads.Add(item);
       startedTokens[item] = token;
@@ -475,5 +476,206 @@ public class ScrollSettleBehaviorTests
 
     waiting.IsCanceled.Should().BeTrue();
     startedLoads.Should().BeEmpty();
+  }
+
+  [Fact]
+  public void SettleAtTheEdge_RunsThePagingCommandBeforeTheFirstRowLoad()
+  {
+    var order = new List<string>();
+    behavior.LoadOlderCommand = new Command(() => order.Add("page"));
+    Scroll(5000, 40, 48);
+    Scroll(5030, 40, 48);
+    behavior.RequestLoad(items[44], _ =>
+    {
+      order.Add("row");
+      return Task.CompletedTask;
+    });
+
+    Settle();
+
+    order.Should().Equal("page", "row");
+  }
+
+  [Fact]
+  public void PagingCommandThatRaisesTheFlagAtOnce_HoldsTheRowLoadsOfThatSettle()
+  {
+    behavior.LoadOlderCommand = new Command(() => behavior.IsPaging = true);
+    Scroll(5000, 40, 48);
+    Scroll(5030, 40, 48);
+    RequestPendingLoad(44);
+
+    Settle();
+    startedLoads.Should().BeEmpty("the page read runs first");
+
+    behavior.IsPaging = false;
+
+    startedLoads.Should().Equal(44);
+  }
+
+  [Fact]
+  public void PagingCommandThatAddsRowsAtTheTop_KeepsTheRowsOnScreen()
+  {
+    behavior.LoadNewerCommand = new Command(() => items.InsertRange(0, Enumerable.Range(0, 10).Select(index => (object)$"newer {index}")));
+    Scroll(80, 10, 18);
+    Scroll(20, 2, 10);
+    var onScreen = RequestInstantLoad(6);
+
+    Settle();
+
+    onScreen.IsCompletedSuccessfully.Should().BeTrue("the row is judged on the indexes the settle read, not on the indexes after the page");
+    startedLoads.Should().Equal(6);
+  }
+
+  [Fact]
+  public void PageRead_LetsARunningLoadFinish_WithItsToken()
+  {
+    Scroll(100, 20, 29);
+    Scroll(130, 20, 29);
+    var completion = RequestPendingLoad(24);
+    var load = callerTasks[24];
+    Settle();
+
+    behavior.IsPaging = true;
+
+    startedTokens[24].IsCancellationRequested.Should().BeFalse("a page read does not cancel a running load");
+    completion.SetResult();
+    load.IsCompletedSuccessfully.Should().BeTrue();
+    startedLoads.Should().Equal([24], "the row loads once");
+  }
+
+  [Fact]
+  public void RunningLoadThatFinishesDuringAPageRead_CompletesTheCallerTask()
+  {
+    var firstRun = new TaskCompletionSource();
+    Scroll(100, 20, 29);
+    Scroll(130, 20, 29);
+    var load = behavior.RequestLoad(items[24], _ =>
+    {
+      startedLoads.Add(24);
+      return firstRun.Task;
+    });
+    Settle();
+    behavior.IsPaging = true;
+
+    firstRun.SetResult();
+    behavior.IsPaging = false;
+
+    load.IsCompletedSuccessfully.Should().BeTrue("a run that ended with its data needs no second run");
+    startedLoads.Should().Equal(24);
+  }
+
+  [Fact]
+  public void PageEndsWhileTheListMoves_RowLoadsWaitForTheSettle()
+  {
+    Scroll(100, 20, 29);
+    Scroll(130, 20, 29);
+    RequestPendingLoad(24);
+    behavior.IsPaging = true;
+    Settle();
+    startedLoads.Should().BeEmpty("the page read runs");
+
+    Scroll(160, 20, 29);
+    behavior.IsPaging = false;
+    startedLoads.Should().BeEmpty("the list moves");
+
+    Settle();
+
+    startedLoads.Should().Equal(24);
+  }
+
+  [Fact]
+  public void RowThatLeftTheScreenDuringAPageRead_IsCancelled()
+  {
+    Scroll(100, 20, 29);
+    Scroll(130, 20, 29);
+    RequestPendingLoad(24);
+    var load = callerTasks[24];
+    Settle();
+    behavior.IsPaging = true;
+
+    Scroll(3000, 30, 38);
+    Scroll(3030, 30, 38);
+    Settle();
+
+    startedTokens[24].IsCancellationRequested.Should().BeTrue("the row left the screen");
+    load.IsCanceled.Should().BeTrue();
+  }
+
+  [Fact]
+  public void RequestDuringAPageRead_WaitsForThePage()
+  {
+    behavior.IsPaging = true;
+    RequestPendingLoad(20);
+    dispatcher.Tick(3);
+    startedLoads.Should().BeEmpty("the page read runs");
+
+    behavior.IsPaging = false;
+
+    startedLoads.Should().Equal(20);
+  }
+
+  [Fact]
+  public void DetachDuringAPageRead_CancelsTheRunningLoad()
+  {
+    Scroll(100, 20, 29);
+    Scroll(130, 20, 29);
+    RequestPendingLoad(24);
+    var load = callerTasks[24];
+    Settle();
+    behavior.IsPaging = true;
+
+    list.Behaviors.Remove(behavior);
+
+    startedTokens[24].IsCancellationRequested.Should().BeTrue();
+    load.IsCanceled.Should().BeTrue();
+  }
+
+  [Fact]
+  public void PageRead_HoldsTheWaitingRows_AndStartsThemWhenThePageIsIn()
+  {
+    Scroll(100, 20, 29);
+    Scroll(130, 20, 29);
+    RequestPendingLoad(26);
+    RequestPendingLoad(22);
+    RequestPendingLoad(28);
+    Settle();
+    dispatcher.Tick();
+    startedLoads.Should().Equal(22, 26);
+
+    behavior.IsPaging = true;
+    dispatcher.Tick(3);
+    startedLoads.Should().Equal([22, 26], "no new load starts while the page reads");
+
+    behavior.IsPaging = false;
+
+    startedLoads.Should().Equal(22, 26, 28);
+    startedTokens[22].IsCancellationRequested.Should().BeFalse();
+    startedTokens[26].IsCancellationRequested.Should().BeFalse();
+  }
+
+  [Fact]
+  public void PageReadWithNoRowLoads_ChangesNothing()
+  {
+    behavior.IsPaging = true;
+    behavior.IsPaging = false;
+
+    RequestInstantLoad(20);
+
+    startedLoads.Should().Equal(20);
+  }
+
+  [Fact]
+  public void PagingCommandThatThrows_StillStartsTheRowLoads()
+  {
+    behavior.LoadOlderCommand = new Command(() => throw new InvalidOperationException("boom"));
+    Scroll(5000, 40, 48);
+    Scroll(5030, 40, 48);
+    RequestPendingLoad(44);
+
+    var settle = Settle;
+
+    settle.Should().Throw<InvalidOperationException>();
+    startedLoads.Should().Equal(44);
+    phases.Should().Equal(ScrollPhase.Moving, ScrollPhase.Settled);
   }
 }

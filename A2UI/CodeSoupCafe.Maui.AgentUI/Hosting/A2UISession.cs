@@ -59,11 +59,20 @@ public sealed class A2UISession : IAsyncDisposable
       .ToArray();
 
   /// <summary>The catalog definition of one catalog id, from its registered adapters and functions.</summary>
-  public JsonObject CatalogSchema(string catalogId) =>
-    CatalogSchemaWriter.Write(new CatalogContent(
+  public JsonObject CatalogSchema(string catalogId) => CatalogSchemaWriter.Write(ContentOf(catalogId));
+
+  /// <summary>The registered adapters and functions of one catalog id, the input of every catalog schema.</summary>
+  public CatalogContent ContentOf(string catalogId) =>
+    new(
       catalogId,
       Registry.Registered.Where(entry => entry.CatalogId == catalogId).ToDictionary(entry => entry.Adapter.ComponentName, entry => entry.Adapter.Schema, StringComparer.Ordinal),
-      Processor.Resolver.Functions.Registered.Where(entry => entry.CatalogId == catalogId).Select(entry => entry.Function).ToArray()));
+      Processor.Resolver.Functions.Registered.Where(entry => entry.CatalogId == catalogId).Select(entry => entry.Function).ToArray());
+
+  /// <summary>Every registered component and renderer-callable function as one self-contained $defs map, for a decoder that writes components.</summary>
+  public JsonObject DecoderDefinitions() => CatalogSchemaWriter.WriteDecoderDefinitions(CatalogIds.Select(ContentOf).ToArray());
+
+  /// <summary>Every registered component with its required properties only, no notes and no functions: the first of two decode passes.</summary>
+  public JsonObject BaseDefinitions() => CatalogSchemaWriter.WriteBaseDefinitions(CatalogIds.Select(ContentOf).ToArray());
 
   /// <summary>The a2uiRendererCapabilities payload. Catalogs other than the basic one go inline only when the agent accepts inline catalogs.</summary>
   public JsonObject Capabilities(bool agentAcceptsInlineCatalogs)

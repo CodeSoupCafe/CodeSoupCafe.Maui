@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Catalogs\basic_catalog.json" LogicalName="CodeSoupCafe.A2UI.Core.Catalogs.basic_catalog.json" />
+    <EmbeddedResource Include="Catalogs\common_types.json" LogicalName="CodeSoupCafe.A2UI.Core.Catalogs.common_types.json" />
   </ItemGroup>
 
   <ItemGroup>

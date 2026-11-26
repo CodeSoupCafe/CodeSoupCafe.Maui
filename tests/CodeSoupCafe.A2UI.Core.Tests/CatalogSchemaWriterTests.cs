@@ -60,6 +60,157 @@ public class CatalogSchemaWriterTests
     inline["1.0"]!["inlineCatalogs"]![0]!["catalogId"]!.GetValue<string>().Should().Be("app");
   }
 
+  [Fact]
+  public void CommonTypes_LoadAsPublished()
+  {
+    CommonTypesDocument.TypeNames.Should().HaveCount(21).And.Contain(["DynamicString", "ChildList", "Action", "FunctionCall"]);
+  }
+
+  [Fact]
+  public void DecoderDefinitions_AreSelfContained_AndEveryReferenceResolves()
+  {
+    var definitions = CatalogSchemaWriter.WriteDecoderDefinitions([BasicContent()]);
+
+    var json = definitions.ToJsonString();
+    json.Should().NotContain("common_types.json").And.NotContain("catalog.json").And.NotContain("#/components/").And.NotContain("#/functions/");
+    foreach (var reference in References(definitions))
+    {
+      reference.Should().StartWith("#/$defs/");
+      definitions.ContainsKey(reference["#/$defs/".Length..]).Should().BeTrue($"'{reference}' resolves");
+    }
+  }
+
+  [Fact]
+  public void DecoderDefinitions_ListEveryComponentAndRendererFunction()
+  {
+    var definitions = CatalogSchemaWriter.WriteDecoderDefinitions([BasicContent()]);
+
+    definitions["anyComponent"]!["oneOf"]!.AsArray().Should().HaveCount(18);
+    definitions["anyFunction"]!["oneOf"]!.AsArray().Should().HaveCount(14);
+    definitions["anyComponent"]!.AsObject().ContainsKey("discriminator").Should().BeFalse();
+  }
+
+  [Fact]
+  public void DecoderDefinitions_GiveEachComponentItsIdFirst_AndKeepItsRules()
+  {
+    var definitions = CatalogSchemaWriter.WriteDecoderDefinitions([BasicContent()]);
+
+    var text = definitions["Text"]!.AsObject();
+    text["properties"]!.AsObject().Select(entry => entry.Key).Take(2).Should().Equal("id", "@accessibility");
+    text["required"]!.AsArray().Select(item => item!.GetValue<string>()).Should().Equal("id", "component", "text");
+    var button = definitions["Button"]!.AsObject();
+    button.ContainsKey("allOf").Should().BeFalse("the Checkable member and the Button member merge into one object");
+    button["properties"]!.AsObject().Select(entry => entry.Key).Should().StartWith(["id", "@accessibility"]).And.Contain(["@checks", "component", "child", "action"]);
+    button["properties"]!["component"]!["const"]!.GetValue<string>().Should().Be("Button");
+    button["required"]!.AsArray().Select(item => item!.GetValue<string>()).First().Should().Be("id");
+    definitions.ToJsonString().Should().NotContain("\"allOf\"");
+  }
+
+  [Fact]
+  public void DecoderDefinitions_WriteFunctionCallAsAOneOf_AndDropWhatDecodersCannotFollow()
+  {
+    var definitions = CatalogSchemaWriter.WriteDecoderDefinitions([BasicContent()]);
+
+    var functionCall = definitions["FunctionCall"]!.AsObject();
+    functionCall.ContainsKey("allOf").Should().BeFalse();
+    functionCall["oneOf"]!.AsArray().Select(item => item!["$ref"]!.GetValue<string>()).Should().Equal("#/$defs/anyFunction", "#/$defs/IndexSystemFunction");
+    var json = definitions.ToJsonString();
+    foreach (var keyword in new[] { "unevaluatedProperties", "propertyNames", "discriminator", "returnType", "allowedCallers", "\"if\"", "\"then\"" })
+      json.Should().NotContain(keyword.StartsWith('"') ? keyword : $"\"{keyword}\"");
+    definitions["formatString"]!["properties"]!["args"]!["additionalProperties"]!.GetValue<bool>().Should().BeFalse();
+    definitions["formatDate"]!["properties"]!["args"]!["properties"]!.AsObject().ContainsKey("format").Should().BeTrue("a property named like a keyword stays");
+  }
+
+  [Fact]
+  public void DecoderDefinitions_HaveNoReferenceCycle_BecauseArgumentsTakeNoFurtherCall()
+  {
+    var definitions = CatalogSchemaWriter.WriteDecoderDefinitions([BasicContent()]);
+
+    var edges = definitions.ToDictionary(entry => entry.Key, entry => References(entry.Value).Select(reference => reference["#/$defs/".Length..]).Distinct().ToArray());
+    var finished = new HashSet<string>();
+    var path = new HashSet<string>();
+    bool HasCycle(string name)
+    {
+      if (finished.Contains(name))
+        return false;
+      if (!path.Add(name))
+        return true;
+      var found = edges[name].Any(HasCycle);
+      path.Remove(name);
+      finished.Add(name);
+      return found;
+    }
+
+    edges.Keys.Where(HasCycle).Should().BeEmpty();
+    definitions["DynamicStringArgument"]!["oneOf"]!.AsArray().Select(item => item!.ToJsonString()).Should().NotContain(json => json.Contains("FunctionCall"));
+    definitions["DynamicString"]!["oneOf"]!.AsArray().Select(item => item!.ToJsonString()).Should().Contain(json => json.Contains("FunctionCall"), "a component property still takes a call");
+  }
+
+  [Fact]
+  public void BaseDefinitions_KeepOnlyTheRequiredProperties_WithNoNotesAndNoFunctions()
+  {
+    var definitions = CatalogSchemaWriter.WriteBaseDefinitions([BasicContent()]);
+
+    definitions["Text"]!["properties"]!.AsObject().Select(entry => entry.Key).Should().Equal("id", "component", "text");
+    definitions["Button"]!["properties"]!.AsObject().Select(entry => entry.Key).Should().Equal("id", "component", "child", "action");
+    definitions.ContainsKey("anyFunction").Should().BeFalse();
+    definitions["FunctionCall"]!["oneOf"]!.AsArray().Should().ContainSingle();
+    definitions["Text"]!["properties"]!["text"]!["$ref"]!.GetValue<string>().Should().Be("#/$defs/DynamicStringArgument");
+    definitions.ToJsonString().Should().NotContain("\"description\"").And.NotContain("common_types.json");
+    definitions["anyComponent"]!["oneOf"]!.AsArray().Should().HaveCount(18);
+  }
+
+  [Fact]
+  public void BaseDefinitions_AreMuchSmallerThanTheDetail()
+  {
+    var full = CatalogSchemaWriter.WriteDecoderDefinitions([BasicContent()]).ToJsonString().Length;
+    var baseForm = CatalogSchemaWriter.WriteBaseDefinitions([BasicContent()]).ToJsonString().Length;
+
+    baseForm.Should().BeLessThan(full / 3);
+  }
+
+  [Fact]
+  public void DecoderDefinitions_LeaveOutAgentOnlyFunctions()
+  {
+    var content = BasicContent() with { Functions = [.. BasicContent().Functions, new AgentOnlyFunction()] };
+
+    var definitions = CatalogSchemaWriter.WriteDecoderDefinitions([content]);
+
+    definitions.ContainsKey(AgentOnlyFunction.FunctionName).Should().BeFalse();
+  }
+
+  [Fact]
+  public void DecoderDefinitions_FailLoudlyOnANameUsedTwice()
+  {
+    var app = new CatalogContent("app", new Dictionary<string, JsonObject> { ["Text"] = BasicCatalogDocument.ComponentDefinition("Text") }, []);
+
+    var write = () => CatalogSchemaWriter.WriteDecoderDefinitions([BasicContent(), app]);
+
+    write.Should().Throw<InvalidOperationException>().WithMessage("*'Text'*");
+  }
+
+  private static IEnumerable<string> References(JsonNode? node) => node switch
+  {
+    JsonObject jsonObject => jsonObject.SelectMany(entry => entry.Key == "$ref" && entry.Value is JsonValue value ? [value.GetValue<string>()] : References(entry.Value)),
+    JsonArray jsonArray => jsonArray.SelectMany(References),
+    _ => [],
+  };
+
+  private sealed class AgentOnlyFunction : IRendererFunction
+  {
+    public const string FunctionName = "agentZoom";
+
+    public string Name => FunctionName;
+
+    public FunctionCallers AllowedCallers => FunctionCallers.Agent;
+
+    public bool RequiresUserActivation => false;
+
+    public JsonObject Definition => new() { ["type"] = "object", ["properties"] = new JsonObject { ["@call"] = new JsonObject { ["const"] = FunctionName } } };
+
+    public JsonNode? Invoke(FunctionInvocation invocation) => null;
+  }
+
   private static CatalogContent BasicContent() =>
     new(
       A2UIConstants.BasicCatalogId,
