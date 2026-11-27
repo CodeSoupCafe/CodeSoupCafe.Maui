@@ -332,7 +332,7 @@ public class CodeSoupCafeCatalogTests
     var schema = host.Session.CatalogSchema(CodeSoupCafeCatalog.CatalogId);
     var capabilities = host.Session.Capabilities(agentAcceptsInlineCatalogs: true).ToJsonString();
 
-    schema["components"]!.AsObject().Select(entry => entry.Key).Should().BeEquivalentTo(["VectorCanvas", "ToggleTabs", "Calendar", "Chip", "Stepper", "ProgressBar", "Loading"]);
+    schema["components"]!.AsObject().Select(entry => entry.Key).Should().BeEquivalentTo(["VectorCanvas", "ToggleTabs", "Calendar", "Chip", "Stepper", "ProgressBar", "Loading", "Table"]);
     schema["functions"]!.AsObject().Select(entry => entry.Key).Should().BeEquivalentTo(["zoomToFit", "zoomToElement", "zoomToRect"]);
     schema.ToJsonString().Should().Contain("https://a2ui.org/specification/v1_0/common_types.json#");
     capabilities.Should().Contain(CodeSoupCafeCatalog.CatalogId).And.Contain(A2UIConstants.BasicCatalogId);
@@ -346,7 +346,7 @@ public class CodeSoupCafeCatalogTests
     var definitions = host.Session.DecoderDefinitions();
 
     var components = definitions["anyComponent"]!["oneOf"]!.AsArray().Select(item => item!["$ref"]!.GetValue<string>()["#/$defs/".Length..]).ToArray();
-    components.Should().HaveCount(25).And.Contain(["Text", "Button", "VectorCanvas", "Calendar", "Chip", "Stepper", "ProgressBar", "Loading", "ToggleTabs"]);
+    components.Should().HaveCount(26).And.Contain(["Text", "Button", "VectorCanvas", "Calendar", "Chip", "Stepper", "ProgressBar", "Loading", "ToggleTabs", "Table"]);
     definitions.ToJsonString().Should().NotContain("common_types.json");
   }
 

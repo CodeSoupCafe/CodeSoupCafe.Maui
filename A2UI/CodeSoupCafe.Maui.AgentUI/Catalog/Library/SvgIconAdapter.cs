@@ -55,7 +55,10 @@ public static class IconSvg
   }
 
   public static string? FromMaterialName(string name) =>
-    MaterialIconPaths.ByName.TryGetValue(name, out var data) ? Markup(MaterialViewBox, data) : null;
+    MaterialIconPaths.ByName.TryGetValue(name, out var data) ? FromMaterialPath(data) : null;
+
+  /// <summary>Path data drawn in the Material Symbols view box.</summary>
+  public static string FromMaterialPath(string pathData) => Markup(MaterialViewBox, pathData);
 
   /// <summary>An svgPath has no view box, so the path's own bounds are the view box. Null when the path draws nothing.</summary>
   public static string? FromSvgPath(string data)
