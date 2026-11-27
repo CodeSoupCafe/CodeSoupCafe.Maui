@@ -30,7 +30,7 @@
             "updateComponents": {
               "surfaceId": "packing",
               "components": [
-                { "id": "root", "component": "Card", "child": "p_column" },
+                { "id": "root", "component": "Card", "children": ["p_column"] },
                 { "id": "p_column", "component": "Column", "children": [ "p_title", "p_list", "p_note", "p_add" ] },
                 { "id": "p_title", "component": "Text", "text": "## Beach packing list" },
                 { "id": "p_list", "component": "List", "direction": "vertical", "children": { "componentId": "p_row", "path": "/items" } },

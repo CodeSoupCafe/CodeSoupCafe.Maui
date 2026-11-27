@@ -57,7 +57,17 @@ public static partial class CatalogSchemaWriter
   public static JsonObject WriteDecoderDefinitions(IReadOnlyList<CatalogContent> catalogs)
   {
     ArgumentNullException.ThrowIfNull(catalogs);
-    return Write(catalogs, schema => WithComponentCommon(DecoderForm(schema), withAccessibility: true));
+    return Write(catalogs, schema => Closed(WithComponentCommon(DecoderForm(schema), withAccessibility: true)));
+  }
+
+  // Every key the component takes is in its one merged object, so a decoder may write no other key.
+  private static JsonObject Closed(JsonObject component)
+  {
+    if (component.ContainsKey(ReferenceKeyword) || component.ContainsKey(AnyOfKeyword) || component[AdditionalPropertiesKeyword] is { } open && open.GetValueKind() != System.Text.Json.JsonValueKind.False)
+      throw new InvalidOperationException("A component's decoder form is not one plain object schema, so it cannot be closed to its own properties.");
+
+    component[AdditionalPropertiesKeyword] = false;
+    return component;
   }
 
   /// <summary>The base form: each component with its name and required properties only, no notes and no functions, so a property takes a literal or a binding.</summary>
@@ -92,11 +102,11 @@ public static partial class CatalogSchemaWriter
     if (componentNames.Count == 0)
       throw new InvalidOperationException("The catalogs register no component, so there is no decoder schema to write.");
 
-    AddUnique(definitions, AnyComponentDefinition, new JsonObject { [OneOfKeyword] = LocalReferences(componentNames) });
+    AddUnique(definitions, AnyComponentDefinition, new JsonObject { [AnyOfKeyword] = LocalReferences(componentNames) });
     var functionCallBranches = new List<string> { IndexSystemFunctionType };
     if (functionNames.Count > 0)
     {
-      AddUnique(definitions, AnyFunctionDefinition, new JsonObject { [OneOfKeyword] = LocalReferences(functionNames) });
+      AddUnique(definitions, AnyFunctionDefinition, new JsonObject { [AnyOfKeyword] = LocalReferences(functionNames) });
       functionCallBranches.Insert(0, AnyFunctionDefinition);
     }
 
@@ -104,13 +114,13 @@ public static partial class CatalogSchemaWriter
     definitions[FunctionCallType] = new JsonObject
     {
       [DescriptionKeyword] = CommonTypesDocument.TypeDefinition(FunctionCallType)[DescriptionKeyword]?.DeepClone(),
-      [OneOfKeyword] = LocalReferences(functionCallBranches),
+      [AnyOfKeyword] = LocalReferences(functionCallBranches),
     };
     AddUsedDefinitions(definitions);
     return definitions;
   }
 
-  // The schema with every reference local, the decoder-dropped keywords gone, unevaluatedProperties read as additionalProperties, and every allOf merged into one schema.
+  // The schema with every reference local, the decoder-dropped keywords gone, oneOf as anyOf, unevaluatedProperties as additionalProperties, and every allOf merged into one schema.
   private static JsonObject DecoderForm(JsonObject schema)
   {
     var copy = (JsonObject)schema.DeepClone();
@@ -191,7 +201,7 @@ public static partial class CatalogSchemaWriter
     return definition is not null && definition.ContainsKey(PropertiesKeyword) ? DecoderForm(definition) : member;
   }
 
-  // Properties and required lists join; the first value of any other keyword wins. A second $ref or oneOf cannot join and fails loudly.
+  // Properties and required lists join; the first value of any other keyword wins. A second $ref or anyOf cannot join and fails loudly.
   private static void MergeInto(JsonObject target, JsonObject member, bool merges)
   {
     foreach (var (key, value) in member.ToArray())
@@ -276,8 +286,20 @@ public static partial class CatalogSchemaWriter
           Normalize(item);
         if (key == AllOfKeyword)
           RemoveEmptyMembers(items);
+        else if (key == OneOfKeyword)
+          RenameOneOf(schema, items);
       }
     }
+  }
+
+  // LLGuidance takes no oneOf. The A2UI branches never overlap (a const name, a type, a path or a call), so anyOf decodes the same values.
+  private static void RenameOneOf(JsonObject schema, JsonArray branches)
+  {
+    if (schema.ContainsKey(AnyOfKeyword))
+      throw new InvalidOperationException("A schema has both oneOf and anyOf, so the decoder form cannot write its oneOf as anyOf.");
+
+    schema.Remove(OneOfKeyword);
+    schema[AnyOfKeyword] = branches;
   }
 
   // A member left with no rule (an if/then pair) would only cost decoder states.

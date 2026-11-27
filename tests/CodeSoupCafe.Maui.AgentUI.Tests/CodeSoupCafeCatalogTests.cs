@@ -345,7 +345,7 @@ public class CodeSoupCafeCatalogTests
 
     var definitions = host.Session.DecoderDefinitions();
 
-    var components = definitions["anyComponent"]!["oneOf"]!.AsArray().Select(item => item!["$ref"]!.GetValue<string>()["#/$defs/".Length..]).ToArray();
+    var components = definitions["anyComponent"]!["anyOf"]!.AsArray().Select(item => item!["$ref"]!.GetValue<string>()["#/$defs/".Length..]).ToArray();
     components.Should().HaveCount(26).And.Contain(["Text", "Button", "VectorCanvas", "Calendar", "Chip", "Stepper", "ProgressBar", "Loading", "ToggleTabs", "Table"]);
     definitions.ToJsonString().Should().NotContain("common_types.json");
   }

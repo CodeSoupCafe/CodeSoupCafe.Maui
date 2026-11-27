@@ -113,7 +113,6 @@ public static class LibraryProperty
   public const string Description = "description";
   public const string Theme = "theme";
   public const string Rows = "rows";
-  public const string Columns = "columns";
 }
 
 public static class LibraryTheme

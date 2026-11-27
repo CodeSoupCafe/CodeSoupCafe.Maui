@@ -81,12 +81,32 @@ public class CatalogSchemaWriterTests
   }
 
   [Fact]
+  public void DecoderDefinitions_CloseEachComponent_SoADecoderWritesNoKeyItDoesNotTake()
+  {
+    var definitions = CatalogSchemaWriter.WriteDecoderDefinitions([BasicContent()]);
+
+    foreach (var name in BasicCatalogDocument.ComponentNames)
+      definitions[name]!["additionalProperties"]!.GetValue<bool>().Should().BeFalse($"'{name}' lists every key it takes");
+    definitions["Button"]!["properties"]!.AsObject().ContainsKey("@checks").Should().BeTrue("a merged member's keys stay allowed");
+  }
+
+  [Fact]
+  public void DecoderAndBaseDefinitions_HaveNoOneOf_BecauseLLGuidanceRejectsIt()
+  {
+    var detail = CatalogSchemaWriter.WriteDecoderDefinitions([BasicContent()]).ToJsonString();
+    var baseForm = CatalogSchemaWriter.WriteBaseDefinitions([BasicContent()]).ToJsonString();
+
+    detail.Should().NotContain("\"oneOf\"").And.Contain("\"anyOf\"");
+    baseForm.Should().NotContain("\"oneOf\"");
+  }
+
+  [Fact]
   public void DecoderDefinitions_ListEveryComponentAndRendererFunction()
   {
     var definitions = CatalogSchemaWriter.WriteDecoderDefinitions([BasicContent()]);
 
-    definitions["anyComponent"]!["oneOf"]!.AsArray().Should().HaveCount(18);
-    definitions["anyFunction"]!["oneOf"]!.AsArray().Should().HaveCount(14);
+    definitions["anyComponent"]!["anyOf"]!.AsArray().Should().HaveCount(18);
+    definitions["anyFunction"]!["anyOf"]!.AsArray().Should().HaveCount(14);
     definitions["anyComponent"]!.AsObject().ContainsKey("discriminator").Should().BeFalse();
   }
 
@@ -107,13 +127,13 @@ public class CatalogSchemaWriterTests
   }
 
   [Fact]
-  public void DecoderDefinitions_WriteFunctionCallAsAOneOf_AndDropWhatDecodersCannotFollow()
+  public void DecoderDefinitions_WriteFunctionCallAsAnAnyOf_AndDropWhatDecodersCannotFollow()
   {
     var definitions = CatalogSchemaWriter.WriteDecoderDefinitions([BasicContent()]);
 
     var functionCall = definitions["FunctionCall"]!.AsObject();
     functionCall.ContainsKey("allOf").Should().BeFalse();
-    functionCall["oneOf"]!.AsArray().Select(item => item!["$ref"]!.GetValue<string>()).Should().Equal("#/$defs/anyFunction", "#/$defs/IndexSystemFunction");
+    functionCall["anyOf"]!.AsArray().Select(item => item!["$ref"]!.GetValue<string>()).Should().Equal("#/$defs/anyFunction", "#/$defs/IndexSystemFunction");
     var json = definitions.ToJsonString();
     foreach (var keyword in new[] { "unevaluatedProperties", "propertyNames", "discriminator", "returnType", "allowedCallers", "\"if\"", "\"then\"" })
       json.Should().NotContain(keyword.StartsWith('"') ? keyword : $"\"{keyword}\"");
@@ -142,8 +162,8 @@ public class CatalogSchemaWriterTests
     }
 
     edges.Keys.Where(HasCycle).Should().BeEmpty();
-    definitions["DynamicStringArgument"]!["oneOf"]!.AsArray().Select(item => item!.ToJsonString()).Should().NotContain(json => json.Contains("FunctionCall"));
-    definitions["DynamicString"]!["oneOf"]!.AsArray().Select(item => item!.ToJsonString()).Should().Contain(json => json.Contains("FunctionCall"), "a component property still takes a call");
+    definitions["DynamicStringArgument"]!["anyOf"]!.AsArray().Select(item => item!.ToJsonString()).Should().NotContain(json => json.Contains("FunctionCall"));
+    definitions["DynamicString"]!["anyOf"]!.AsArray().Select(item => item!.ToJsonString()).Should().Contain(json => json.Contains("FunctionCall"), "a component property still takes a call");
   }
 
   [Fact]
@@ -154,10 +174,10 @@ public class CatalogSchemaWriterTests
     definitions["Text"]!["properties"]!.AsObject().Select(entry => entry.Key).Should().Equal("id", "component", "text");
     definitions["Button"]!["properties"]!.AsObject().Select(entry => entry.Key).Should().Equal("id", "component", "child", "action");
     definitions.ContainsKey("anyFunction").Should().BeFalse();
-    definitions["FunctionCall"]!["oneOf"]!.AsArray().Should().ContainSingle();
+    definitions["FunctionCall"]!["anyOf"]!.AsArray().Should().ContainSingle();
     definitions["Text"]!["properties"]!["text"]!["$ref"]!.GetValue<string>().Should().Be("#/$defs/DynamicStringArgument");
     definitions.ToJsonString().Should().NotContain("\"description\"").And.NotContain("common_types.json");
-    definitions["anyComponent"]!["oneOf"]!.AsArray().Should().HaveCount(18);
+    definitions["anyComponent"]!["anyOf"]!.AsArray().Should().HaveCount(18);
   }
 
   [Fact]
@@ -187,6 +207,69 @@ public class CatalogSchemaWriterTests
     var write = () => CatalogSchemaWriter.WriteDecoderDefinitions([BasicContent(), app]);
 
     write.Should().Throw<InvalidOperationException>().WithMessage("*'Text'*");
+  }
+
+  [Fact]
+  public void NestChildren_WritesEachChildInPlace_ToTheDepth_WithNoCycleAndNoDanglingReference()
+  {
+    var nested = CatalogSchemaWriter.NestChildren(CatalogSchemaWriter.WriteDecoderDefinitions([BasicContent()]), depth: 2);
+
+    var columnChildren = nested["Column"]!["properties"]!["children"]!["anyOf"]!.AsArray();
+    columnChildren[0]!["items"]!["$ref"]!.GetValue<string>().Should().Be("#/$defs/anyComponentIn1");
+    nested["ColumnIn1"]!["properties"]!["children"]!["anyOf"]![0]!["items"]!["$ref"]!.GetValue<string>().Should().Be("#/$defs/anyComponentIn2");
+    nested["Button"]!["properties"]!["child"]!["$ref"]!.GetValue<string>().Should().Be("#/$defs/anyComponentIn1", "a single child is written in place too");
+    columnChildren.Should().HaveCount(2, "the template form (an id and a data path) stays");
+    var lastLevel = nested["anyComponentIn2"]!["anyOf"]!.AsArray().Select(item => item!["$ref"]!.GetValue<string>()).ToArray();
+    lastLevel.Should().Contain("#/$defs/Text").And.NotContain(reference => reference.EndsWith("In2", StringComparison.Ordinal) || reference == "#/$defs/Column");
+    nested.ContainsKey("ColumnIn2").Should().BeFalse("a container at the last level is left out");
+    nested.ContainsKey("ChildList").Should().BeFalse("no property takes an id-only child list now");
+    nested.ContainsKey("Child").Should().BeTrue("a Tabs entry still names its child by id; only a component's own child properties go in place");
+    foreach (var reference in References(nested))
+      nested.ContainsKey(reference["#/$defs/".Length..]).Should().BeTrue($"'{reference}' resolves");
+    nested.ToJsonString().Should().NotContain("\"oneOf\"");
+  }
+
+  [Fact]
+  public void Flatten_TurnsEachChildWrittenInPlaceIntoItsOwnItem_AndTheParentKeepsItsId()
+  {
+    var definitions = CatalogSchemaWriter.WriteDecoderDefinitions([BasicContent()]);
+    var items = JsonNode.Parse("""
+      [{"id": "root", "component": "Card", "child": {"id": "list", "component": "Column", "children": [
+         {"id": "seat", "component": "Text", "text": "Seat H7"},
+         {"id": "go", "component": "Button", "child": {"id": "go_label", "component": "Text", "text": "Go"}, "action": {"event": {"name": "go"}}},
+         "kept"]}},
+       {"id": "kept", "component": "Text", "text": "An item named by id"}]
+      """)!.AsArray().Select(item => item!.AsObject());
+
+    var result = NestedComponents.Flatten(items, CatalogSchemaWriter.ChildPropertiesOf(definitions));
+    var flat = result.Items;
+
+    result.Errors.Should().BeEmpty();
+    flat.Select(item => item["id"]!.GetValue<string>()).Should().Equal("root", "list", "seat", "go", "go_label", "kept");
+    flat[0]["child"]!.GetValue<string>().Should().Be("list");
+    flat[1]["children"]!.AsArray().Select(item => item!.GetValue<string>()).Should().Equal("seat", "go", "kept");
+    flat[3]["child"]!.GetValue<string>().Should().Be("go_label");
+    flat[3]["action"]!["event"]!["name"]!.GetValue<string>().Should().Be("go", "a property that is not a child stays as written");
+  }
+
+  [Fact]
+  public void Flatten_ReportsAChildWithNoIdAndAnIdUsedTwice_AndLeavesThemOut()
+  {
+    var definitions = CatalogSchemaWriter.WriteDecoderDefinitions([BasicContent()]);
+    var items = JsonNode.Parse("""
+      [{"id": "root", "component": "Column", "children": [
+         {"id": "title", "component": "Text", "text": "One"},
+         {"id": "", "component": "Text", "text": "No id"},
+         {"id": "title", "component": "Text", "text": "Two"}]}]
+      """)!.AsArray().Select(item => item!.AsObject());
+
+    var result = NestedComponents.Flatten(items, CatalogSchemaWriter.ChildPropertiesOf(definitions));
+
+    result.Items.Select(item => item["id"]!.GetValue<string>()).Should().Equal("root", "title");
+    result.Items[0]["children"]!.AsArray().Select(item => item!.GetValue<string>()).Should().Equal("title");
+    result.Errors.Select(error => error.ComponentId).Should().Equal("root", "title");
+    result.Errors[0].Detail.Should().Contain("has no id");
+    result.Errors[1].Detail.Should().Contain("used two times");
   }
 
   private static IEnumerable<string> References(JsonNode? node) => node switch

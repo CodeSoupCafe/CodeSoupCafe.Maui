@@ -39,30 +39,64 @@ public class ThemedCardAdapterTests
   }
 
   [Fact]
-  public async Task Table_WithColumns_PutsTheTitlesFirst()
+  public async Task Table_HasNoColumnTitles_AndAStrayColumnsListIsIgnored()
   {
     await using var host = new Host();
     await host.ApplyAsync(CreateSurface);
+    // The columns list is the placeholder a small model wrote when the property existed; it must not become a row.
     await host.ApplyAsync(Components($$$"""
-      [{"id": "root", "component": "Table", {{{LibraryCatalog}}}, "theme": "score", "columns": ["Team", "Score"], "rows": [["Home", "3"], ["Away", "1"]]}]
+      [{"id": "root", "component": "Table", {{{LibraryCatalog}}}, "theme": "score", "columns": ["text", "text"], "rows": [["Home", "3"], ["Away", "1"]]}]
       """));
     using var renderer = host.Render();
 
     var table = (TableAdapter.TableView)renderer.RootView!;
 
-    table.Cells.Select(cell => cell.Text).Should().Equal("Team", "Score", "Home", "3", "Away", "1");
+    new TableAdapter().Schema["properties"]!.AsObject().Should().NotContainKey("columns");
+    table.Cells.Select(cell => cell.Text).Should().Equal("Home", "3", "Away", "1");
     table.ShownRowCount.Should().Be(2);
+    host.Errors.Should().BeEmpty();
   }
 
   [Fact]
-  public async Task Table_WithNoTheme_UsesTheInfoTheme()
+  public async Task Table_WithAThemeAndNoTitle_ShowsTheHeaderWithNoTitleLabel()
+  {
+    await using var host = new Host();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Components($$$"""[{"id": "root", "component": "Table", {{{LibraryCatalog}}}, "theme": "score", "rows": [["Home", "3"]]}]"""));
+    using var renderer = host.Render();
+
+    var table = (TableAdapter.TableView)renderer.RootView!;
+    table.Header.IsVisible.Should().BeTrue();
+    table.Header.ShownTheme!.Name.Should().Be("score");
+    table.Header.Title.IsVisible.Should().BeFalse();
+  }
+
+  [Fact]
+  public async Task Table_WithATitleAndNoTheme_UsesTheInfoTheme()
+  {
+    await using var host = new Host();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Components($$$"""[{"id": "root", "component": "Table", {{{LibraryCatalog}}}, "title": "Crew", "rows": [["Name", "Ada"]]}]"""));
+    using var renderer = host.Render();
+
+    var table = (TableAdapter.TableView)renderer.RootView!;
+    table.Header.IsVisible.Should().BeTrue();
+    table.Header.ShownTheme!.Name.Should().Be(CardThemeCatalog.DefaultName);
+    table.Header.Title.Text.Should().Be("Crew");
+  }
+
+  [Fact]
+  public async Task Table_WithNoThemeAndNoTitle_HidesTheHeader_AndKeepsTheRows()
   {
     await using var host = new Host();
     await host.ApplyAsync(CreateSurface);
     await host.ApplyAsync(Components($$$"""[{"id": "root", "component": "Table", {{{LibraryCatalog}}}, "rows": [["Name", "Ada"]]}]"""));
     using var renderer = host.Render();
 
-    ((TableAdapter.TableView)renderer.RootView!).Header.ShownTheme!.Name.Should().Be(CardThemeCatalog.DefaultName);
+    var table = (TableAdapter.TableView)renderer.RootView!;
+    table.Header.IsVisible.Should().BeFalse();
+    table.Cells.Select(cell => cell.Text).Should().Equal("Name", "Ada");
+    host.Errors.Should().BeEmpty();
   }
 
   [Fact]
@@ -121,13 +155,13 @@ public class ThemedCardAdapterTests
   }
 
   [Fact]
-  public async Task Card_WithAThemeAndTitle_ShowsTheHeaderOverItsChild()
+  public async Task Card_WithAThemeAndTitle_ShowsTheHeaderOverItsChildren()
   {
     await using var host = new Host();
     await host.ApplyAsync(CreateSurface);
     await host.ApplyAsync(Components("""
-      [{"id": "root", "component": "Card", "theme": "receipt", "title": "Order 1042", "child": "note"},
-       {"id": "note", "component": "Text", "text": "Paid"}]
+      [{"id": "root", "component": "Card", "theme": "receipt", "title": "Order 1042", "children": ["note", "total"]},
+       {"id": "note", "component": "Text", "text": "Paid"}, {"id": "total", "component": "Text", "text": "$12"}]
       """));
     using var renderer = host.Render();
 
@@ -136,7 +170,7 @@ public class ThemedCardAdapterTests
     card.Header.IsVisible.Should().BeTrue();
     card.Header.ShownTheme!.Name.Should().Be("receipt");
     card.Header.Title.Text.Should().Be("Order 1042");
-    card.Body.Content.Should().BeSameAs(renderer.RenderedViews["note"]);
+    ((VerticalStackLayout)card.Body.Content).Children.Should().Equal(renderer.RenderedViews["note"], renderer.RenderedViews["total"]);
   }
 
   [Fact]
@@ -145,14 +179,14 @@ public class ThemedCardAdapterTests
     await using var host = new Host();
     await host.ApplyAsync(CreateSurface);
     await host.ApplyAsync(Components("""
-      [{"id": "root", "component": "Card", "child": "note"}, {"id": "note", "component": "Text", "text": "Paid"}]
+      [{"id": "root", "component": "Card", "children": ["note"]}, {"id": "note", "component": "Text", "text": "Paid"}]
       """));
     using var renderer = host.Render();
 
     var card = (ThemedCardView)renderer.RootView!;
 
     card.Header.IsVisible.Should().BeFalse();
-    card.Body.Content.Should().BeSameAs(renderer.RenderedViews["note"]);
+    ((VerticalStackLayout)card.Body.Content).Children.Should().Equal(renderer.RenderedViews["note"]);
   }
 
   [Fact]
@@ -161,7 +195,7 @@ public class ThemedCardAdapterTests
     await using var host = new Host();
     await host.ApplyAsync(CreateSurface);
     await host.ApplyAsync(Components("""
-      [{"id": "root", "component": "Card", "title": "Note", "child": "note"}, {"id": "note", "component": "Text", "text": "Paid"}]
+      [{"id": "root", "component": "Card", "title": "Note", "children": ["note"]}, {"id": "note", "component": "Text", "text": "Paid"}]
       """));
     using var renderer = host.Render();
 
@@ -177,7 +211,8 @@ public class ThemedCardAdapterTests
     table["required"]!.AsArray().Select(item => item!.GetValue<string>()).Should().Equal("component", "rows");
     table["properties"]!["theme"]!["enum"]!.AsArray().Select(item => item!.GetValue<string>()).Should().Equal(CardThemeCatalog.Names);
     card["properties"]!["theme"]!["enum"]!.AsArray().Should().HaveCount(CardThemeCatalog.Names.Count);
-    card["required"]!.AsArray().Select(item => item!.GetValue<string>()).Should().Equal("component", "child");
+    card["required"]!.AsArray().Select(item => item!.GetValue<string>()).Should().Equal("component", "children");
+    card["properties"]!.AsObject().ContainsKey("child").Should().BeFalse("the card lists its children");
   }
 
   [Fact]

@@ -28,7 +28,7 @@
             "updateComponents": {
               "surfaceId": "saturday",
               "components": [
-                { "id": "root", "component": "Card", "child": "s_column" },
+                { "id": "root", "component": "Card", "children": ["s_column"] },
                 { "id": "s_column", "component": "Column", "children": [ "s_title", "s_list" ] },
                 { "id": "s_title", "component": "Text", "text": "## Saturday" },
                 { "id": "s_list", "component": "List", "direction": "vertical", "children": { "componentId": "s_row", "path": "/plan" } },
@@ -67,7 +67,7 @@
             "updateComponents": {
               "surfaceId": "dinner",
               "components": [
-                { "id": "root", "component": "Card", "child": "d_column" },
+                { "id": "root", "component": "Card", "children": ["d_column"] },
                 { "id": "d_column", "component": "Column", "children": [ "d_title", "d_list" ] },
                 { "id": "d_title", "component": "Text", "text": "## Tomato and bean stew" },
                 { "id": "d_list", "component": "List", "direction": "vertical", "children": { "componentId": "d_row", "path": "/items" } },
@@ -102,7 +102,7 @@
             "updateComponents": {
               "surfaceId": "film",
               "components": [
-                { "id": "root", "component": "Card", "child": "f_column" },
+                { "id": "root", "component": "Card", "children": ["f_column"] },
                 { "id": "f_column", "component": "Column", "children": [ "f_title", "f_list" ] },
                 { "id": "f_title", "component": "Text", "text": "## Films" },
                 { "id": "f_list", "component": "List", "direction": "vertical", "children": { "componentId": "f_row", "path": "/films" } },

@@ -39,7 +39,7 @@
             "updateComponents": {
               "surfaceId": "home",
               "components": [
-                { "id": "root", "component": "Card", "child": "h_column" },
+                { "id": "root", "component": "Card", "children": ["h_column"] },
                 { "id": "h_column", "component": "Column", "children": [ "h_title", "plan", "h_selection", "calendar", "h_chips", "h_lights", "h_details" ] },
                 { "id": "h_title", "component": "Text", "text": "## Your home" },
                 {

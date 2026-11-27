@@ -168,7 +168,7 @@ public class ThemedCardView : Border
   }
 }
 
-/// <summary>The basic Card on ThemedCardView: the basic child, plus an optional theme and title for a header.</summary>
+/// <summary>The Card on ThemedCardView: its children in a column, under an optional theme and title header.</summary>
 public sealed class ThemedCardAdapter : ComponentAdapter<ThemedCardView>
 {
   private static readonly Lazy<JsonObject> CardSchema = new(BuildSchema);
@@ -177,26 +177,35 @@ public sealed class ThemedCardAdapter : ComponentAdapter<ThemedCardView>
 
   public override JsonObject Schema => (JsonObject)CardSchema.Value.DeepClone();
 
-  protected override ThemedCardView CreateView(ComponentContext context) => new();
+  protected override ThemedCardView CreateView(ComponentContext context)
+  {
+    var card = new ThemedCardView();
+    card.Body.Content = new VerticalStackLayout { Spacing = BasicTheme.Spacing };
+    return card;
+  }
 
   protected override void UpdateView(ThemedCardView view, ComponentContext context)
   {
     var title = context.String(LibraryProperty.Title);
     view.ShowHeader(CardThemeCatalog.Resolve(context, whenAbsent: string.IsNullOrEmpty(title) ? null : CardThemeCatalog.Default), title);
-    ViewPlacement.SetContent(view.Body, context.Child(BasicProperty.Child)?.View);
+    ViewPlacement.SetChildren((VerticalStackLayout)view.Body.Content, context.Children(BasicProperty.Children).Select(child => child.View).ToArray());
   }
 
+  // A small model lists a card's facts as its children; one child forced it to invent a wrapper it often left out.
   private static JsonObject BuildSchema()
   {
     var schema = BasicCatalogDocument.ComponentDefinition(BasicComponent.Card);
     var properties = (JsonObject)schema["properties"]!;
+    properties.Remove(BasicProperty.Child);
+    properties[BasicProperty.Children] = CommonSchema.Reference("ChildList", "The ids of the components the card shows, top to bottom. Each id needs its own component.");
     properties[LibraryProperty.Theme] = CardThemeCatalog.ThemeSchema();
     properties[LibraryProperty.Title] = CommonSchema.Reference("DynamicString", "An optional title in the theme header.");
+    schema["required"] = new JsonArray("component", BasicProperty.Children);
     return schema;
   }
 }
 
-/// <summary>Table on ThemedCardView: a theme header, optional column titles, and rows of cells. One component holds the whole table.</summary>
+/// <summary>Table on ThemedCardView: an optional theme header and rows of cells. One component holds the whole table.</summary>
 public sealed class TableAdapter : ComponentAdapter<TableAdapter.TableView>
 {
   private static readonly Lazy<JsonObject> TableSchema = new(BuildSchema);
@@ -209,8 +218,10 @@ public sealed class TableAdapter : ComponentAdapter<TableAdapter.TableView>
 
   protected override void UpdateView(TableView view, ComponentContext context)
   {
-    var theme = CardThemeCatalog.Resolve(context, whenAbsent: CardThemeCatalog.Default);
-    view.ShowHeader(theme, context.String(LibraryProperty.Title));
+    // No theme and no title hides the header, the same as the Card; the rows keep the default accent.
+    var title = context.String(LibraryProperty.Title);
+    var theme = CardThemeCatalog.Resolve(context, whenAbsent: string.IsNullOrEmpty(title) ? null : CardThemeCatalog.Default);
+    view.ShowHeader(theme, title);
     var rows = new List<IReadOnlyList<string>>();
     switch (context.Resolve(context.Node[LibraryProperty.Rows]))
     {
@@ -235,7 +246,7 @@ public sealed class TableAdapter : ComponentAdapter<TableAdapter.TableView>
         break;
     }
 
-    view.Show(context.StringList(LibraryProperty.Columns), rows, theme ?? CardThemeCatalog.Default);
+    view.Show(rows, theme ?? CardThemeCatalog.Default);
   }
 
   private static JsonObject BuildSchema() => new()
@@ -247,12 +258,6 @@ public sealed class TableAdapter : ComponentAdapter<TableAdapter.TableView>
       ["component"] = new JsonObject { ["const"] = LibraryComponent.Table },
       [LibraryProperty.Theme] = CardThemeCatalog.ThemeSchema(),
       [LibraryProperty.Title] = CommonSchema.Reference("DynamicString", "The title in the theme header."),
-      [LibraryProperty.Columns] = new JsonObject
-      {
-        ["type"] = "array",
-        ["items"] = new JsonObject { ["type"] = "string" },
-        ["description"] = "Optional column titles, one for each cell of a row.",
-      },
       [LibraryProperty.Rows] = new JsonObject
       {
         ["description"] = "The rows. Each row is a list of cells, such as [\"Seat\", \"H7\"]. Or a binding to a list of rows in the data model.",
@@ -269,7 +274,7 @@ public sealed class TableAdapter : ComponentAdapter<TableAdapter.TableView>
     ["required"] = new JsonArray("component", LibraryProperty.Rows),
   };
 
-  /// <summary>The card with a grid of cells as its body: column titles first, a rule between rows, the first cell in the theme accent.</summary>
+  /// <summary>The card with a grid of cells as its body: a rule between rows, the first cell in the theme accent.</summary>
   public sealed class TableView : ThemedCardView
   {
     private const double RowSpacing = 10;
@@ -279,31 +284,25 @@ public sealed class TableAdapter : ComponentAdapter<TableAdapter.TableView>
 
     public TableView() => Body.Content = grid;
 
-    /// <summary>Every cell label, row by row, column titles first.</summary>
+    /// <summary>Every cell label, row by row.</summary>
     public IReadOnlyList<Label> Cells => grid.Children.OfType<Label>().ToArray();
 
     public int ShownRowCount { get; private set; }
 
-    public void Show(IReadOnlyList<string> columns, IReadOnlyList<IReadOnlyList<string>> rows, CardTheme accent)
+    public void Show(IReadOnlyList<IReadOnlyList<string>> rows, CardTheme accent)
     {
       grid.Children.Clear();
       grid.RowDefinitions.Clear();
       grid.ColumnDefinitions.Clear();
       ShownRowCount = rows.Count;
-      var columnCount = Math.Max(1, Math.Max(columns.Count, rows.Select(row => row.Count).DefaultIfEmpty(0).Max()));
+      var columnCount = Math.Max(1, rows.Select(row => row.Count).DefaultIfEmpty(0).Max());
       for (var column = 0; column < columnCount; column++)
       {
         grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
       }
 
-      var gridRow = 0;
-      if (columns.Count > 0)
-      {
-        var muted = (BasicTheme.MutedLight, BasicTheme.MutedDark);
-        AddRow(gridRow++, columns, muted, muted, isTitleRow: true);
-      }
-
       // The first cell of each row takes the accent, so the labels read as one column.
+      var gridRow = 0;
       foreach (var row in rows)
       {
         if (gridRow > 0)
@@ -311,11 +310,11 @@ public sealed class TableAdapter : ComponentAdapter<TableAdapter.TableView>
           AddRule(gridRow++, columnCount);
         }
 
-        AddRow(gridRow++, row, (accent.AccentLight, accent.AccentDark), (BasicTheme.TextLight, BasicTheme.TextDark), isTitleRow: false);
+        AddRow(gridRow++, row, (accent.AccentLight, accent.AccentDark), (BasicTheme.TextLight, BasicTheme.TextDark));
       }
     }
 
-    private void AddRow(int gridRow, IReadOnlyList<string> cells, (Color Light, Color Dark) firstColors, (Color Light, Color Dark) otherColors, bool isTitleRow)
+    private void AddRow(int gridRow, IReadOnlyList<string> cells, (Color Light, Color Dark) firstColors, (Color Light, Color Dark) otherColors)
     {
       grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
       for (var column = 0; column < cells.Count; column++)
@@ -323,14 +322,10 @@ public sealed class TableAdapter : ComponentAdapter<TableAdapter.TableView>
         var cell = new Label
         {
           Text = cells[column],
-          FontAttributes = isTitleRow || column == 0 ? FontAttributes.Bold : FontAttributes.None,
+          FontAttributes = column == 0 ? FontAttributes.Bold : FontAttributes.None,
           LineBreakMode = LineBreakMode.WordWrap,
           HorizontalTextAlignment = column == 0 ? TextAlignment.Start : TextAlignment.End,
         };
-        if (isTitleRow)
-        {
-          cell.FontSize = BasicTheme.CaptionFontSize;
-        }
 
         var (light, dark) = column == 0 ? firstColors : otherColors;
         cell.SetAppThemeColor(Label.TextColorProperty, light, dark);

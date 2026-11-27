@@ -14,7 +14,7 @@
             "updateComponents": {
               "surfaceId": "steps",
               "components": [
-                { "id": "root", "component": "Card", "child": "e_column" },
+                { "id": "root", "component": "Card", "children": ["e_column"] },
                 { "id": "e_column", "component": "Column", "children": [ "e_title", "e_chart" ] },
                 { "id": "e_title", "component": "Text", "text": "## Steps this week" },
                 { "id": "e_chart", "component": "Sparkline", "values": [ 4200, 8100, 6500, 9900, 7300 ] }

@@ -16,7 +16,7 @@
             "updateComponents": {
               "surfaceId": "weather",
               "components": [
-                { "id": "root", "component": "Card", "child": "w_column" },
+                { "id": "root", "component": "Card", "children": ["w_column"] },
                 { "id": "w_column", "component": "Column", "children": [ "w_title", "w_now" ] },
                 { "id": "w_title", "component": "Text", "text": "## Weather in Lisbon" },
                 { "id": "w_now", "component": "Text", "text": { "@path": "/now" } }

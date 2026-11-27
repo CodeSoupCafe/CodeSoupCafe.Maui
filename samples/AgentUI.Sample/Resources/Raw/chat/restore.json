@@ -15,7 +15,7 @@
             "updateComponents": {
               "surfaceId": "party",
               "components": [
-                { "id": "root", "component": "Card", "child": "r_column" },
+                { "id": "root", "component": "Card", "children": ["r_column"] },
                 { "id": "r_column", "component": "Column", "children": [ "r_title", "r_guests", "r_vegetarian", "r_budget" ] },
                 { "id": "r_title", "component": "Text", "text": "## Dinner party" },
                 { "id": "r_guests", "component": "TextField", "label": "Guests", "value": { "@path": "/guests" } },
@@ -51,7 +51,7 @@
             "updateComponents": {
               "surfaceId": "shopping",
               "components": [
-                { "id": "root", "component": "Card", "child": "o_column" },
+                { "id": "root", "component": "Card", "children": ["o_column"] },
                 { "id": "o_column", "component": "Column", "children": [ "o_title", "o_list", "o_order" ] },
                 { "id": "o_title", "component": "Text", "text": "## Shopping list" },
                 { "id": "o_list", "component": "List", "direction": "vertical", "children": { "componentId": "o_row", "path": "/items" } },

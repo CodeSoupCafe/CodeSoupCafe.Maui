@@ -15,7 +15,7 @@
             "updateComponents": {
               "surfaceId": "flight",
               "components": [
-                { "id": "root", "component": "Card", "child": "g_column" },
+                { "id": "root", "component": "Card", "children": ["g_column"] },
                 { "id": "g_column", "component": "Column", "children": [ "g_title", "g_flight", "g_check", "g_status" ] },
                 { "id": "g_title", "component": "Text", "text": "## Lisbon to Porto" },
                 { "id": "g_flight", "component": "TextField", "label": "Flight", "value": { "@path": "/flight" } },
