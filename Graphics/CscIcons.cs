@@ -13,6 +13,7 @@ public static class CscIcons
   public const string Eye = Scheme + "eye_scanning_icon.svg";
   public const string Moon = Scheme + "moon_icon.svg";
   public const string ForwardArrow = Scheme + "forward_arrow_icon.svg";
+  public const string BackArrow = Scheme + "back_arrow_icon.svg";
   public const string Reload = Scheme + "reload_line_icon.svg";
   public const string RecycleBin = Scheme + "recycle_bin_line_icon.svg";
   public const string Close = Scheme + "close_round_line_icon.svg";

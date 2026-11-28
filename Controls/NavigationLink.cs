@@ -52,6 +52,11 @@ public partial class NavigationLink : ObservableObject
   [ObservableProperty]
   private bool keepsContent = true;
 
+  /// <summary>The links of a sub-menu. A popover row with children opens them in place; a button can open them as its own menu.</summary>
+  [ObservableProperty]
+  [NotifyPropertyChangedFor(nameof(HasChildren))]
+  private IReadOnlyList<NavigationLink>? children;
+
   public NavigationLink()
   {
   }
@@ -81,9 +86,12 @@ public partial class NavigationLink : ObservableObject
     PinOrder = PinOrder,
     CreateContent = CreateContent,
     KeepsContent = KeepsContent,
+    Children = Children,
   };
 
   public bool HasContent => CreateContent is not null;
+
+  public bool HasChildren => Children is { Count: > 0 };
 
   public bool CanRun() => Command?.CanExecute(CommandParameter) == true;
 

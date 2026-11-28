@@ -43,9 +43,9 @@
 		<PackageReference Include="CommunityToolkit.Maui" Version="16.0.0" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
 		<!-- No System.Reactive: its System.ObservableExtensions clashes with ReactiveUI.Primitives in apps. -->
-		<PackageReference Include="ReactiveUI" Version="26.0.1" />
-		<PackageReference Include="ReactiveUI.Maui" Version="26.0.1" />
-		<PackageReference Include="ReactiveUI.SourceGenerators" Version="4.2.0" PrivateAssets="all" />
+	  <PackageReference Include="ReactiveUI" Version="28.0.0" />
+		<PackageReference Include="ReactiveUI.Maui" Version="28.0.0" />
+		<PackageReference Include="ReactiveUI.SourceGenerators" Version="7.1.0" PrivateAssets="all" />
 		<PackageReference Include="SkiaSharp" Version="4.157.0" />
 		<PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="4.157.0" />
 		<PackageReference Include="Svg.Skia" Version="5.2.3" />

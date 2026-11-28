@@ -1,5 +1,6 @@
 namespace CodeSoupCafe.Maui.Controls;
 
+using CodeSoupCafe.Maui.Graphics;
 using CodeSoupCafe.Maui.Models;
 using Microsoft.Maui.Layouts;
 
@@ -8,6 +9,7 @@ public partial class ActionMenuOverlay : Grid
 {
   // Sizes within half a unit are the same size.
   private const double SizeTolerance = 0.5;
+  public const string BackRowAutomationId = "ActionMenu.Back";
 
   public static readonly BindableProperty ItemsProperty = BindableProperty.Create(
     nameof(Items),
@@ -22,9 +24,13 @@ public partial class ActionMenuOverlay : Grid
   private MenuPlacement placement;
   private Point positionInAnchor;
   private bool isOpen;
+  // The rows of each menu above the open sub-menu, nearest last.
+  private readonly Stack<IReadOnlyList<NavigationLink>> parentMenus = new();
+  private readonly Command backCommand;
 
   public ActionMenuOverlay()
   {
+    backCommand = new Command(ShowParentMenu);
     InitializeComponent();
     Loaded += OnLoaded;
     Unloaded += OnUnloaded;
@@ -115,6 +121,7 @@ public partial class ActionMenuOverlay : Grid
     }
 
     isOpen = false;
+    parentMenus.Clear();
     HideMenu();
     StopWatchingRoot();
     anchorReference = null;
@@ -183,6 +190,7 @@ public partial class ActionMenuOverlay : Grid
   {
     ArgumentNullException.ThrowIfNull(items);
     CloseOtherContext(context);
+    parentMenus.Clear();
     Items = items;
     messageScroll.IsVisible = false;
     rows.IsVisible = true;
@@ -431,8 +439,38 @@ public partial class ActionMenuOverlay : Grid
     return null;
   }
 
-  // The row closes the menu before its command runs, so the command sees a closed menu.
-  private void OnItemTapped(object? sender, NavigationLink link) => Close(link);
+  // The row closes the menu before its command runs, so the command sees a closed menu. A sub-menu row and the back row keep it open.
+  private void OnItemTapped(object? sender, NavigationLink link)
+  {
+    if (link.HasChildren)
+    {
+      parentMenus.Push(Items ?? []);
+      ShowLevel([new NavigationLink(CscIcons.BackArrow, link.Title ?? string.Empty, backCommand, automationId: BackRowAutomationId), .. link.Children!]);
+      return;
+    }
+
+    if (!ReferenceEquals(link.Command, backCommand))
+    {
+      Close(link);
+    }
+  }
+
+  private void ShowParentMenu()
+  {
+    if (isOpen && parentMenus.TryPop(out var items))
+    {
+      ShowLevel(items);
+    }
+  }
+
+  // The same anchor and context; the next layout pass sizes and places the new rows, as an open does.
+  private void ShowLevel(IReadOnlyList<NavigationLink> items)
+  {
+    Items = items;
+    menu.Opacity = 0;
+    menu.MaximumHeightRequest = double.PositiveInfinity;
+    InvalidateMeasure();
+  }
 
   private void OnMessageTapped(object? sender, TappedEventArgs e) => Close();
 
