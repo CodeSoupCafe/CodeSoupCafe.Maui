@@ -37,6 +37,8 @@ tfm_list="$(printf '%s\n' "${frameworks[@]}" | awk '!seen[$0]++' | paste -sd ';'
 echo "Packing: $tfm_list"
 
 mkdir -p "$out_dir"
-# MSBuild reads %3B as a semicolon, the same in every shell.
+# The inner quotes keep MSBuild from splitting the value at ';' into separate
+# properties. Do not escape ';' as %3B: MSBuild then treats it as a literal
+# character, so the whole list becomes one framework (NETSDK1046).
 dotnet pack "$repo_root/CodeSoupCafe.Maui.csproj" -c Release -o "$out_dir" \
-    "-p:TargetFrameworks=${tfm_list//;/%3B}"
+    "-p:TargetFrameworks=\"$tfm_list\""

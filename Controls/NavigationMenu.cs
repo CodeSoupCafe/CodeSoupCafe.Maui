@@ -2,6 +2,8 @@ namespace CodeSoupCafe.Maui.Controls;
 
 using System.Windows.Input;
 using Microsoft.Maui.Platform;
+// On iOS and Mac Catalyst, Microsoft.Maui.Platform has a native ContentView that would win over the Controls one.
+using ContentView = Microsoft.Maui.Controls.ContentView;
 
 /// <summary>Header and list until a link with content is picked. Then a strip at the top, with the content under it. A swipe goes to the next link with content.</summary>
 public class NavigationMenu : ContentView
