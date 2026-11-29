@@ -22,6 +22,11 @@ public static class CodeSoupCafeMauiAppBuilderExtensions
     Platforms.Windows.SelectableLabelMapping.Register();
 #endif
 
+#if IOS
+    // Every keyboard on iPhone can be hidden: a hide bar above it, and a drag down in any list.
+    Platforms.iOS.KeyboardDismissMapping.Register();
+#endif
+
     // The calendar header pickers sit in themed chips, so they draw no native underline or border. The key is a name, not a property: it runs at handler connect.
     PickerHandler.Mapper.AppendToMapping(nameof(CalendarHeaderPicker), (handler, view) =>
     {
