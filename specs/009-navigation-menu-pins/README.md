@@ -1,5 +1,5 @@
 ---
-status: draft
+status: complete
 created: 2026-11-14
 priority: medium
 tags:
@@ -9,9 +9,12 @@ tags:
 depends_on:
 - 008-navigation-menu-item-and-strip
 created_at: 2026-11-14T00:24:58.602674300Z
-updated_at: 2026-11-14T00:24:58.602674300Z
+updated_at: 2026-11-23T02:08:47.528507400Z
+completed_at: 2026-11-23T02:08:47.528507400Z
+transitions:
+- status: complete
+  at: 2026-11-23T02:08:47.528507400Z
 ---
-
 # Navigation menu pins
 
 > **Status**: draft · **Priority**: medium · **Created**: 2026-11-14

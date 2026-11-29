@@ -35,6 +35,10 @@ public sealed class NavigationContentCache
   public NavigationLink? NextToBuild(IEnumerable<NavigationLink>? items) =>
     NavigationMenuOrder.Arrange(items).FirstOrDefault(link => link.HasContent && link.KeepsContent && KeptViewFor(link) is null);
 
+  /// <summary>The first kept view, in menu order, that has no platform view yet. A tap on its link then shows it without building any platform view.</summary>
+  public View? NextWithoutPlatformView(IEnumerable<NavigationLink>? items) =>
+    NavigationMenuOrder.Arrange(items).Select(KeptViewFor).FirstOrDefault(view => view is { Handler: null });
+
   /// <summary>Drops the kept views of links that left the menu.</summary>
   public void KeepOnly(IEnumerable<NavigationLink>? items)
   {

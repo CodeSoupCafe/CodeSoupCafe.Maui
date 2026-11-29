@@ -16,6 +16,12 @@ public class NavigationMenuStrip : ContentView
     typeof(NavigationMenuStrip),
     propertyChanged: (bindable, oldValue, newValue) => ((NavigationMenuStrip)bindable).OnItemsChanged(oldValue as IEnumerable<NavigationLink>, newValue as IEnumerable<NavigationLink>));
 
+  public static readonly BindableProperty TrailingItemsProperty = BindableProperty.Create(
+    nameof(TrailingItems),
+    typeof(IEnumerable<NavigationLink>),
+    typeof(NavigationMenuStrip),
+    propertyChanged: (bindable, oldValue, newValue) => ((NavigationMenuStrip)bindable).OnItemsChanged(oldValue as IEnumerable<NavigationLink>, newValue as IEnumerable<NavigationLink>));
+
   public static readonly BindableProperty SelectedItemProperty = BindableProperty.Create(
     nameof(SelectedItem),
     typeof(NavigationLink),
@@ -73,6 +79,13 @@ public class NavigationMenuStrip : ContentView
     set => SetValue(ItemsProperty, value);
   }
 
+  /// <summary>Links after Items, in source order, such as shortcuts that only run a command. They are never selected and never move by pin.</summary>
+  public IEnumerable<NavigationLink>? TrailingItems
+  {
+    get => (IEnumerable<NavigationLink>?)GetValue(TrailingItemsProperty);
+    set => SetValue(TrailingItemsProperty, value);
+  }
+
   public NavigationLink? SelectedItem
   {
     get => (NavigationLink?)GetValue(SelectedItemProperty);
@@ -111,6 +124,10 @@ public class NavigationMenuStrip : ContentView
 
   /// <summary>Selects the item before the selected one. The first one stays.</summary>
   public void SelectPrevious() => SelectOffset(-1);
+
+  /// <summary>The links the strip shows: Items in pinned order, then the trailing links in source order.</summary>
+  public static IReadOnlyList<NavigationLink> LinksFor(IEnumerable<NavigationLink>? items, IEnumerable<NavigationLink>? trailingItems) =>
+    [.. NavigationMenuOrder.Arrange(items), .. trailingItems ?? []];
 
   /// <summary>The color behind an element: the nearest ancestor with an opaque solid background, up to the page. Null when none has one.</summary>
   public static Color? SurfaceColorBehind(Element? element)
@@ -187,7 +204,7 @@ public class NavigationMenuStrip : ContentView
     items.Clear();
     var arranged = NavigationMenuOrder.Arrange(Items);
     orderWatcher.Watch(arranged);
-    foreach (var link in arranged)
+    foreach (var link in LinksFor(Items, TrailingItems))
     {
       var item = new NavigationMenuItem { Link = link, Size = CurrentSize() };
       item.Tapped += OnItemTapped;

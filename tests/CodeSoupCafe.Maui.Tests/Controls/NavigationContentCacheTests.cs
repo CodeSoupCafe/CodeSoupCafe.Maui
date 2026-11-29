@@ -82,4 +82,27 @@ public class NavigationContentCacheTests
     cache.KeptViewFor(voice).Should().BeSameAs(voiceView);
     cache.KeptViewFor(memory).Should().BeNull();
   }
+
+  [Fact]
+  public void NextWithoutPlatformView_IsTheFirstKeptViewInMenuOrder()
+  {
+    var cache = new NavigationContentCache();
+    var voice = Page("Voice");
+    var memory = Page("Memory");
+    var about = Page("About");
+    _ = cache.ViewFor(memory);
+    var voiceView = cache.ViewFor(voice);
+
+    cache.NextWithoutPlatformView([voice, memory, about]).Should().BeSameAs(voiceView);
+  }
+
+  [Fact]
+  public void NextWithoutPlatformView_IsNull_WhenNoViewIsKept()
+  {
+    var cache = new NavigationContentCache();
+    var about = Page("About", keepsContent: false);
+    _ = cache.ViewFor(about);
+
+    cache.NextWithoutPlatformView([Page("Voice"), about]).Should().BeNull();
+  }
 }

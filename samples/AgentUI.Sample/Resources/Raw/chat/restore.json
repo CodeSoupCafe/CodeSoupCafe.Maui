@@ -1,0 +1,77 @@
+{
+  "id": "restore",
+  "title": "Edits, then reload the history",
+  "turns": [
+    {
+      "user": "Help me plan a dinner party.",
+      "answer": {
+        "text": "Fill in the party details. Your edits stay in the card.",
+        "surface": "party",
+        "operations": [
+          { "version": "1.0", "createSurface": { "surfaceId": "party", "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json" } },
+          { "version": "1.0", "updateDataModel": { "surfaceId": "party", "path": "/", "value": { "guests": "6", "vegetarian": false, "budget": 120 } } },
+          {
+            "version": "1.0",
+            "updateComponents": {
+              "surfaceId": "party",
+              "components": [
+                { "id": "root", "component": "Card", "children": ["r_column"] },
+                { "id": "r_column", "component": "Column", "children": [ "r_title", "r_guests", "r_vegetarian", "r_budget" ] },
+                { "id": "r_title", "component": "Text", "text": "## Dinner party" },
+                { "id": "r_guests", "component": "TextField", "label": "Guests", "value": { "@path": "/guests" } },
+                { "id": "r_vegetarian", "component": "CheckBox", "label": "Vegetarian menu", "value": { "@path": "/vegetarian" } },
+                { "id": "r_budget", "component": "Slider", "label": "Budget", "min": 50, "max": 300, "steps": 10, "value": { "@path": "/budget" } }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "user": "Now make a shopping list.",
+      "answer": {
+        "text": "Here is the shopping list. Tick what you have.",
+        "surface": "shopping",
+        "operations": [
+          { "version": "1.0", "createSurface": { "surfaceId": "shopping", "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json" } },
+          {
+            "version": "1.0",
+            "updateDataModel": {
+              "surfaceId": "shopping",
+              "path": "/items",
+              "value": [
+                { "name": "Rice", "have": false },
+                { "name": "Peppers", "have": false },
+                { "name": "Lemons", "have": true }
+              ]
+            }
+          },
+          {
+            "version": "1.0",
+            "updateComponents": {
+              "surfaceId": "shopping",
+              "components": [
+                { "id": "root", "component": "Card", "children": ["o_column"] },
+                { "id": "o_column", "component": "Column", "children": [ "o_title", "o_list", "o_order" ] },
+                { "id": "o_title", "component": "Text", "text": "## Shopping list" },
+                { "id": "o_list", "component": "List", "direction": "vertical", "children": { "componentId": "o_row", "path": "/items" } },
+                { "id": "o_row", "component": "CheckBox", "label": { "@path": "name" }, "value": { "@path": "have" } },
+                { "id": "o_order", "component": "Button", "child": "o_order_label", "action": { "event": { "name": "orderItems" } } },
+                { "id": "o_order_label", "component": "Text", "text": "Order the items" }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "onAction": {
+    "orderItems": {
+      "text": "I ordered the items you do not have.",
+      "surface": "shopping",
+      "operations": [
+        { "version": "1.0", "updateComponents": { "surfaceId": "shopping", "components": [ { "id": "o_order_label", "component": "Text", "text": "Ordered" } ] } }
+      ]
+    }
+  }
+}

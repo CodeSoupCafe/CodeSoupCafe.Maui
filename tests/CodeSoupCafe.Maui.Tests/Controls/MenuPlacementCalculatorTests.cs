@@ -8,17 +8,17 @@ public class MenuPlacementCalculatorTests
   private static readonly Size Menu = new(200, 150);
 
   [Fact]
-  public void BesideAnchor_FitsRight_MenuTopLeftMeetsAnchorTopRight()
+  public void BesideAnchor_RoomOnTheRight_MenuTopLeftMeetsTheAnchorTopRight()
   {
-    var anchor = new Rect(0, 100, 80, 60);
+    var anchor = new Rect(100, 100, 40, 40);
 
     var topLeft = MenuPlacementCalculator.BesideAnchor(anchor, Menu, new Size(400, 800));
 
-    topLeft.Should().Be(new Point(80, 100));
+    topLeft.Should().Be(new Point(140, 100));
   }
 
   [Fact]
-  public void BesideAnchor_NoRoomRight_MovesToTheAnchorsLeftSide()
+  public void BesideAnchor_NoRoomOnTheRight_MenuTopRightMeetsTheAnchorTopLeft()
   {
     var anchor = new Rect(300, 100, 40, 40);
 
@@ -28,23 +28,71 @@ public class MenuPlacementCalculatorTests
   }
 
   [Fact]
-  public void BesideAnchor_NoRoomBelow_BottomLinesUpWithTheAnchorBottom()
+  public void BesideAnchor_NoRoomBelow_SlidesUpOnlyAsFarAsItMust()
   {
-    var anchor = new Rect(0, 700, 80, 60);
+    var anchor = new Rect(100, 700, 40, 40);
 
     var topLeft = MenuPlacementCalculator.BesideAnchor(anchor, Menu, new Size(400, 800));
 
-    topLeft.Should().Be(new Point(80, 760 - 150));
+    topLeft.Should().Be(new Point(140, 800 - 150));
   }
 
   [Fact]
-  public void BesideAnchor_AnchorInTheBottomRightCorner_MenuBottomRightMeetsAnchorBottomLeft()
+  public void BesideAnchor_RightAndBottomEdges_NeverCoversTheAnchor()
   {
-    var anchor = new Rect(360, 760, 40, 40);
+    var anchor = new Rect(300, 700, 40, 40);
 
     var topLeft = MenuPlacementCalculator.BesideAnchor(anchor, Menu, new Size(400, 800));
 
-    topLeft.Should().Be(new Point(360 - 200, 800 - 150));
+    new Rect(topLeft, Menu).IntersectsWith(anchor).Should().BeFalse();
+  }
+
+  [Fact]
+  public void BesideAnchor_NoRoomOnEitherSide_OpensBelowTheAnchor()
+  {
+    var anchor = new Rect(120, 100, 160, 40);
+
+    var topLeft = MenuPlacementCalculator.BesideAnchor(anchor, Menu, new Size(400, 800));
+
+    topLeft.Should().Be(new Point(120, 140 + Gap));
+  }
+
+  [Fact]
+  public void BesideAnchor_NoRoomOnEitherSideOrBelow_OpensAboveTheAnchor()
+  {
+    var anchor = new Rect(120, 700, 160, 40);
+
+    var topLeft = MenuPlacementCalculator.BesideAnchor(anchor, Menu, new Size(400, 800));
+
+    topLeft.Should().Be(new Point(120, 700 - Gap - 150));
+  }
+
+  [Fact]
+  public void BesideAnchor_AnchorStartsAboveTheViewport_LinesUpWithItsVisibleTop()
+  {
+    var anchor = new Rect(100, -500, 40, 1000);
+
+    var topLeft = MenuPlacementCalculator.BesideAnchor(anchor, Menu, new Size(400, 800));
+
+    topLeft.Y.Should().Be(0);
+  }
+
+  [Fact]
+  public void BesideAnchor_MenuWiderThanTheRoot_PinsToTheLeftEdge()
+  {
+    var topLeft = MenuPlacementCalculator.BesideAnchor(new Rect(100, 100, 40, 40), Menu, new Size(150, 800));
+
+    topLeft.X.Should().Be(0);
+  }
+
+  [Fact]
+  public void BesideAnchor_Rotation_KeepsTheMenuBesideTheAnchorAndInsideTheRoot()
+  {
+    var portrait = MenuPlacementCalculator.BesideAnchor(new Rect(360, 600, 40, 40), Menu, new Size(400, 800));
+    var landscape = MenuPlacementCalculator.BesideAnchor(new Rect(760, 300, 40, 40), Menu, new Size(800, 400));
+
+    portrait.Should().Be(new Point(360 - 200, 600));
+    landscape.Should().Be(new Point(760 - 200, 400 - 150));
   }
 
   [Fact]
@@ -71,14 +119,9 @@ public class MenuPlacementCalculatorTests
   }
 
   [Fact]
-  public void BesideAnchor_RootShrinksAfterRotation_MenuStaysInsideAndBesideTheAnchor()
+  public void SlideTop_MenuTallerThanTheRoot_PinsToTheTop()
   {
-    var portrait = MenuPlacementCalculator.BesideAnchor(new Rect(300, 600, 40, 40), Menu, new Size(400, 800));
-    var landscape = MenuPlacementCalculator.BesideAnchor(new Rect(700, 300, 40, 40), Menu, new Size(800, 400));
-
-    portrait.Should().Be(new Point(100, 600));
-    landscape.Should().Be(new Point(500, 340 - 150));
-    (landscape.X + 200).Should().BeLessThanOrEqualTo(700, "the menu sits beside the anchor and does not cover it");
+    MenuPlacementCalculator.SlideTop(100, 900, 800).Should().Be(0);
   }
 
   [Fact]
@@ -97,6 +140,12 @@ public class MenuPlacementCalculatorTests
   public void CappedHeight_MessageWithNoRows_KeepsTheMeasuredHeight()
   {
     MenuPlacementCalculator.CappedHeight(130, 0, 10, 800).Should().Be(130);
+  }
+
+  [Fact]
+  public void CappedHeight_MessageWithNoMeasuredLimit_StopsAtTheRoot()
+  {
+    MenuPlacementCalculator.CappedHeight(double.PositiveInfinity, 0, 10, 800).Should().Be(800);
   }
 
   [Fact]

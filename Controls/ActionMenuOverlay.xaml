@@ -4,28 +4,34 @@
       xmlns:controls="clr-namespace:CodeSoupCafe.Maui.Controls"
       x:Class="CodeSoupCafe.Maui.Controls.ActionMenuOverlay"
       x:Name="thisOverlay"
-      IsVisible="False">
+      CascadeInputTransparent="False"
+      InputTransparent="True">
 
-  <!-- A tap or a drag anywhere outside the menu closes it. -->
-  <Grid BackgroundColor="Transparent">
+  <!-- A tap or a drag anywhere outside the menu closes it. A text selection menu has no backdrop, so the page still scrolls. -->
+  <Grid x:Name="backdrop"
+        IsVisible="False"
+        BackgroundColor="Transparent">
     <Grid.GestureRecognizers>
       <TapGestureRecognizer Tapped="OnBackdropTapped"/>
       <PanGestureRecognizer PanUpdated="OnBackdropPanned"/>
     </Grid.GestureRecognizers>
   </Grid>
 
-  <!-- Floats over the parent grid. The theme keys come from CodeSoupCafeTheme. -->
+  <!-- Floats over the parent grid. Closed, it stays laid out but hidden, so an open has real sizes; Place moves it with a translation. The theme keys come from CodeSoupCafeTheme. -->
   <Border x:Name="menu"
+          Opacity="0"
+          InputTransparent="True"
           HorizontalOptions="Start"
           VerticalOptions="Start"
           MaximumWidthRequest="280"
           Style="{DynamicResource CscActionMenuStyle}">
     <Grid>
-      <!-- The rows are the shared menu items in Row size. A long list scrolls; Place caps the menu at the root height. Start, not Fill: on Android a Fill scroll measures to the whole page. -->
+      <!-- The rows are the shared menu items in Row size, with no border and no space between them. A long list scrolls; Place caps the menu at the root height. Start, not Fill: on Android a Fill scroll measures to the whole page. -->
       <controls:NavigationMenuList x:Name="rows"
                                    SizeMode="Row"
                                    SelectionMode="None"
-                                   ItemSpacing="4"
+                                   ItemSpacing="0"
+                                   ItemStyleKey="CscActionMenuItemStyle"
                                    HorizontalOptions="Start"
                                    VerticalOptions="Start"
                                    ItemTapped="OnItemTapped"/>

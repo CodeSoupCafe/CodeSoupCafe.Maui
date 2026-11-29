@@ -2,7 +2,7 @@
 
 ## CodeSoupCafe.Maui Package
 
-The `CodeSoupCafe.Maui` package contains reusable MAUI components extracted from LunaDraw, including the ItemGalleryView carousel component.
+The `CodeSoupCafe.Maui` package contains reusable MAUI components extracted from LunaDraw.
 
 ### Package Information
 

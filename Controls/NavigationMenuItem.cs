@@ -48,6 +48,13 @@ public class NavigationMenuItem : Border
     false,
     propertyChanged: (bindable, _, _) => ((NavigationMenuItem)bindable).ApplyStyle());
 
+  public static readonly BindableProperty ItemStyleKeyProperty = BindableProperty.Create(
+    nameof(ItemStyleKey),
+    typeof(string),
+    typeof(NavigationMenuItem),
+    StyleKey,
+    propertyChanged: (bindable, _, _) => ((NavigationMenuItem)bindable).ApplyStyle());
+
   public static readonly BindableProperty CanPinProperty = BindableProperty.Create(
     nameof(CanPin),
     typeof(bool),
@@ -68,6 +75,9 @@ public class NavigationMenuItem : Border
 
   private readonly SvgButton pin = new() { Source = CscIcons.Pin, IconSize = PinIconSize, Padding = new Thickness(6), HorizontalOptions = LayoutOptions.End, VerticalOptions = LayoutOptions.Start };
   private readonly Label title = new() { LineBreakMode = LineBreakMode.TailTruncation };
+  // A row that opens a sub-menu ends in a chevron.
+  private readonly Label chevron = new() { Text = SubMenuChevronText, VerticalTextAlignment = TextAlignment.Center, Margin = new Thickness(0, 0, 8, 0), InputTransparent = true };
+  public const string SubMenuChevronText = "›";
   private readonly Label glyph = new() { HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center };
   private readonly SvgIcon svg = new() { HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center, InputTransparent = true };
   private Func<View>? iconViewFactory;
@@ -117,6 +127,13 @@ public class NavigationMenuItem : Border
   {
     get => (bool)GetValue(IsSelectedProperty);
     set => SetValue(IsSelectedProperty, value);
+  }
+
+  /// <summary>The style key of an unselected item. A popover menu uses one with no border.</summary>
+  public string ItemStyleKey
+  {
+    get => (string)GetValue(ItemStyleKeyProperty);
+    set => SetValue(ItemStyleKeyProperty, value);
   }
 
   /// <summary>True shows the pin on a Row or Card. Compact never shows it.</summary>
@@ -218,7 +235,7 @@ public class NavigationMenuItem : Border
     link.Run();
   }
 
-  private void ApplyStyle() => this.SetDynamicResource(StyleProperty, IsSelected ? SelectedStyleKey : StyleKey);
+  private void ApplyStyle() => this.SetDynamicResource(StyleProperty, IsSelected ? SelectedStyleKey : ItemStyleKey);
 
   // One build per change: the icon kind, the size, and the title all come from the link and the size.
   private void Build()
@@ -248,10 +265,12 @@ public class NavigationMenuItem : Border
     pin.CommandParameter = link;
     pin.Opacity = link?.IsPinned == true ? 1 : UnpinnedOpacity;
 
+    chevron.SetDynamicResource(StyleProperty, TitleStyleKey);
+
     DetachChildren();
     Content = size switch
     {
-      NavigationMenuItemSize.Row => BuildRow(showPin),
+      NavigationMenuItemSize.Row => BuildRow(showPin, link?.HasChildren == true),
       NavigationMenuItemSize.Card => WithCornerPin(BuildStack(CardSide, 8, iconSize), showPin),
       _ => BuildStack(NavigationMenuSizing.CompactItemWidth, 4, iconSize),
     };
@@ -260,7 +279,7 @@ public class NavigationMenuItem : Border
   // The pin sits in the top right corner, over the card.
   private View WithCornerPin(View stack, bool showPin) => showPin ? new Grid { Children = { stack, pin } } : stack;
 
-  private View BuildRow(bool showPin)
+  private View BuildRow(bool showPin, bool opensSubMenu)
   {
     WidthRequest = -1;
     HeightRequest = -1;
@@ -280,6 +299,12 @@ public class NavigationMenuItem : Border
       grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
       pin.VerticalOptions = LayoutOptions.Center;
       grid.Add(pin, 2);
+    }
+
+    if (opensSubMenu)
+    {
+      grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+      grid.Add(chevron, grid.ColumnDefinitions.Count - 1);
     }
 
     return grid;
@@ -359,6 +384,7 @@ public class NavigationMenuItem : Border
 
     (title.Parent as Layout)?.Remove(title);
     (pin.Parent as Layout)?.Remove(pin);
+    (chevron.Parent as Layout)?.Remove(chevron);
     pin.VerticalOptions = LayoutOptions.Start;
     Content = null;
   }

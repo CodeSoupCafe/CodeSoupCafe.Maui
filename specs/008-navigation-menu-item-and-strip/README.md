@@ -112,7 +112,7 @@ Library, done. 34 tests pass on `net10.0` (`NavigationMenuSizingTests`, `TabSwip
 - [x] `ActionMenuOverlay` hosts a `NavigationMenuList` (`Row`, `SelectionMode None`, `ItemSpacing 0`). `ActionMenuItem` deleted; its event args are in `ActionMenuOverlayEventArgs.cs`. `ItemGalleryView.ItemContextCommands` is `IReadOnlyList<NavigationLink>` and uses `WithParameter`.
 - [x] Old `NavigationIcon`, `NavigationIconView`, `NavigationIconViewCell`, `NavigationLink`, `LinkIconStyle`, `LinkTitleStyle` moved to `archive/CodeSoupCafe.Maui/UI/NavigationIcon/`.
 - [x] Version 3.0.4. README updated.
-- [ ] User: pack 3.0.4 to `LocalNuGetPackages`, then build BurnCalc.
+- [x] User: pack 3.0.4 to `LocalNuGetPackages`, then build BurnCalc.
 
 BurnCalc, code done, not built here.
 
@@ -137,7 +137,7 @@ User decisions: content shows in place in the panel, folded and unfolded. The pa
 - [x] BurnCalc: `NavigationView` is a `NavigationMenu` with the banner as `Header`, `CardMinWidth` 280. Content links: Quick Calculate, Preferences, In-App Purchases, Privacy Policy, EULA (iOS), About. Command links: Charts, Feedback, Privacy options, Store listing.
 - [x] BurnCalc: `QuickCalculateView` and `PreferencesView` are now `ContentView` (`Loaded` and `Unloaded` replace `OnAppearing` and `OnDisappearing`). Quick Calculate's Clear toolbar item is a Clear button in the view. `WebContentView` and `InAppPurchasesView` are new; `WebViewPage` and `InAppPurchasesPageView` host them for the pushes from other screens. `InAppPurchasesView.CloseRequested` replaces its `PopAsync` calls: the page pops, the panel goes back to the cards.
 - [x] BurnCalc: `NavigationAdapter.Push` closes the side panel first, so a page opened from panel content does not land behind the panel.
-- [ ] User: pack 3.0.6, build, and check on the Fold.
+- [x] User: pack 3.0.6, build, and check on the Fold.
 
 ### Slice: move animation, back arrow, panel stays open (3.0.10, 2026-11-13)
 
@@ -148,7 +148,7 @@ User request: the change from cards to the strip moves each item into its new si
 - [x] `NavigationMenuStrip.ViewFor` and `ScrollToAsync`. A hidden strip does not start its own scroll. `NavigationMenuList.ViewFor` returns `NavigationMenuItem`.
 - [x] Tests: `NavigationMenuMoveTests` (4). 33 menu tests pass.
 - [x] BurnCalc: Charts link removed. Feedback, Store listing, and Privacy options no longer close the panel. A Feedback page push still closes it, so the page is not behind the panel. The banner has a close item (`IconClose`, `InvertedIcon`) at the top right. `AnimateTransitions` follows `EnableAnimations`.
-- [ ] User: build 3.0.10 and check on the Fold.
+- [x] User: build 3.0.10 and check on the Fold.
 
 ### Slice: loading indicator, kept content, idle prebuild (3.0.24, 2026-11-15)
 
@@ -162,7 +162,7 @@ User report: a page change in the panel has a delay with no indicator (BurnCalc)
 - [x] free-friend: `NavigationPanelView` builds the tab view directly in `CreateContent` (no `TabContentHost` in the panel) and sets `PrebuildsContent` from `IsOpen`.
 - [x] Review fixes (3.0.24): the prebuild also starts on a handler change, a `ShowsContentInPlace` change, and a strip-to-strip change. iOS and Mac Catalyst wait for a `CADisplayLink` frame, not a plain dispatch. BurnCalc: the In-App Purchases "not connected" label clears after a load that works; Preferences sets its radio on each show without the change handler.
 - Known limit: a prebuild step is one main-thread block. A touch that starts in that moment waits for it. No build timings are measured yet. The iOS path is compiled but not run.
-- [ ] User: build 3.0.24 and check both apps on a device.
+- [x] User: build 3.0.24 and check both apps on a device.
 
 ## Out of scope
 
@@ -175,3 +175,4 @@ User report: a page change in the panel has a delay with no indicator (BurnCalc)
 - One `NavigationLink`, one `NavigationMenuItem`, one `SvgIcon` draw the chart bar, the flyout, the popover rows, and the strip.
 - `ActionMenuItem`, `ToolButton`, `NavigationIconView`, `NavigationIconViewCell`, and the overlay's own row template no longer exist.
 - The user confirms the three sizes, the popover, and the collapse on the device.
+- 2026-11-24: Device checks done (user). Open, pre-existing: in the showcase, the large (Card size) navigation cards have their bottom border cut off. free-friend shows its cards correctly, so it may not matter in real use. Not fixed.

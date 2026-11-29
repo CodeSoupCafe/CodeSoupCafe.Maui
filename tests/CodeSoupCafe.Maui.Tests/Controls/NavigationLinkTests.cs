@@ -60,4 +60,31 @@ public class NavigationLinkTests
 
     changed.Should().Contain(nameof(NavigationLink.IsSelected));
   }
+
+  [Fact]
+  public void Children_SetHasChildren_AndRaiseItsChange()
+  {
+    var link = new NavigationLink { Title = "Mode" };
+    var changed = new List<string?>();
+    link.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+    link.HasChildren.Should().BeFalse();
+    link.Children = [new NavigationLink { Title = "Fast" }];
+
+    link.HasChildren.Should().BeTrue();
+    changed.Should().Contain(nameof(NavigationLink.HasChildren));
+  }
+
+  [Fact]
+  public void HasChildren_IsFalseForAnEmptyList() =>
+      new NavigationLink { Children = [] }.HasChildren.Should().BeFalse();
+
+  [Fact]
+  public void WithParameter_KeepsTheChildren()
+  {
+    IReadOnlyList<NavigationLink> children = [new NavigationLink { Title = "Fast" }];
+    var row = new NavigationLink { Title = "Mode", Children = children };
+
+    row.WithParameter("item").Children.Should().BeSameAs(children);
+  }
 }

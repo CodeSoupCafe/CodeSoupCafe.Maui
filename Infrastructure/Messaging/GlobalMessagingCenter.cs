@@ -12,7 +12,6 @@ using global::Microsoft.Maui.Graphics;
   public enum AppMessageStateType
   {
     ThreadMonitorState = 1 << 0,
-    ImageLoadingState = 1 << 1,
     ParallaxScrollState = 1 << 2
   }
 
@@ -71,23 +70,5 @@ using global::Microsoft.Maui.Graphics;
     public AppMessageStateType MessageCenterType { get; set; }
 
     public dynamic Subscriber { get; set; }
-  }
-
-  public enum ImageLoadingType
-  {
-    NotLoading = 0,
-    IsLoading = 1,
-    ForceRedraw = 2
-  }
-
-  public class ImageLoadingState
-  {
-    public ImageLoadingState(ImageLoadingType state)
-    {
-      LoadingState = state;
-    }
-
-    public ImageLoadingType LoadingState { get; set; }
-    public AppMessageStateType Type { get; set; }
   }
 }

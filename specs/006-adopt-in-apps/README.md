@@ -71,6 +71,7 @@ User decisions: port to SkiaSharp 3 now, BurnCalc uses the local NuGet package, 
 ## free-friend - adoption
 
 - [ ] Replace `ActionMenuOverlay`, `SvgButton`/`SvgRenderer`, `ScrollSettleDetector`, and `ObservableRangeCollection` with the library versions. Keep the app's resource keys as overrides of the library theme keys.
+  - [x] `ScrollSettleDetector` (2026-11-25): `app/Pages/ScrollSettleDetector.cs` and its tests are deleted. `ScrollSettleBehavior` sits on both Conversations lists (`LoadNewer*`/`LoadMore*` commands, `EdgeThreshold` 5), the agent gallery, the model picker and the transcript lines; the last two lose `RemainingItemsThreshold`. `ConversationPlaybackView` asks the gate for its waveform (`RequestLoad`) when bound, parented and realized, and again at every settle; the detail page has no gate, so its view loads at once. Gone from the app: the page sweep, `EstimateInitialVisibleCount`, `CancelLoadsOffScreen`, `LoadPagesAtEdges`, the `LoadWaveformCommand` chain through `ConversationItemView`, `RequestWaveformLoad`, `CancelWaveformLoadsOutside`, and `IWaveformLoader.CancelPendingExcept` with its four tests (a started decode runs to its end and is stored; the gate drops rows before they start). The view model keeps `IsScrolling` for the held new rows, driven by the gate's phases. `LoadNewer*` commands refuse while a search is shown (the rule moved from the page into `CanExecute`). `WaveformLoaderTests` (7) pass; the app builds for Windows.
 - [ ] Run the existing tests that cover these classes, moved or still in the app.
 
 ## Done when

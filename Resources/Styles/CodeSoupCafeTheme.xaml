@@ -3,6 +3,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                     xmlns:controls="clr-namespace:CodeSoupCafe.Maui.Controls"
+                    xmlns:calendar="clr-namespace:Plugin.Maui.Calendar.Controls;assembly=Plugin.Maui.Calendar"
+                    xmlns:calendarDay="clr-namespace:Plugin.Maui.Calendar.Interfaces;assembly=Plugin.Maui.Calendar"
                     x:Class="CodeSoupCafe.Maui.Resources.Styles.CodeSoupCafeTheme">
 
   <Color x:Key="CscMenuSurfaceLight">#FFFFFF</Color>
@@ -58,6 +60,13 @@
     <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource CscMenuItemStrokeLight}, Dark={StaticResource CscMenuItemStrokeDark}}"/>
     <Setter Property="StrokeShape" Value="RoundRectangle 8"/>
     <Setter Property="StrokeThickness" Value="1"/>
+    <Setter Property="Padding" Value="0"/>
+  </Style>
+
+  <!-- A popover menu row: no border; the rows touch. -->
+  <Style x:Key="CscActionMenuItemStyle" TargetType="controls:NavigationMenuItem">
+    <Setter Property="BackgroundColor" Value="Transparent"/>
+    <Setter Property="StrokeThickness" Value="0"/>
     <Setter Property="Padding" Value="0"/>
   </Style>
 
@@ -177,6 +186,251 @@
     <Setter Property="FontSize" Value="16"/>
     <Setter Property="FontAttributes" Value="Bold"/>
     <Setter Property="TextColor" Value="White"/>
+  </Style>
+
+  <!-- Calendar view (spec 013). A pastel palette: this month's days are filled, other months' days are muted. An app sets its own by defining these keys. -->
+  <Color x:Key="CscCalendarSurfaceLight">#F7F4FC</Color>
+  <Color x:Key="CscCalendarSurfaceDark">#1F1C27</Color>
+  <Color x:Key="CscCalendarDayFillLight">#E9E2F6</Color>
+  <Color x:Key="CscCalendarDayFillDark">#2F2A3D</Color>
+  <Color x:Key="CscCalendarDayTextLight">#2B2540</Color>
+  <Color x:Key="CscCalendarDayTextDark">#ECE8F6</Color>
+  <Color x:Key="CscCalendarOtherDayLight">#B9B3C6</Color>
+  <Color x:Key="CscCalendarOtherDayDark">#5C566B</Color>
+  <Color x:Key="CscCalendarAccentLight">#7E6BC9</Color>
+  <Color x:Key="CscCalendarAccentDark">#B6A8EE</Color>
+  <Color x:Key="CscCalendarOnAccentLight">#FFFFFF</Color>
+  <Color x:Key="CscCalendarOnAccentDark">#1F1C27</Color>
+  <SolidColorBrush x:Key="CscCalendarAccentStrokeLight" Color="{StaticResource CscCalendarAccentLight}"/>
+  <SolidColorBrush x:Key="CscCalendarAccentStrokeDark" Color="{StaticResource CscCalendarAccentDark}"/>
+
+  <Style x:Key="CscCalendarSurfaceStyle" TargetType="Border">
+    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CscCalendarSurfaceLight}, Dark={StaticResource CscCalendarSurfaceDark}}"/>
+    <Setter Property="StrokeThickness" Value="0"/>
+    <Setter Property="StrokeShape" Value="RoundRectangle 16"/>
+    <Setter Property="Padding" Value="8"/>
+  </Style>
+
+  <Style x:Key="CscCalendarTitleStyle" TargetType="Label">
+    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CscCalendarDayTextLight}, Dark={StaticResource CscCalendarDayTextDark}}"/>
+  </Style>
+
+  <Style x:Key="CscCalendarArrowStyle" TargetType="controls:SvgButton" BasedOn="{StaticResource CscIconButtonStyle}">
+    <Setter Property="TintColor" Value="{AppThemeBinding Light={StaticResource CscCalendarAccentLight}, Dark={StaticResource CscCalendarAccentDark}}"/>
+    <Setter Property="VerticalOptions" Value="Center"/>
+  </Style>
+
+  <!-- The month and the year chips of the one-row header. -->
+  <Style x:Key="CscCalendarPickerChipStyle" TargetType="Border">
+    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CscCalendarDayFillLight}, Dark={StaticResource CscCalendarDayFillDark}}"/>
+    <Setter Property="StrokeThickness" Value="0"/>
+    <Setter Property="StrokeShape" Value="RoundRectangle 12"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="VerticalOptions" Value="Center"/>
+  </Style>
+
+  <Style x:Key="CscCalendarPickerStyle" TargetType="Picker">
+    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CscCalendarDayTextLight}, Dark={StaticResource CscCalendarDayTextDark}}"/>
+    <Setter Property="BackgroundColor" Value="Transparent"/>
+    <Setter Property="FontSize" Value="16"/>
+    <Setter Property="FontAttributes" Value="Bold"/>
+    <Setter Property="HorizontalTextAlignment" Value="Center"/>
+  </Style>
+
+  <!-- Day cell layers. Theme colors sit only in base setters; triggers set plain values, so reused cells revert after a theme change. -->
+  <Style x:Key="CscCalendarDayLayerStyle" TargetType="Border">
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="StrokeShape" Value="RoundRectangle 10"/>
+    <Setter Property="StrokeThickness" Value="0"/>
+  </Style>
+
+  <Style x:Key="CscCalendarDayFillStyle" TargetType="Border" BasedOn="{StaticResource CscCalendarDayLayerStyle}">
+    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CscCalendarDayFillLight}, Dark={StaticResource CscCalendarDayFillDark}}"/>
+    <Style.Triggers>
+      <DataTrigger TargetType="Border" Binding="{Binding IsThisMonth, x:DataType=calendarDay:ICalendarDay}" Value="False">
+        <Setter Property="IsVisible" Value="False"/>
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="CscCalendarDaySelectedFillStyle" TargetType="Border" BasedOn="{StaticResource CscCalendarDayLayerStyle}">
+    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CscCalendarAccentLight}, Dark={StaticResource CscCalendarAccentDark}}"/>
+  </Style>
+
+  <Style x:Key="CscCalendarDayTodayRingStyle" TargetType="Border" BasedOn="{StaticResource CscCalendarDayLayerStyle}">
+    <Setter Property="BackgroundColor" Value="Transparent"/>
+    <Setter Property="StrokeThickness" Value="2"/>
+    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource CscCalendarAccentStrokeLight}, Dark={StaticResource CscCalendarAccentStrokeDark}}"/>
+  </Style>
+
+  <Style x:Key="CscCalendarDayLabelStyle" TargetType="Label">
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="HorizontalTextAlignment" Value="Center"/>
+    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CscCalendarDayTextLight}, Dark={StaticResource CscCalendarDayTextDark}}"/>
+    <Style.Triggers>
+      <DataTrigger TargetType="Label" Binding="{Binding IsThisMonth, x:DataType=calendarDay:ICalendarDay}" Value="False">
+        <Setter Property="Opacity" Value="0.45"/>
+      </DataTrigger>
+      <DataTrigger TargetType="Label" Binding="{Binding IsToday, x:DataType=calendarDay:ICalendarDay}" Value="True">
+        <Setter Property="FontAttributes" Value="Bold"/>
+      </DataTrigger>
+      <DataTrigger TargetType="Label" Binding="{Binding IsSelected, x:DataType=calendarDay:ICalendarDay}" Value="True">
+        <Setter Property="IsVisible" Value="False"/>
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="CscCalendarDaySelectedLabelStyle" TargetType="Label">
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontAttributes" Value="Bold"/>
+    <Setter Property="HorizontalTextAlignment" Value="Center"/>
+    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CscCalendarOnAccentLight}, Dark={StaticResource CscCalendarOnAccentDark}}"/>
+  </Style>
+
+  <!-- One day cell: fill, selected fill, today ring, then the day number over its event dots. The package keeps the tap and the swipe on the cell. -->
+  <DataTemplate x:Key="CscCalendarDayTemplate" x:DataType="calendarDay:ICalendarDay">
+    <Grid Margin="2">
+      <Grid.Triggers>
+        <DataTrigger TargetType="Grid" Binding="{Binding IsDisabled}" Value="True">
+          <Setter Property="Opacity" Value="0.4"/>
+        </DataTrigger>
+      </Grid.Triggers>
+      <Border Style="{StaticResource CscCalendarDayFillStyle}"/>
+      <Border Style="{StaticResource CscCalendarDaySelectedFillStyle}" IsVisible="{Binding IsSelected}"/>
+      <Border Style="{StaticResource CscCalendarDayTodayRingStyle}" IsVisible="{Binding IsToday}"/>
+      <VerticalStackLayout Spacing="2" HorizontalOptions="Center" VerticalOptions="Center">
+        <Grid>
+          <Label Style="{StaticResource CscCalendarDayLabelStyle}" Text="{Binding Day}"/>
+          <Label Style="{StaticResource CscCalendarDaySelectedLabelStyle}" Text="{Binding Day}" IsVisible="{Binding IsSelected}"/>
+        </Grid>
+        <HorizontalStackLayout BindableLayout.ItemsSource="{Binding EventColors}" Spacing="2" HeightRequest="6" HorizontalOptions="Center">
+          <BindableLayout.ItemTemplate>
+            <DataTemplate x:DataType="Color">
+              <Border Padding="0" StrokeThickness="0" StrokeShape="RoundRectangle 3" WidthRequest="6" HeightRequest="6" BackgroundColor="{Binding .}"/>
+            </DataTemplate>
+          </BindableLayout.ItemTemplate>
+        </HorizontalStackLayout>
+      </VerticalStackLayout>
+    </Grid>
+  </DataTemplate>
+
+  <!-- The built-in cell colors stay themed for an app that clears DayViewTemplate. -->
+  <Style x:Key="CscCalendarStyle" TargetType="calendar:Calendar">
+    <Setter Property="BackgroundColor" Value="Transparent"/>
+    <Setter Property="DayViewTemplate" Value="{StaticResource CscCalendarDayTemplate}"/>
+    <Setter Property="FooterSectionVisible" Value="False"/>
+    <!-- With no footer, nothing brings back a grid hidden by a swipe up. -->
+    <Setter Property="SwipeUpToHideEnabled" Value="False"/>
+    <Setter Property="DeselectedDayTextColor" Value="{AppThemeBinding Light={StaticResource CscCalendarDayTextLight}, Dark={StaticResource CscCalendarDayTextDark}}"/>
+    <Setter Property="WeekendDayColor" Value="{AppThemeBinding Light={StaticResource CscCalendarDayTextLight}, Dark={StaticResource CscCalendarDayTextDark}}"/>
+    <Setter Property="TodayTextColor" Value="{AppThemeBinding Light={StaticResource CscCalendarAccentLight}, Dark={StaticResource CscCalendarAccentDark}}"/>
+    <Setter Property="TodayOutlineColor" Value="{AppThemeBinding Light={StaticResource CscCalendarAccentLight}, Dark={StaticResource CscCalendarAccentDark}}"/>
+    <Setter Property="SelectedDayBackgroundColor" Value="{AppThemeBinding Light={StaticResource CscCalendarAccentLight}, Dark={StaticResource CscCalendarAccentDark}}"/>
+    <Setter Property="SelectedDayTextColor" Value="{AppThemeBinding Light={StaticResource CscCalendarOnAccentLight}, Dark={StaticResource CscCalendarOnAccentDark}}"/>
+    <Setter Property="SelectedTodayTextColor" Value="{AppThemeBinding Light={StaticResource CscCalendarOnAccentLight}, Dark={StaticResource CscCalendarOnAccentDark}}"/>
+    <Setter Property="OtherMonthDayColor" Value="{AppThemeBinding Light={StaticResource CscCalendarOtherDayLight}, Dark={StaticResource CscCalendarOtherDayDark}}"/>
+    <Setter Property="DisabledDayColor" Value="{AppThemeBinding Light={StaticResource CscCalendarOtherDayLight}, Dark={StaticResource CscCalendarOtherDayDark}}"/>
+    <Setter Property="EventIndicatorColor" Value="{AppThemeBinding Light={StaticResource CscCalendarAccentLight}, Dark={StaticResource CscCalendarAccentDark}}"/>
+    <Setter Property="EventIndicatorSelectedColor" Value="{AppThemeBinding Light={StaticResource CscCalendarOnAccentLight}, Dark={StaticResource CscCalendarOnAccentDark}}"/>
+    <Setter Property="EventIndicatorTextColor" Value="{AppThemeBinding Light={StaticResource CscCalendarDayTextLight}, Dark={StaticResource CscCalendarDayTextDark}}"/>
+    <Setter Property="EventIndicatorSelectedTextColor" Value="{AppThemeBinding Light={StaticResource CscCalendarOnAccentLight}, Dark={StaticResource CscCalendarOnAccentDark}}"/>
+  </Style>
+
+  <!-- Common controls (spec 018). The setters read these keys once, so an app changes a look with its own style BasedOn the Csc style. -->
+  <Color x:Key="CscChipFillLight">#FAFAFA</Color>
+  <Color x:Key="CscChipFillDark">#2C2C2E</Color>
+  <Color x:Key="CscChipTextLight">#222222</Color>
+  <Color x:Key="CscChipTextDark">#DDDDDD</Color>
+  <Color x:Key="CscChipSelectedFillLight">#42A5F5</Color>
+  <Color x:Key="CscChipSelectedFillDark">#1E88E5</Color>
+  <Color x:Key="CscChipSelectedTextLight">#FFFFFF</Color>
+  <Color x:Key="CscChipSelectedTextDark">#FFFFFF</Color>
+  <SolidColorBrush x:Key="CscChipStrokeLight" Color="#E5E5EA"/>
+  <SolidColorBrush x:Key="CscChipStrokeDark" Color="#3A3A3C"/>
+  <SolidColorBrush x:Key="CscChipSelectedStrokeLight" Color="#42A5F5"/>
+  <SolidColorBrush x:Key="CscChipSelectedStrokeDark" Color="#1E88E5"/>
+
+  <Style x:Key="CscChipStyle" TargetType="controls:ChipView">
+    <Setter Property="Padding" Value="12,6"/>
+    <Setter Property="StrokeThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="16"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FillColor" Value="{AppThemeBinding Light={StaticResource CscChipFillLight}, Dark={StaticResource CscChipFillDark}}"/>
+    <Setter Property="SelectedFillColor" Value="{AppThemeBinding Light={StaticResource CscChipSelectedFillLight}, Dark={StaticResource CscChipSelectedFillDark}}"/>
+    <Setter Property="StrokeBrush" Value="{AppThemeBinding Light={StaticResource CscChipStrokeLight}, Dark={StaticResource CscChipStrokeDark}}"/>
+    <Setter Property="SelectedStrokeBrush" Value="{AppThemeBinding Light={StaticResource CscChipSelectedStrokeLight}, Dark={StaticResource CscChipSelectedStrokeDark}}"/>
+    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CscChipTextLight}, Dark={StaticResource CscChipTextDark}}"/>
+    <Setter Property="SelectedTextColor" Value="{AppThemeBinding Light={StaticResource CscChipSelectedTextLight}, Dark={StaticResource CscChipSelectedTextDark}}"/>
+  </Style>
+
+  <!-- A small chip inside a line of text, such as a date under a task name. -->
+  <Style x:Key="CscChipCompactStyle" TargetType="controls:ChipView" BasedOn="{StaticResource CscChipStyle}">
+    <Setter Property="Padding" Value="8,2"/>
+    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="IconSize" Value="14"/>
+  </Style>
+
+  <!-- Selected keeps the fill and the text color and shows an accent outline. -->
+  <SolidColorBrush x:Key="CscChipOutlineStrokeLight" Color="#007AFF"/>
+  <SolidColorBrush x:Key="CscChipOutlineStrokeDark" Color="#0A84FF"/>
+  <Style x:Key="CscChipOutlineStyle" TargetType="controls:ChipView" BasedOn="{StaticResource CscChipStyle}">
+    <Setter Property="SelectedFillColor" Value="{AppThemeBinding Light={StaticResource CscChipFillLight}, Dark={StaticResource CscChipFillDark}}"/>
+    <Setter Property="SelectedTextColor" Value="{AppThemeBinding Light={StaticResource CscChipTextLight}, Dark={StaticResource CscChipTextDark}}"/>
+    <Setter Property="SelectedStrokeBrush" Value="{AppThemeBinding Light={StaticResource CscChipOutlineStrokeLight}, Dark={StaticResource CscChipOutlineStrokeDark}}"/>
+    <Setter Property="SelectedStrokeThickness" Value="2"/>
+  </Style>
+
+  <!-- No fill until selected, then an accent fill with white text. -->
+  <Color x:Key="CscChipClearText">#808080</Color>
+  <Color x:Key="CscChipClearSelectedFill">#42A5F5</Color>
+  <SolidColorBrush x:Key="CscChipClearStroke" Color="#C7C7CC"/>
+  <SolidColorBrush x:Key="CscChipClearSelectedStroke" Color="#42A5F5"/>
+  <Style x:Key="CscChipClearStyle" TargetType="controls:ChipView" BasedOn="{StaticResource CscChipStyle}">
+    <Setter Property="Padding" Value="10,4"/>
+    <Setter Property="CornerRadius" Value="14"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="FillColor" Value="Transparent"/>
+    <Setter Property="SelectedFillColor" Value="{StaticResource CscChipClearSelectedFill}"/>
+    <Setter Property="StrokeBrush" Value="{StaticResource CscChipClearStroke}"/>
+    <Setter Property="SelectedStrokeBrush" Value="{StaticResource CscChipClearSelectedStroke}"/>
+    <Setter Property="TextColor" Value="{StaticResource CscChipClearText}"/>
+    <Setter Property="SelectedTextColor" Value="White"/>
+  </Style>
+
+  <Color x:Key="CscSliderActiveLight">#007AFF</Color>
+  <Color x:Key="CscSliderActiveDark">#FFFFFF</Color>
+  <Color x:Key="CscSliderTrackLight">#C8C8C8</Color>
+  <Color x:Key="CscSliderTrackDark">#404040</Color>
+  <Color x:Key="CscSliderDisabledLight">#ACACAC</Color>
+  <Color x:Key="CscSliderDisabledDark">#404040</Color>
+
+  <!-- The free-friend slider look: accent thumb and track, white in dark mode, gray when disabled. -->
+  <Style x:Key="CscSliderStyle" TargetType="controls:SliderView">
+    <Setter Property="Spacing" Value="2"/>
+    <Setter Property="ThumbColor" Value="{AppThemeBinding Light={StaticResource CscSliderActiveLight}, Dark={StaticResource CscSliderActiveDark}}"/>
+    <Setter Property="TrackColor" Value="{AppThemeBinding Light={StaticResource CscSliderActiveLight}, Dark={StaticResource CscSliderActiveDark}}"/>
+    <Setter Property="MaximumTrackColor" Value="{AppThemeBinding Light={StaticResource CscSliderTrackLight}, Dark={StaticResource CscSliderTrackDark}}"/>
+    <Setter Property="DisabledColor" Value="{AppThemeBinding Light={StaticResource CscSliderDisabledLight}, Dark={StaticResource CscSliderDisabledDark}}"/>
+  </Style>
+
+  <Style x:Key="CscStepperStyle" TargetType="controls:StepperView">
+    <Setter Property="Spacing" Value="2"/>
+  </Style>
+
+  <Style x:Key="CscProgressBarStyle" TargetType="controls:ProgressBarView">
+    <Setter Property="Spacing" Value="4"/>
+    <Setter Property="ProgressColor" Value="{AppThemeBinding Light={StaticResource CscAccentLight}, Dark={StaticResource CscAccentDark}}"/>
+  </Style>
+
+  <Color x:Key="CscLoadingCoverLight">#80FFFFFF</Color>
+  <Color x:Key="CscLoadingCoverDark">#80000000</Color>
+
+  <Style x:Key="CscLoadingStyle" TargetType="controls:LoadingOverlay">
+    <Setter Property="SpinnerColor" Value="{AppThemeBinding Light={StaticResource CscAccentLight}, Dark={StaticResource CscAccentDark}}"/>
+    <Setter Property="MessageColor" Value="{AppThemeBinding Light={StaticResource CscMenuTextLight}, Dark={StaticResource CscMenuTextDark}}"/>
+    <Setter Property="CoverColor" Value="{AppThemeBinding Light={StaticResource CscLoadingCoverLight}, Dark={StaticResource CscLoadingCoverDark}}"/>
+    <Setter Property="CardColor" Value="{AppThemeBinding Light={StaticResource CscPopupSurfaceLight}, Dark={StaticResource CscPopupSurfaceDark}}"/>
   </Style>
 
 </ResourceDictionary>

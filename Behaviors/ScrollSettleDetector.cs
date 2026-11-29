@@ -1,27 +1,42 @@
 namespace CodeSoupCafe.Maui.Behaviors;
 
-/// <summary>Tells when a list has really stopped: one poll per gesture compares the offset across ticks, not across Scrolled events. The poll stops at the settle.</summary>
+/// <summary>Tells when a list has really stopped: one poll per gesture compares the offset across ticks, not across Scrolled events. A fling stays moving until the list has been slow for a while. The poll stops at the settle.</summary>
 internal sealed class ScrollSettleDetector
 {
-  // Below this movement per tick, the list counts as stopped.
-  private const double SettleThresholdPixels = 4.0;
+  /// <summary>Below this movement per tick, a normal gesture counts as stopped. Any visible movement keeps the gate closed.</summary>
+  internal const double SettleThresholdPixels = 1.0;
 
-  private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(80);
+  /// <summary>Quiet ticks in a row (about 240 ms) that settle a normal gesture.</summary>
+  internal const int QuietTicksToSettle = 3;
+
+  /// <summary>Above this movement per tick (about 1750 px/s), the gesture is a fling.</summary>
+  internal const double FastScrollThresholdPixels = 140.0;
+
+  /// <summary>After a fling, below this movement per tick (about 200 px/s) the list counts as slow.</summary>
+  internal const double SlowThresholdPixels = 16.0;
+
+  /// <summary>Slow ticks in a row (about 800 ms) that settle a gesture after a fling.</summary>
+  internal const int SlowTicksAfterFastScroll = 10;
+
+  internal static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(80);
 
   private readonly IDispatcher dispatcher;
   private readonly Action onScrollStarted;
+  private readonly Action onFastScroll;
   private readonly Action onSettled;
 
   private double lastOffset;
   private double previousSampledOffset;
-  private bool awaitingConfirmation;
+  private int quietTicks;
+  private bool isFastScroll;
   private bool pollLoopRunning;
   private int generation;
 
-  public ScrollSettleDetector(IDispatcher dispatcher, Action onScrollStarted, Action onSettled)
+  public ScrollSettleDetector(IDispatcher dispatcher, Action onScrollStarted, Action onFastScroll, Action onSettled)
   {
     this.dispatcher = dispatcher;
     this.onScrollStarted = onScrollStarted;
+    this.onFastScroll = onFastScroll;
     this.onSettled = onSettled;
   }
 
@@ -37,7 +52,8 @@ internal sealed class ScrollSettleDetector
     }
 
     previousSampledOffset = offset;
-    awaitingConfirmation = false;
+    quietTicks = 0;
+    isFastScroll = false;
     pollLoopRunning = true;
     var myGeneration = ++generation;
 
@@ -62,16 +78,33 @@ internal sealed class ScrollSettleDetector
 
     var delta = Math.Abs(lastOffset - previousSampledOffset);
     previousSampledOffset = lastOffset;
-    if (delta >= SettleThresholdPixels)
+
+    if (delta > FastScrollThresholdPixels && !isFastScroll)
     {
-      awaitingConfirmation = false;
+      isFastScroll = true;
+      quietTicks = 0;
+      onFastScroll();
+
+      // The callback may call Stop().
+      if (myGeneration != generation)
+      {
+        return false;
+      }
+    }
+
+    var threshold = isFastScroll ? SlowThresholdPixels : SettleThresholdPixels;
+    var ticksToSettle = isFastScroll ? SlowTicksAfterFastScroll : QuietTicksToSettle;
+
+    if (delta >= threshold)
+    {
+      quietTicks = 0;
       return true;
     }
 
-    // Two quiet ticks in a row, so one slow sample in a fling does not settle early.
-    if (!awaitingConfirmation)
+    // Several quiet ticks in a row, so one slow sample in a fling does not settle early.
+    quietTicks++;
+    if (quietTicks < ticksToSettle)
     {
-      awaitingConfirmation = true;
       return true;
     }
 

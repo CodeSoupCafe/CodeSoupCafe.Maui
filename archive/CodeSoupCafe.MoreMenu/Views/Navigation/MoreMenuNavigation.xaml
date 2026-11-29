@@ -23,7 +23,7 @@
         ItemSelected="MoreItems_ItemSelected">
         <ListView.Resources>
           <ResourceDictionary>
-            <navigation:MoreMenuDataTemplates x:Key="MoreMenuDataTemplates" />
+            <navigation:MoreMenuDataTemplates x:Key="MoreMenuDataTemplates"/>
           </ResourceDictionary>
         </ListView.Resources>
       </ListView>

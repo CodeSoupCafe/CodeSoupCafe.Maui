@@ -1,0 +1,88 @@
+{
+  "id": "library-catalog",
+  "title": "Library controls in a chat answer",
+  "turns": [
+    {
+      "user": "Show my flat, my calendar, and the light settings.",
+      "answer": {
+        "text": "Here is your flat, your calendar, and the lights. Tap Details for more.",
+        "surface": "home",
+        "building": true,
+        "operations": [
+          { "version": "1.0", "createSurface": { "surfaceId": "home", "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json" } },
+          {
+            "version": "1.0",
+            "updateDataModel": {
+              "surfaceId": "home",
+              "path": "/",
+              "value": {
+                "canvas": {
+                  "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect id='living' x='0' y='0' width='240' height='300' fill='#E3F2FD' stroke='#37474F' stroke-width='4'/><rect id='kitchen' x='240' y='0' width='160' height='150' fill='#FFF3E0' stroke='#37474F' stroke-width='4'/><rect id='bedroom' x='240' y='150' width='160' height='150' fill='#E8F5E9' stroke='#37474F' stroke-width='4'/></svg>",
+                  "selection": "",
+                  "viewport": { "scale": 2, "centerX": 320, "centerY": 75, "rotation": 0 }
+                },
+                "calendar": {
+                  "view": "month",
+                  "selected": "",
+                  "events": [
+                    { "id": "e1", "title": "Dentist", "start": "2026-12-02T09:30:00", "end": "2026-12-02T10:15:00" },
+                    { "id": "e2", "title": "Team lunch", "start": "2026-12-04T12:30:00", "end": "2026-12-04T13:30:00" }
+                  ]
+                },
+                "filters": { "work": true, "home": false },
+                "lights": 60
+              }
+            }
+          },
+          {
+            "version": "1.0",
+            "updateComponents": {
+              "surfaceId": "home",
+              "components": [
+                { "id": "root", "component": "Card", "children": ["h_column"] },
+                { "id": "h_column", "component": "Column", "children": [ "h_title", "plan", "h_selection", "calendar", "h_chips", "h_lights", "h_details" ] },
+                { "id": "h_title", "component": "Text", "text": "## Your home" },
+                {
+                  "id": "plan", "component": "VectorCanvas", "@catalogId": "codesoupcafe.maui/1.0",
+                  "source": { "@path": "/canvas/svg" }, "viewport": { "@path": "/canvas/viewport" }, "selectedElementId": { "@path": "/canvas/selection" }, "minimap": true
+                },
+                { "id": "h_selection", "component": "Text", "text": { "@call": "formatString", "args": { "value": "Selected room: ${/canvas/selection}" } } },
+                {
+                  "id": "calendar", "component": "Calendar", "@catalogId": "codesoupcafe.maui/1.0",
+                  "events": { "@path": "/calendar/events" }, "view": { "@path": "/calendar/view" }, "selectedDate": { "@path": "/calendar/selected" }
+                },
+                { "id": "h_chips", "component": "Row", "children": [ "h_chip_work", "h_chip_home" ], "align": "center" },
+                { "id": "h_chip_work", "component": "Chip", "@catalogId": "codesoupcafe.maui/1.0", "text": "Work", "value": { "@path": "/filters/work" } },
+                { "id": "h_chip_home", "component": "Chip", "@catalogId": "codesoupcafe.maui/1.0", "text": "Home", "icon": "home", "value": { "@path": "/filters/home" } },
+                { "id": "h_lights", "component": "Slider", "label": "Lights", "min": 0, "max": 100, "steps": 10, "value": { "@path": "/lights" } },
+                { "id": "h_details", "component": "Modal", "trigger": "h_details_button", "content": "h_details_content" },
+                { "id": "h_details_button", "component": "Button", "child": "h_details_label" , "action": { "event": { "name": "detailsOpened" } } },
+                { "id": "h_details_label", "component": "Text", "text": "Details" },
+                { "id": "h_details_content", "component": "Column", "children": [ "h_details_text" ] },
+                { "id": "h_details_text", "component": "Text", "text": "The modal opens on the page, so the chat bubble never clips it." }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "user": "Fit the plan to the screen.",
+      "answer": {
+        "text": "I asked the canvas to fit the whole plan.",
+        "messages": [
+          {
+            "version": "1.0",
+            "callRendererFunction": {
+              "functionCallId": "agent_zoom_1",
+              "callFunction": { "@call": "zoomToFit", "catalogId": "codesoupcafe.maui/1.0", "args": { "surfaceId": "home", "componentId": "plan" } }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "onRendererMessage": {
+    "text": "The renderer answered {functionCallId} with {value}{code} {message}"
+  }
+}

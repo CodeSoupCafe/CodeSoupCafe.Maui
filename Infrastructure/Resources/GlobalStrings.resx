@@ -120,6 +120,15 @@
   <data name="AlreadyPurchased" xml:space="preserve">
     <value>Purchased</value>
   </data>
+  <data name="CalendarNoEvents" xml:space="preserve">
+    <value>No events</value>
+  </data>
+  <data name="CameraPermissionMessage" xml:space="preserve">
+    <value>To scan a QR code, allow camera access in Settings.</value>
+  </data>
+  <data name="CameraPermissionTitle" xml:space="preserve">
+    <value>Camera access needed</value>
+  </data>
   <data name="Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -141,6 +150,39 @@
   <data name="Okay" xml:space="preserve">
     <value>Okay</value>
   </data>
+  <data name="OpenSettings" xml:space="preserve">
+    <value>Open Settings</value>
+  </data>
+  <data name="QrCodeImageDescription" xml:space="preserve">
+    <value>QR code to scan with another phone</value>
+  </data>
+  <data name="QrScannerInstruction" xml:space="preserve">
+    <value>Point the camera at a QR code</value>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>Read only</value>
+  </data>
+  <data name="ReadOnlyWithHintFormat" xml:space="preserve">
+    <value>{0}, read only</value>
+  </data>
+  <data name="SaveStateNotSaved" xml:space="preserve">
+    <value>Not saved</value>
+  </data>
+  <data name="SaveStateSaved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="SaveStateSaving" xml:space="preserve">
+    <value>Saving</value>
+  </data>
+  <data name="ShareAsFile" xml:space="preserve">
+    <value>Share as file</value>
+  </data>
+  <data name="ShareQrCode" xml:space="preserve">
+    <value>Share QR code</value>
+  </data>
+  <data name="ShareTooLargeForQr" xml:space="preserve">
+    <value>This is too large for a QR code. Share it as a file.</value>
+  </data>
   <data name="ValidationCannotBeEmpty" xml:space="preserve">
     <value>Field cannot be empty</value>
   </data>
@@ -152,29 +194,5 @@
   </data>
   <data name="Warning" xml:space="preserve">
     <value>Warning</value>
-  </data>
-  <data name="ShareQrCode" xml:space="preserve">
-    <value>Share QR code</value>
-  </data>
-  <data name="ShareAsFile" xml:space="preserve">
-    <value>Share as file</value>
-  </data>
-  <data name="ShareTooLargeForQr" xml:space="preserve">
-    <value>This is too large for a QR code. Share it as a file.</value>
-  </data>
-  <data name="QrScannerInstruction" xml:space="preserve">
-    <value>Point the camera at a QR code</value>
-  </data>
-  <data name="CameraPermissionTitle" xml:space="preserve">
-    <value>Camera access needed</value>
-  </data>
-  <data name="CameraPermissionMessage" xml:space="preserve">
-    <value>To scan a QR code, allow camera access in Settings.</value>
-  </data>
-  <data name="OpenSettings" xml:space="preserve">
-    <value>Open Settings</value>
-  </data>
-  <data name="QrCodeImageDescription" xml:space="preserve">
-    <value>QR code to scan with another phone</value>
   </data>
 </root>

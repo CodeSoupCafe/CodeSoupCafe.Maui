@@ -61,6 +61,13 @@ public class NavigationMenuList : ContentView
     4d,
     propertyChanged: (bindable, _, _) => ((NavigationMenuList)bindable).ApplySize());
 
+  public static readonly BindableProperty ItemStyleKeyProperty = BindableProperty.Create(
+    nameof(ItemStyleKey),
+    typeof(string),
+    typeof(NavigationMenuList),
+    NavigationMenuItem.StyleKey,
+    propertyChanged: (bindable, _, value) => ((NavigationMenuList)bindable).ForEachItem(item => item.ItemStyleKey = (string)value));
+
   public static readonly BindableProperty CanPinProperty = BindableProperty.Create(
     nameof(CanPin),
     typeof(bool),
@@ -146,6 +153,13 @@ public class NavigationMenuList : ContentView
   {
     get => (double)GetValue(ItemSpacingProperty);
     set => SetValue(ItemSpacingProperty, value);
+  }
+
+  /// <summary>The style key of an unselected item, passed to every item.</summary>
+  public string ItemStyleKey
+  {
+    get => (string)GetValue(ItemStyleKeyProperty);
+    set => SetValue(ItemStyleKeyProperty, value);
   }
 
   /// <summary>True shows a pin on Row and Card items. A tap on it runs PinCommand with the link.</summary>
@@ -248,7 +262,7 @@ public class NavigationMenuList : ContentView
     orderWatcher.Watch(arranged);
     foreach (var link in arranged)
     {
-      var item = new NavigationMenuItem { Link = link, CardSide = CurrentCardSide(), Size = currentSize, ShowTitle = ShowTitles, CanPin = CanPin, PinCommand = PinCommand, Margin = new Thickness(ItemSpacing / 2) };
+      var item = new NavigationMenuItem { Link = link, CardSide = CurrentCardSide(), Size = currentSize, ShowTitle = ShowTitles, CanPin = CanPin, PinCommand = PinCommand, ItemStyleKey = ItemStyleKey, Margin = new Thickness(ItemSpacing / 2) };
       item.Tapped += OnItemTapped;
       items.Add(item);
       layout.Add(item);
