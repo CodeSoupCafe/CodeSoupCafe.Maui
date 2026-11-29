@@ -2,6 +2,8 @@
 <Grid xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
       xmlns:controls="clr-namespace:CodeSoupCafe.Maui.Controls"
+      xmlns:graphics="clr-namespace:CodeSoupCafe.Maui.Graphics"
+      xmlns:resources="clr-namespace:CodeSoupCafe.Maui.Infrastructure.Resources"
       x:Class="CodeSoupCafe.Maui.Controls.ActionMenuOverlay"
       x:Name="thisOverlay"
       CascadeInputTransparent="False"
@@ -51,6 +53,18 @@
           </Label.GestureRecognizers>
         </Label>
       </ScrollView>
+      <!-- OpenBubble shows only this "more" button, such as at a kept text selection. A tap runs the owner's action, which opens its menu again. -->
+      <controls:SvgButton x:Name="bubble"
+                          IsVisible="False"
+                          Source="{x:Static graphics:CscIcons.MoreHorizontal}"
+                          IconSize="20"
+                          Padding="8, 4"
+                          AutomationId="{x:Static controls:ActionMenuOverlay.BubbleAutomationId}"
+                          SemanticProperties.Description="{x:Static resources:GlobalStrings.TextSelectionMoreActions}"
+                          Style="{DynamicResource CscIconButtonStyle}"
+                          HorizontalOptions="Start"
+                          VerticalOptions="Start"
+                          Clicked="OnBubbleClicked"/>
     </Grid>
   </Border>
 </Grid>

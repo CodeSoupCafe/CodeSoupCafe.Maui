@@ -10,6 +10,7 @@ public partial class ActionMenuOverlay : Grid
   // Sizes within half a unit are the same size.
   private const double SizeTolerance = 0.5;
   public const string BackRowAutomationId = "ActionMenu.Back";
+  public const string BubbleAutomationId = "ActionMenu.Bubble";
 
   public static readonly BindableProperty ItemsProperty = BindableProperty.Create(
     nameof(Items),
@@ -27,6 +28,9 @@ public partial class ActionMenuOverlay : Grid
   // The rows of each menu above the open sub-menu, nearest last.
   private readonly Stack<IReadOnlyList<NavigationLink>> parentMenus = new();
   private readonly Command backCommand;
+  // The scroll views and lists around the anchor; a scroll moves the open menu with the anchor.
+  private readonly List<VisualElement> watchedScrollers = [];
+  private Action? bubbleTapped;
 
   public ActionMenuOverlay()
   {
@@ -108,6 +112,35 @@ public partial class ActionMenuOverlay : Grid
     Anchor(anchor, MenuPlacement.AnchorEdge, Point.Zero);
   }
 
+  /// <summary>Opens a small "more" bubble at a position in the anchor's units, such as at the end of a kept text selection. A tap runs the action, which opens the owner's menu again. There is no backdrop, as for a selection menu.</summary>
+  public void OpenBubble(Point positionInAnchor, VisualElement anchor, Action tapped, object? context = null)
+  {
+    ArgumentNullException.ThrowIfNull(anchor);
+    ArgumentNullException.ThrowIfNull(tapped);
+    CloseOtherContext(context);
+    parentMenus.Clear();
+    // The rows stay set but hidden: a row tap can open the bubble, and the close clears the rows only after the tap has run.
+    rows.IsVisible = false;
+    messageScroll.IsVisible = false;
+    bubble.IsVisible = true;
+    bubbleTapped = tapped;
+    Context = context;
+    ShowBackdrop(false);
+    Anchor(anchor, MenuPlacement.TouchPoint, positionInAnchor);
+  }
+
+  /// <summary>Moves the open menu to a new position in its anchor's units. It stays shown and keeps its rows.</summary>
+  public void MoveTo(Point positionInAnchor)
+  {
+    if (!isOpen)
+    {
+      return;
+    }
+
+    this.positionInAnchor = positionInAnchor;
+    Place();
+  }
+
   public void Close() => Close(null);
 
   // The grid arranges the menu first, so the placement reads the menu's laid-out size in the same pass.
@@ -124,6 +157,7 @@ public partial class ActionMenuOverlay : Grid
     parentMenus.Clear();
     HideMenu();
     StopWatchingRoot();
+    StopWatchingScrolls();
     anchorReference = null;
     anchorBindingContext = null;
     var context = Context;
@@ -162,6 +196,7 @@ public partial class ActionMenuOverlay : Grid
     menu.InputTransparent = false;
     menu.MaximumHeightRequest = double.PositiveInfinity;
     WatchRoot();
+    WatchScrolls(anchor);
     InvalidateMeasure();
   }
 
@@ -183,6 +218,7 @@ public partial class ActionMenuOverlay : Grid
 
     Items = [];
     message.Text = null;
+    HideBubble();
   }
 
   // Menus on one page share the overlay, so a menu for another context first closes the open one and its owner hears it.
@@ -193,6 +229,7 @@ public partial class ActionMenuOverlay : Grid
     parentMenus.Clear();
     Items = items;
     messageScroll.IsVisible = false;
+    HideBubble();
     rows.IsVisible = true;
     Context = context;
   }
@@ -205,9 +242,19 @@ public partial class ActionMenuOverlay : Grid
     message.Text = text;
     message.MaximumWidthRequest = menu.MaximumWidthRequest - menu.Padding.HorizontalThickness - menu.StrokeThickness * 2;
     rows.IsVisible = false;
+    HideBubble();
     messageScroll.IsVisible = true;
     Context = context;
   }
+
+  private void HideBubble()
+  {
+    bubble.IsVisible = false;
+    bubbleTapped = null;
+  }
+
+  // The bubble's owner opens its menu again; the overlay stays open for it, so no close runs between.
+  private void OnBubbleClicked(object? sender, EventArgs e) => bubbleTapped?.Invoke();
 
   private void CloseOtherContext(object? context)
   {
@@ -305,6 +352,48 @@ public partial class ActionMenuOverlay : Grid
 
   // Dispatch lets the layout pass finish, so the anchor has its new position.
   private void OnRootSizeChanged(object? sender, EventArgs e) => Dispatcher.Dispatch(PlaceAfterResize);
+
+  // A menu with no backdrop stays open while the page scrolls, so it follows its anchor.
+  private void WatchScrolls(VisualElement anchor)
+  {
+    StopWatchingScrolls();
+    for (var ancestor = anchor.Parent; ancestor is not null && !ReferenceEquals(ancestor, Root); ancestor = ancestor.Parent)
+    {
+      switch (ancestor)
+      {
+        case ScrollView scrollView:
+          scrollView.Scrolled += OnScrollViewScrolled;
+          watchedScrollers.Add(scrollView);
+          break;
+        case ItemsView itemsView:
+          itemsView.Scrolled += OnItemsViewScrolled;
+          watchedScrollers.Add(itemsView);
+          break;
+      }
+    }
+  }
+
+  private void StopWatchingScrolls()
+  {
+    foreach (var scroller in watchedScrollers)
+    {
+      switch (scroller)
+      {
+        case ScrollView scrollView:
+          scrollView.Scrolled -= OnScrollViewScrolled;
+          break;
+        case ItemsView itemsView:
+          itemsView.Scrolled -= OnItemsViewScrolled;
+          break;
+      }
+    }
+
+    watchedScrollers.Clear();
+  }
+
+  private void OnScrollViewScrolled(object? sender, ScrolledEventArgs e) => Dispatcher.Dispatch(PlaceAfterResize);
+
+  private void OnItemsViewScrolled(object? sender, ItemsViewScrolledEventArgs e) => Dispatcher.Dispatch(PlaceAfterResize);
 
   // A recycled list cell holds another row now, so the menu closes instead of moving to it.
   private void PlaceAfterResize()

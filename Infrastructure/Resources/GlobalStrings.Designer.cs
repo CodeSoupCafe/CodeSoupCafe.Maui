@@ -148,6 +148,16 @@ public class GlobalStrings
 	public static string ShareTooLargeForQr => ResourceManager.GetString("ShareTooLargeForQr", Culture);
 	
 	/// <summary>
+	/// Looks up a localized string similar to More actions.
+	/// </summary>
+	public static string TextSelectionMoreActions => ResourceManager.GetString("TextSelectionMoreActions", Culture);
+	
+	/// <summary>
+	/// Looks up a localized string similar to Share.
+	/// </summary>
+	public static string TextSelectionShare => ResourceManager.GetString("TextSelectionShare", Culture);
+	
+	/// <summary>
 	/// Looks up a localized string similar to Field cannot be empty.
 	/// </summary>
 	public static string ValidationCannotBeEmpty => ResourceManager.GetString("ValidationCannotBeEmpty", Culture);

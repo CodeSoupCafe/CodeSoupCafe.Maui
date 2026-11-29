@@ -183,6 +183,12 @@
   <data name="ShareTooLargeForQr" xml:space="preserve">
     <value>This is too large for a QR code. Share it as a file.</value>
   </data>
+  <data name="TextSelectionMoreActions" xml:space="preserve">
+    <value>More actions</value>
+  </data>
+  <data name="TextSelectionShare" xml:space="preserve">
+    <value>Share</value>
+  </data>
   <data name="ValidationCannotBeEmpty" xml:space="preserve">
     <value>Field cannot be empty</value>
   </data>

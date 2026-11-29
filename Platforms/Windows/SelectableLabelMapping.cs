@@ -69,10 +69,31 @@ public static class SelectableLabelMapping
       return;
     }
 
-    // A formatted TextBlock keeps its text in inlines, so the rendered text comes from the label.
-    var renderedText = NormalizeLineBreaks(label.FormattedText?.ToString() ?? label.Text ?? string.Empty);
+    // A formatted TextBlock keeps its text in inlines, so the rendered text comes from the label. Only the start index goes on; the text after it is read on a tap.
+    var rawText = label.RenderedText;
+    var renderedText = NormalizeLineBreaks(rawText);
     var start = SelectionStartIndex(textBlock, renderedText, selectedText);
-    label.RaiseTextSelected(start >= 0 ? renderedText[start..] : selectedText, selectedText, SelectionStartPosition(textBlock));
+    label.RaiseTextSelected(selectedText, start >= 0 ? RawIndex(rawText, start) : start, SelectionStartPosition(textBlock), SelectionEndPosition(textBlock));
+  }
+
+  // The label indexes its own text, where a "\r\n" pair is two characters; the normalized text counts it as one.
+  private static int RawIndex(string rawText, int normalizedIndex)
+  {
+    var counted = 0;
+    for (var index = 0; index < rawText.Length; index++)
+    {
+      if (counted == normalizedIndex)
+      {
+        return index;
+      }
+
+      if (rawText[index] != '\r' || index + 1 >= rawText.Length || rawText[index + 1] != '\n')
+      {
+        counted++;
+      }
+    }
+
+    return rawText.Length;
   }
 
   // The pointer offset finds a repeated word at the right place; inline markers can shift it, so a mismatch searches the text.
@@ -95,6 +116,15 @@ public static class SelectableLabelMapping
     return box is { IsEmpty: false } rect
       ? new Point(rect.X, rect.Y + rect.Height)
       : new Point(0, textBlock.ActualHeight);
+  }
+
+  // Under the last selected character, for the bubble; the label's bottom-right when the layout gives no box.
+  private static Point SelectionEndPosition(TextBlock textBlock)
+  {
+    var box = textBlock.SelectionEnd?.GetCharacterRect(LogicalDirection.Backward);
+    return box is { IsEmpty: false } rect
+      ? new Point(rect.X + rect.Width, rect.Y + rect.Height)
+      : new Point(textBlock.ActualWidth, textBlock.ActualHeight);
   }
 
   // The TextBlock reports selections with carriage returns; the spans join with line feeds.

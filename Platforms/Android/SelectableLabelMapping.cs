@@ -1,13 +1,15 @@
 namespace CodeSoupCafe.Maui.Platforms.Android;
 
+using System.Diagnostics;
 using CodeSoupCafe.Maui.Controls;
+using Microsoft.Extensions.Logging;
 using global::Android.Runtime;
 using global::Android.Views;
 using global::Android.Widget;
 using Microsoft.Maui.Handlers;
 using AView = global::Android.Views.View;
 
-/// <summary>A <see cref="SelectableLabel"/> gets a selectable TextView. With an app menu, the system toolbar stays empty and the label reports the selection and its end.</summary>
+/// <summary>A <see cref="SelectableLabel"/> gets a selectable TextView. With an app menu, the system toolbar stays empty and the label reports the selection and its end; the system text actions show in the app menu instead.</summary>
 public static class SelectableLabelMapping
 {
   public static void Register() =>
@@ -208,10 +210,17 @@ public static class SelectableLabelMapping
 
       lastReportedStart = start;
       lastReportedEnd = end;
-      label.RaiseTextSelected(TextBetween(text, start, length), TextBetween(text, start, end), SelectionStartPosition(start));
+      var started = Stopwatch.GetTimestamp();
+      var selectedText = TextBetween(text, start, end);
+      SelectableLabel.Logger?.LogInformation(
+        "SelectionReporter: read {SelectedLength} of {TextLength} characters in {Milliseconds:F1} ms",
+        end - start,
+        length,
+        Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+      label.RaiseTextSelected(selectedText, start, SelectionStartPosition(start), SelectionEndPosition(start, end));
     }
 
-    // Copies only the needed range across JNI, never the whole document.
+    // Copies only the selected range across JNI, never the whole document.
     private static string TextBetween(Java.Lang.ICharSequence text, int start, int end) =>
       text.SubSequenceFormatted(start, end)?.ToString() ?? string.Empty;
 
@@ -228,6 +237,21 @@ public static class SelectableLabelMapping
       var x = layout.GetPrimaryHorizontal(start) + textView.TotalPaddingLeft;
       var y = layout.GetLineBottom(line) + textView.TotalPaddingTop;
       return new Point(x / density, y / density);
+    }
+
+    // Under the last selected character, for the bubble. A selection that ends at a line break ends at that line's right edge.
+    private Point SelectionEndPosition(int start, int end)
+    {
+      var density = textView.Context?.Resources?.DisplayMetrics?.Density ?? 1;
+      if (textView.Layout is not { } layout)
+      {
+        return new Point(textView.Width / density, textView.Height / density);
+      }
+
+      var line = layout.GetLineForOffset(Math.Max(start, end - 1));
+      var x = layout.GetLineForOffset(end) == line ? layout.GetPrimaryHorizontal(end) : layout.GetLineRight(line);
+      var y = layout.GetLineBottom(line) + textView.TotalPaddingTop;
+      return new Point((x + textView.TotalPaddingLeft) / density, y / density);
     }
   }
 }

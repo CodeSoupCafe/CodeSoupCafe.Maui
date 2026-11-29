@@ -12,6 +12,9 @@ public static class CodeSoupCafeMauiAppBuilderExtensions
     {
 #if ANDROID
       handlers.AddHandler<TabSwipeHost, Platforms.Android.TabSwipeHostHandler>();
+#elif IOS
+      // A UILabel cannot select text, so a SelectableLabel and every label built on it get a text view.
+      handlers.AddHandler<SelectableLabel, Platforms.iOS.SelectableLabelHandler>();
 #endif
     });
 

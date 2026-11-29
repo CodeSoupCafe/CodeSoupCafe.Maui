@@ -8,6 +8,7 @@ public static class CscIcons
   public const string Scheme = "csc-icon:";
 
   public const string MoreVertical = Scheme + "ellipsis_v_icon.svg";
+  public const string MoreHorizontal = Scheme + "ellipsis_h_icon.svg";
   public const string Writing = Scheme + "writing_icon.svg";
   public const string ZoomToArea = Scheme + "four_corners_arrows_line_icon.svg";
   public const string Eye = Scheme + "eye_scanning_icon.svg";
