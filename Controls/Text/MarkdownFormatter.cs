@@ -1,6 +1,7 @@
 namespace CodeSoupCafe.Maui.Controls;
 
 using System.Globalization;
+using System.Text;
 using Markdig;
 using Markdig.Parsers;
 using Markdig.Parsers.Inlines;
@@ -32,15 +33,66 @@ public static class MarkdownFormatter
   /// <summary>Spans for the label. The label font size and attributes are the base of every span.</summary>
   public static FormattedString Format(string markdown, double fontSize, FontAttributes fontAttributes)
   {
+    var baseFontSize = fontSize > 0 ? fontSize : DefaultFontSize;
+    var formatted = new FormattedString();
+    foreach (var run in Write(markdown, baseFontSize, fontAttributes))
+    {
+      var span = new Span { Text = run.Text.ToString(), FontSize = run.Style?.FontSize ?? baseFontSize, FontAttributes = run.Style?.Attributes ?? FontAttributes.None, TextColor = run.TextColor };
+      if (run.Style is { IsCode: true })
+      {
+        span.FontFamily = CodeFontFamily;
+        span.BackgroundColor = CodeBackgroundColor;
+      }
+
+      formatted.Spans.Add(span);
+    }
+
+    return formatted;
+  }
+
+  /// <summary>The text the label shows, without Markdown marks: the same text as <see cref="Format"/>, joined. It makes no span, so any thread may call it.</summary>
+  public static string PlainText(string markdown)
+  {
+    var text = new StringBuilder();
+    foreach (var run in Write(markdown, DefaultFontSize, FontAttributes.None))
+    {
+      text.Append(run.Text);
+    }
+
+    return text.ToString();
+  }
+
+  /// <summary>The source text of each top-level block, in order, so a long document can show one label per block. Blank lines between blocks are not kept.</summary>
+  public static IReadOnlyList<string> SplitBlocks(string markdown)
+  {
     ArgumentNullException.ThrowIfNull(markdown);
     var source = markdown.Replace("\r\n", "\n", StringComparison.Ordinal);
-    var writer = new SpanWriter(source, fontSize > 0 ? fontSize : DefaultFontSize, fontAttributes);
+    var blocks = new List<string>();
+    foreach (var block in Markdown.Parse(source, Pipeline))
+    {
+      var start = Math.Clamp(block.Span.Start, 0, source.Length);
+      var length = Math.Clamp(block.Span.Length, 0, source.Length - start);
+      var text = source.Substring(start, length).Trim(LineFeed);
+      if (text.Length > 0)
+      {
+        blocks.Add(text);
+      }
+    }
+
+    return blocks;
+  }
+
+  private static IReadOnlyList<TextRun> Write(string markdown, double fontSize, FontAttributes fontAttributes)
+  {
+    ArgumentNullException.ThrowIfNull(markdown);
+    var source = markdown.Replace("\r\n", "\n", StringComparison.Ordinal);
+    var writer = new RunWriter(source, fontSize, fontAttributes);
     foreach (var block in Markdown.Parse(source, Pipeline))
     {
       writer.WriteBlock(block, LinePrefix.None);
     }
 
-    return writer.Result;
+    return writer.Runs;
   }
 
   // HTML and backslashes show as written, and an indented line is not code, as chat text expects.
@@ -74,14 +126,26 @@ public static class MarkdownFormatter
 
   private readonly record struct InlineStyle(FontAttributes Attributes, double FontSize, bool IsCode);
 
-  private sealed class SpanWriter(string source, double fontSize, FontAttributes baseAttributes)
+  /// <summary>One span to be: neighbor text of one style. A run with no style is a rule, drawn in its own color.</summary>
+  private sealed class TextRun(string text, InlineStyle? style, Color? textColor = null)
+  {
+    public StringBuilder Text { get; } = new(text);
+
+    public InlineStyle? Style { get; } = style;
+
+    public Color? TextColor { get; } = textColor;
+  }
+
+  // Writes runs, not spans, so the plain text costs no span object and any thread may build it.
+  private sealed class RunWriter(string source, double fontSize, FontAttributes baseAttributes)
   {
     private readonly int[] lineStarts = LineStartsOf(source);
+    private readonly List<TextRun> runs = [];
     private int lastEndLine = -1;
     private QuoteBlock? lastQuote;
     private InlineStyle? lastTextStyle;
 
-    public FormattedString Result { get; } = new();
+    public IReadOnlyList<TextRun> Runs => runs;
 
     public void WriteBlock(Block block, LinePrefix prefix)
     {
@@ -107,7 +171,7 @@ public static class MarkdownFormatter
 
         case ThematicBreakBlock:
           StartLine(block, prefix.First);
-          AddSpan(new Span { Text = RuleText, FontSize = fontSize, TextColor = Colors.Gray });
+          AddRule();
           break;
 
         // A fence with no lines yet, as while an answer streams, shows nothing.
@@ -208,7 +272,7 @@ public static class MarkdownFormatter
     private void StartLine(Block block, string prefix)
     {
       var quote = QuoteOf(block);
-      if (Result.Spans.Count > 0)
+      if (runs.Count > 0)
       {
         var blankLines = Math.Max(1, block.Line - lastEndLine) - 1;
         var blankLine = quote is not null && quote == lastQuote ? string.Concat(Enumerable.Repeat(QuoteMarker, QuoteDepthOf(block))) : string.Empty;
@@ -250,15 +314,10 @@ public static class MarkdownFormatter
 
     private void AddLine(string prefix) => AddPlain(LineFeed + prefix);
 
-    private void AddPlain(string text)
-    {
-      if (text.Length > 0)
-      {
-        AddSpan(new Span { Text = text, FontSize = fontSize });
-      }
-    }
+    // A line break, a blank line or a line prefix has the base style, so a plain paragraph, and a plain document, is one run.
+    private void AddPlain(string text) => AddText(text, new InlineStyle(baseAttributes, fontSize, IsCode: false));
 
-    // Neighbor runs with one style share a span, so a plain line is one span.
+    // Neighbor text of one style shares a run, so a plain line is one span.
     private void AddText(string text, InlineStyle style)
     {
       if (text.Length == 0)
@@ -266,26 +325,19 @@ public static class MarkdownFormatter
         return;
       }
 
-      if (lastTextStyle == style && Result.Spans.Count > 0)
+      if (lastTextStyle == style && runs.Count > 0)
       {
-        Result.Spans[^1].Text += text;
+        runs[^1].Text.Append(text);
         return;
       }
 
-      var span = new Span { Text = text, FontSize = style.FontSize, FontAttributes = style.Attributes };
-      if (style.IsCode)
-      {
-        span.FontFamily = CodeFontFamily;
-        span.BackgroundColor = CodeBackgroundColor;
-      }
-
-      Result.Spans.Add(span);
+      runs.Add(new TextRun(text, style));
       lastTextStyle = style;
     }
 
-    private void AddSpan(Span span)
+    private void AddRule()
     {
-      Result.Spans.Add(span);
+      runs.Add(new TextRun(RuleText, style: null, Colors.Gray));
       lastTextStyle = null;
     }
 

@@ -17,6 +17,8 @@ public class SelectableLabel : Label, ITextSelectionSource
   private TextSelection? lastSelection;
   private Point lastMenuPosition;
   private Point lastSelectionEndPosition;
+  // True from Select all until the selection shrinks or ends.
+  private bool isSelectAllActive;
 
   /// <summary>On by default. Off only where a tap on the text must reach the row behind it. The platform mapping reads it when the handler connects.</summary>
   public bool IsTextSelectable
@@ -80,14 +82,25 @@ public class SelectableLabel : Label, ITextSelectionSource
   public void RaiseSelectionCleared()
   {
     lastSelection = null;
+    isSelectAllActive = false;
     if (openMenu?.Context == this)
     {
       openMenu.Close();
     }
   }
 
-  /// <summary>A selection of this label's rendered text, for the app rows.</summary>
-  public TextSelection CreateSelection(string selectedText, int selectionStart) => new(selectedText, selectionStart, this, BindingContext);
+  /// <summary>A selection of this label's rendered text, for the app rows. It is a whole-source selection only after Select all, never when the user drags over a whole short text.</summary>
+  public TextSelection CreateSelection(string selectedText, int selectionStart)
+  {
+    ArgumentNullException.ThrowIfNull(selectedText);
+    var coversWholeText = selectionStart == 0 && LineBreakNormalizedLength(selectedText) >= LineBreakNormalizedLength(RenderedText);
+    // A smaller selection ends the Select all; a scroll report of the same whole selection keeps it.
+    isSelectAllActive &= coversWholeText;
+    return new TextSelection(selectedText, selectionStart, this, BindingContext, isSelectAllActive);
+  }
+
+  // A platform may report a selection with "\r\n" pairs counted as one character.
+  private static int LineBreakNormalizedLength(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal).Length;
 
   /// <summary>Called by a native menu (iOS) after the user taps an app row. The row keeps the selection with a bubble, or it ends the selection. The end position is read after the row runs.</summary>
   public void RunSelectionRow(NavigationLink row, Func<Point> selectionEndPosition)
@@ -127,7 +140,11 @@ public class SelectableLabel : Label, ITextSelectionSource
 
   public void ClearSelection() => ClearSelectionRequested?.Invoke(this, EventArgs.Empty);
 
-  public void SelectAll() => SelectAllRequested?.Invoke(this, EventArgs.Empty);
+  public void SelectAll()
+  {
+    isSelectAllActive = true;
+    SelectAllRequested?.Invoke(this, EventArgs.Empty);
+  }
 
   public string TextFrom(int index)
   {

@@ -282,4 +282,88 @@ public class MarkdownFormatterTests
   {
     MarkdownFormatter.Format("**a**", 0, FontAttributes.None).Spans[0].FontSize.Should().Be(MarkdownFormatter.DefaultFontSize);
   }
+
+  // Spec 369: a plain run is one span however many lines it has, so a long document makes few native spans.
+  [Fact]
+  public void PlainParagraphWithLineBreaks_IsOneSpan()
+  {
+    var formatted = Format("one\ntwo\nthree");
+
+    formatted.Spans.Should().ContainSingle();
+    formatted.Spans[0].Text.Should().Be("one\ntwo\nthree");
+    formatted.Spans[0].FontAttributes.Should().Be(FontAttributes.None);
+  }
+
+  [Fact]
+  public void PlainParagraphs_WithABlankLineBetween_AreOneSpan()
+  {
+    var formatted = Format("one\n\ntwo\n\nthree", FontAttributes.Bold);
+
+    formatted.Spans.Should().ContainSingle();
+    formatted.Spans[0].Text.Should().Be("one\n\ntwo\n\nthree");
+    formatted.Spans[0].FontAttributes.Should().Be(FontAttributes.Bold);
+  }
+
+  [Fact]
+  public void PlainListItems_AreOneSpan()
+  {
+    var formatted = Format("- a\n- b\n- c");
+
+    formatted.Spans.Should().ContainSingle();
+    formatted.Spans[0].Text.Should().Be("•  a\n•  b\n•  c");
+  }
+
+  [Fact]
+  public void LineBreakInsideBold_KeepsTheBoldRuns_AndThePlainBreak()
+  {
+    var formatted = Format("**a\nb** c");
+
+    formatted.Spans.Select(span => (span.Text, span.FontAttributes)).Should().Equal(
+      ("a", FontAttributes.Bold),
+      ("\n", FontAttributes.None),
+      ("b", FontAttributes.Bold),
+      (" c", FontAttributes.None));
+  }
+
+  [Fact]
+  public void SplitBlocks_ReturnsEachTopLevelBlock_WithoutTheBlankLinesBetween()
+  {
+    var blocks = MarkdownFormatter.SplitBlocks("# Title\n\npara one\nline two\n\n- a\n- b\n\n> quote\n\n```\ncode\n```\n\n---\n\nlast");
+
+    blocks.Should().Equal("# Title", "para one\nline two", "- a\n- b", "> quote", "```\ncode\n```", "---", "last");
+  }
+
+  [Fact]
+  public void SplitBlocks_JoinedAndFormatted_ShowsTheSameTextAsTheWhole()
+  {
+    const string markdown = "# Title\n\npara **bold** one\n\n1. first\n2. second\n\nend";
+
+    var joined = string.Join("\n\n", MarkdownFormatter.SplitBlocks(markdown).Select(block => TextOf(Format(block))));
+
+    joined.Should().Be(TextOf(Format(markdown)));
+  }
+
+  [Theory]
+  [InlineData("")]
+  [InlineData("   \n\n")]
+  public void SplitBlocks_Blank_IsEmpty(string markdown)
+  {
+    MarkdownFormatter.SplitBlocks(markdown).Should().BeEmpty();
+  }
+
+  [Theory]
+  [InlineData("# Title\n\nsay **loud** now")]
+  [InlineData("- a\n  - b\n\n> quote\n>\n> more\n\n---\n\n```\ncode\n```")]
+  [InlineData("plain\ntext")]
+  [InlineData("")]
+  public void PlainText_IsTheJoinedSpanText(string markdown)
+  {
+    MarkdownFormatter.PlainText(markdown).Should().Be(TextOf(Format(markdown)));
+  }
+
+  [Fact]
+  public void SplitBlocks_CarriageReturns_DoNotShow()
+  {
+    MarkdownFormatter.SplitBlocks("one\r\n\r\ntwo\r\nthree").Should().Equal("one", "two\nthree");
+  }
 }
