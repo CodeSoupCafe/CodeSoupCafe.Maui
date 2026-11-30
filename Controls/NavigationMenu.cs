@@ -77,6 +77,13 @@ public class NavigationMenu : ContentView
     false,
     propertyChanged: (bindable, _, value) => ((NavigationMenu)bindable).list.CanPin = (bool)value);
 
+  public static readonly BindableProperty CanSwipeProperty = BindableProperty.Create(
+    nameof(CanSwipe),
+    typeof(bool),
+    typeof(NavigationMenu),
+    true,
+    propertyChanged: (bindable, _, value) => ((NavigationMenu)bindable).collapsedLayer.IsSwipeEnabled = (bool)value);
+
   public static readonly BindableProperty PinCommandProperty = BindableProperty.Create(
     nameof(PinCommand),
     typeof(ICommand),
@@ -228,6 +235,13 @@ public class NavigationMenu : ContentView
   {
     get => (bool)GetValue(CanPinProperty);
     set => SetValue(CanPinProperty, value);
+  }
+
+  /// <summary>True shows the next or previous link on a left or right swipe across the content. Android only.</summary>
+  public bool CanSwipe
+  {
+    get => (bool)GetValue(CanSwipeProperty);
+    set => SetValue(CanSwipeProperty, value);
   }
 
   /// <summary>Runs on a pin tap, with the link. The app sets IsPinned and PinOrder and stores them.</summary>
