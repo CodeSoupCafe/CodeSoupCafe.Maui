@@ -34,7 +34,6 @@ public sealed class SelectableLabelHandler : ViewHandler<SelectableLabel, UIText
     [nameof(SelectableLabel.IsTextSelectable)] = MapIsTextSelectable,
   };
 
-  private const string AppRowsMenuIdentifier = "com.codesoupcafe.maui.selection.app-rows";
   private static readonly NSString EditMenuConfigurationIdentifier = new("com.codesoupcafe.maui.selection.edit-menu");
 
   private SelectionDelegate? selectionDelegate;
@@ -198,14 +197,15 @@ public sealed class SelectableLabelHandler : ViewHandler<SelectableLabel, UIText
       var textWidth = size.Width - inset.Left - inset.Right;
       var bounds = text.GetBoundingRect(new CGSize(textWidth, nfloat.MaxValue), NSStringDrawingOptions.UsesLineFragmentOrigin | NSStringDrawingOptions.UsesFontLeading, null);
       var width = (nfloat)Math.Ceiling(bounds.Width) + inset.Left + inset.Right;
-      return new CGSize(NMath.Min(fitted.Width, width), fitted.Height);
+      return new CGSize(nfloat.Min(fitted.Width, width), fitted.Height);
     }
   }
 
   /// <summary>Reports the selection end and builds the edit menu: the app rows first, then the system actions except the standard edit group, which the app rows replace.</summary>
   private sealed class SelectionDelegate(SelectableLabel label, bool hasSelectionMenu) : UITextViewDelegate
   {
-    private static readonly NSString AppRowsIdentifier = new(AppRowsMenuIdentifier);
+    // The identifier property read as raw text: a menu UIKit adds in a later iOS has no UIMenuIdentifier value.
+    private static readonly NSString IdentifierKey = new("identifier");
     private readonly WeakReference<SelectableLabel> labelReference = new(label);
     private NSRange lastRange;
 
@@ -255,8 +255,8 @@ public sealed class SelectableLabelHandler : ViewHandler<SelectableLabel, UIText
       var selection = label.CreateSelection(selectedText, (int)range.Location);
       var appRows = selectionMenu.Build(selection).Select(row => MenuElementFor(row, label, textView)).ToArray();
       var standardEdit = UIMenuIdentifier.StandardEdit.GetConstant();
-      var systemActions = suggestedActions.Where(action => action is not UIMenu group || !Equals(group.WeakIdentifier, standardEdit));
-      var menu = UIMenu.Create([UIMenu.Create(string.Empty, null, AppRowsIdentifier, UIMenuOptions.DisplayInline, appRows), .. systemActions]);
+      var systemActions = suggestedActions.Where(action => action is not UIMenu group || !Equals(group.ValueForKey(IdentifierKey), standardEdit));
+      var menu = UIMenu.Create([UIMenu.Create(string.Empty, null, UIMenuIdentifier.None, UIMenuOptions.DisplayInline, appRows), .. systemActions]);
       SelectableLabel.Logger?.LogInformation(
         "SelectableLabelHandler: the edit menu built in {Milliseconds:F1} ms for {SelectedLength} selected characters",
         Stopwatch.GetElapsedTime(started).TotalMilliseconds,
