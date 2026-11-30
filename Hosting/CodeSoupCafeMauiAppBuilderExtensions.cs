@@ -23,8 +23,6 @@ public static class CodeSoupCafeMauiAppBuilderExtensions
     Platforms.Android.SelectableLabelMapping.Register();
 #elif WINDOWS
     Platforms.Windows.SelectableLabelMapping.Register();
-#elif IOS
-    Platforms.iOS.SelectableLabelMapping.Register();
 #endif
 
 #if IOS
