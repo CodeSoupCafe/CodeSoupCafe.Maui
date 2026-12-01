@@ -9,8 +9,7 @@ namespace CodeSoupCafe.Maui.Infrastructure
 
   public static class DependencyRegistrar
   {
-    // TODO: Fix later
-    public const string AssemblyName = "BurnCalc";
+    public const string AssemblyName = "CodeSoupCafe";
 
     private static readonly MemoizingMRUCache<string, Type> typeCache = new MemoizingMRUCache<string, Type>((type, _) => Type.GetType(type, false), 20);
 

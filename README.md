@@ -13,20 +13,19 @@
 
 <table>
   <tr>
-    <td width="33%" align="center"><a href="assets/media/free-friend-image-generation.mp4"><img src="assets/media/free-friend-image-generation.webp" alt="An on-device image request in a chat built with CodeSoupCafe.Maui" /></a></td>
-    <td width="33%" align="center"><a href="assets/media/free-friend-task-note.mp4"><img src="assets/media/free-friend-task-note.webp" alt="A chat request becomes a to-do card in an app built with CodeSoupCafe.Maui" /></a></td>
-    <td width="33%" align="center"><a href="assets/media/free-friend-memory-note.mp4"><img src="assets/media/free-friend-memory-note.webp" alt="An agent saves a note about the user in an app built with CodeSoupCafe.Maui" /></a></td>
+    <td width="33%" align="center"><a href="assets/media/sample-navigation-menu.mp4"><img src="assets/media/sample-navigation-menu.webp" alt="A navigation menu folds into a swipeable strip when a page opens" /></a></td>
+    <td width="33%" align="center"><a href="assets/media/sample-vector-canvas.mp4"><img src="assets/media/sample-vector-canvas.webp" alt="A vector floor plan zooms to each room while two minimaps follow" /></a></td>
+    <td width="33%" align="center"><a href="assets/media/sample-fast-scroll.mp4"><img src="assets/media/sample-fast-scroll.webp" alt="A fast scroll bar drags through hundreds of rows with a letter bubble" /></a></td>
   </tr>
   <tr>
-    <td align="center"><sub>An image made on the phone. Chat actions on <code>SvgButton</code> and <code>ActionMenuOverlay</code></sub></td>
-    <td align="center"><sub>A request becomes a to-do card</sub></td>
-    <td align="center"><sub>An agent keeps a note about the user</sub></td>
+    <td align="center"><sub>The menu folds into a strip when a page opens. Swipe the strip for the next page.<br/><code>NavigationMenu</code> · <code>NavigationMenuStrip</code></sub></td>
+    <td align="center"><sub>Zoom to a room, pan, and tap the minimap. The drawing stays sharp.<br/><code>VectorCanvasView</code> · <code>VectorMinimapView</code></sub></td>
+    <td align="center"><sub>Drag from A to Z. Tiles draw when the list stops, and the next page loads at the end.<br/><code>FastScrollBar</code> · <code>ScrollSettleBehavior</code></sub></td>
   </tr>
 </table>
 
 ## Why CodeSoupCafe.Maui
 
-- **Proven in production.** Every control came out of shipping apps, and those apps still use it every day.
 - **One look, light and dark.** Merge one theme. Change any color or style by its key.
 - **Fast lists.** Tiles draw once. Paging waits until the list stops. A fast scroll bar jumps through thousands of rows.
 - **Sharp at any zoom.** The vector canvas pinches, pans and hit-tests any SVG or MAUI drawing.
@@ -35,16 +34,16 @@
 
 ## What's inside
 
-| | |
-| --- | --- |
-| <img src="assets/screenshots/sample/navigation-menu.png" alt="Navigation menu" width="380" /> | **Navigation menu**<br/>One menu item in three sizes: compact, row and card. A list that picks its size from its width, a swipeable strip, and a menu that folds into a strip when the user opens a page. Pins included.<br/><sub>`NavigationMenu` · `NavigationMenuList` · `NavigationMenuStrip` · `NavigationLink`</sub> |
-| <img src="assets/screenshots/sample/popover-menu.png" alt="Popover menu" width="380" /> | **Popover menu**<br/>One menu per page, next to a button or under the finger. It moves back to its anchor after a rotation, an unfold or a resize.<br/><sub>`ActionMenuOverlay`</sub> |
-| <img src="assets/screenshots/sample/vector-canvas.png" alt="Vector canvas" width="380" /> | **Vector canvas**<br/>Any SVG or MAUI `IDrawable` with pinch, pan, tap zoom, tap select, overlays and a minimap. It stays sharp at every zoom.<br/><sub>`VectorCanvasView` · `VectorMinimapView`</sub> |
-| <img src="assets/screenshots/sample/lists.png" alt="Lists" width="380" /> | **Lists that stay smooth**<br/>A scroll settle gate for paging, a fast scroll bar with a letter bubble, and tiles that draw once.<br/><sub>`ScrollSettleBehavior` · `FastScrollBar` · `SnapshotCanvasView` · `ObservableRangeCollection`</sub> |
-| <img src="assets/screenshots/sample/calendar-month.png" alt="Calendar" width="380" /> | **Calendar**<br/>Month, week and day views with colored events. Tap events and days, and load events for the range on screen.<br/><sub>`CalendarView`</sub> |
-| <img src="assets/screenshots/sample/qr-share.png" alt="QR share" width="380" /> | **QR share kit**<br/>Signed, compressed payloads in a branded QR code. A share popup and a camera scanner that checks the signature.<br/><sub>`ShareQrPopup` · `QrScannerPage` · `SharePayloadCodec`</sub> |
-| <img src="assets/screenshots/sample/icons-and-buttons.png" alt="Icons and toggles" width="380" /> | **Icons, toggles and help**<br/>SVG icons and buttons, segmented toggle cards, and a corner notch that explains a setting.<br/><sub>`SvgIcon` · `SvgButton` · `CardToggleView` · `ToggleIconButton` · `InfoNotch`</sub> |
-| <img src="assets/screenshots/sample/reflection-banner.png" alt="Banner and popups" width="380" /> | **Banner and popups**<br/>A mascot and title with a glowing intro and a mirror reflection. A busy popup that runs your work.<br/><sub>`ReflectionTextView` · `BusyPopup`</sub> |
+|                                                                                                   |                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="assets/screenshots/sample/navigation-menu.png" alt="Navigation menu" width="380" />     | **Navigation menu**<br/>One menu item in three sizes: compact, row and card. A list that picks its size from its width, a swipeable strip, and a menu that folds into a strip when the user opens a page. Pins included.<br/><sub>`NavigationMenu` · `NavigationMenuList` · `NavigationMenuStrip` · `NavigationLink`</sub> |
+| <img src="assets/screenshots/sample/popover-menu.png" alt="Popover menu" width="380" />           | **Popover menu**<br/>One menu per page, next to a button or under the finger. It moves back to its anchor after a rotation, an unfold or a resize.<br/><sub>`ActionMenuOverlay`</sub>                                                                                                                                      |
+| <img src="assets/screenshots/sample/vector-canvas.png" alt="Vector canvas" width="380" />         | **Vector canvas**<br/>Any SVG or MAUI `IDrawable` with pinch, pan, tap zoom, tap select, overlays and a minimap. It stays sharp at every zoom.<br/><sub>`VectorCanvasView` · `VectorMinimapView`</sub>                                                                                                                     |
+| <img src="assets/screenshots/sample/lists.png" alt="Lists" width="380" />                         | **Lists that stay smooth**<br/>A scroll settle gate for paging, a fast scroll bar with a letter bubble, and tiles that draw once.<br/><sub>`ScrollSettleBehavior` · `FastScrollBar` · `SnapshotCanvasView` · `ObservableRangeCollection`</sub>                                                                             |
+| <img src="assets/screenshots/sample/calendar-month.png" alt="Calendar" width="380" />             | **Calendar**<br/>Month, week and day views with colored events. Tap events and days, and load events for the range on screen.<br/><sub>`CalendarView`</sub>                                                                                                                                                                |
+| <img src="assets/screenshots/sample/qr-share.png" alt="QR share" width="380" />                   | **QR share kit**<br/>Signed, compressed payloads in a branded QR code. A share popup and a camera scanner that checks the signature.<br/><sub>`ShareQrPopup` · `QrScannerPage` · `SharePayloadCodec`</sub>                                                                                                                 |
+| <img src="assets/screenshots/sample/icons-and-buttons.png" alt="Icons and toggles" width="380" /> | **Icons, toggles and help**<br/>SVG icons and buttons, segmented toggle cards, and a corner notch that explains a setting.<br/><sub>`SvgIcon` · `SvgButton` · `CardToggleView` · `ToggleIconButton` · `InfoNotch`</sub>                                                                                                    |
+| <img src="assets/screenshots/sample/reflection-banner.png" alt="Banner and popups" width="380" /> | **Banner and popups**<br/>A mascot and title with a glowing intro and a mirror reflection. A busy popup that runs your work.<br/><sub>`ReflectionTextView` · `BusyPopup`</sub>                                                                                                                                             |
 
 Full API and examples: **[docs/controls.md](docs/controls.md)**.
 
@@ -86,27 +85,6 @@ The [showcase sample](samples/AgentUI.Sample) has one page per control. It needs
 ```shell
 dotnet build samples/AgentUI.Sample -t:Run -f net10.0-android
 ```
-
-## Built with CodeSoupCafe.Maui
-
-These apps use the library every day. They are examples of what you can build with it.
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <b>Free Friend</b>: a private, on-device AI companion with chat, agents and recordings.<br/><br/>
-      <img src="assets/screenshots/apps/free-friend-side-panel.png" alt="Free Friend side panel" />
-    </td>
-    <td width="50%" valign="top">
-      <b>Surface Burn Calculator</b>: a clinical tool to chart burns and estimate fluids.<br/><br/>
-      <a href="assets/media/burn-calc-arm-burn.mp4"><img src="assets/media/burn-calc-arm-burn.webp" alt="Charting an arm burn in Surface Burn Calculator" /></a>
-    </td>
-  </tr>
-  <tr>
-    <td valign="top"><sub><code>NavigationMenu</code> cards, <code>ReflectionTextView</code> banner, <code>SvgButton</code> chat actions</sub></td>
-    <td valign="top"><sub><code>NavigationMenu</code>, <code>InfoNotch</code> help on each setting, and drawing on the library's touch code</sub></td>
-  </tr>
-</table>
 
 ## Agent UI preview
 

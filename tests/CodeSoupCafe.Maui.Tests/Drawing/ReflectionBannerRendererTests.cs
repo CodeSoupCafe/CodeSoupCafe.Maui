@@ -89,7 +89,7 @@ public class ReflectionBannerRendererTests
     using var bitmap = new SKBitmap(new SKImageInfo(wideWidth, Height, SKColorType.Rgba8888, SKAlphaType.Premul));
     using var canvas = new SKCanvas(bitmap);
 
-    ReflectionBannerRenderer.Draw(canvas, bitmap.Info, Style with { Text = "Free Friend" }, null, 1);
+    ReflectionBannerRenderer.Draw(canvas, bitmap.Info, Style with { Text = "Sample Text" }, null, 1);
 
     bitmap.Pixels.Where((pixel, index) => index / wideWidth < 7 && pixel.Alpha > 0).Should().BeEmpty("a wide banner fits the text to its height, not only its width");
     bitmap.Pixels.Where((pixel, index) => index / wideWidth < 75 && pixel.Alpha > 0).Should().NotBeEmpty();

@@ -23,7 +23,7 @@ transitions:
 
 ## Problem
 
-The sample (spec 014) shows one A2UI surface per page. It does not show A2UI as a chat shows it: many answers, each with text and a surface below it, in one scrolling history. free-friend's chat works this way (free-friend specs 337, 339, 340, 347). No page lets the user check that behavior on a device. Each check also needs flyout taps and fixed sleeps, so it is slow to automate.
+The sample (spec 014) shows one A2UI surface per page. It does not show A2UI as a chat shows it: many answers, each with text and a surface below it, in one scrolling history. A chat in a host app works this way. No page lets the user check that behavior on a device. Each check also needs flyout taps and fixed sleeps, so it is slow to automate.
 
 ## Goal
 
@@ -54,7 +54,7 @@ flowchart TD
   X --> G[ChatScenarioAgent]
 ```
 
-- One `A2UISession` for the whole chat, as in free-friend. Each assistant bubble binds `SurfaceId` to the surface of its answer. An answer with no surface shows text only.
+- One `A2UISession` for the whole chat. Each assistant bubble binds `SurfaceId` to the surface of its answer. An answer with no surface shows text only.
 - The page reads every AG-UI event the agent emits. `TEXT_MESSAGE_START` adds an assistant bubble. `TEXT_MESSAGE_CONTENT` appends the delta to its text. The page passes the same event to `AGUIA2UITransport.ReceiveAsync`, which applies the `a2ui-surface` snapshots and ignores the text.
 - Each answer's surface is one activity id. A later snapshot on the same activity id adds operations to that earlier surface. This is how the agent edits an earlier answer by `surface_id`.
 - A two-way edit raises `Surface.ValueCommitted` (spec 015). The page adds a user-marked edit bubble with the path and the new value.
@@ -137,9 +137,9 @@ One file per scenario in `Resources/Raw/chat/<id>.json`. They are read-only bund
 ## Progress
 
 - 2026-11-25: Spec created at the user's request ("demonstrate chat a2ui fully in the sample app with samples configurable for easy testing automated"). Board and search: no chat spec; spec 011 deferred the chat view to a later spec. User decisions: inside the sample, no new library control, fake chat look over existing `A2UISurfaceView`; scripted AG-UI agent; scenario files with a picker, Shell route and deep link, Android flow; cover core turns, edits and actions, gate, errors and restore, and the library catalog in chat.
-- 2026-11-25: All five slices built ("build a2ui sample"). The user added: use free-friend's chat look, with mock controls outside A2UI. Device run and sample build: not done yet (the user builds and runs the flow).
+- 2026-11-25: All five slices built ("build a2ui sample"). The user added: give the page a full mock chat look, with mock controls outside A2UI. Device run and sample build: not done yet (the user builds and runs the flow).
   - **Files.** `samples/AgentUI.Sample/Chat/`: `ChatScenario.cs` (format, source-generated JSON, `BundledIds`), `ChatScenarioAgent.cs`, `ChatLink.cs` (deep link to Shell route), `ChatMessageViews.cs`, `ChatPage.cs`. The gate is now `Showcase/DialogActionGate.cs`; the Actions page and the chat page use it. Scenarios: `Resources/Raw/chat/*.json`. Flow: `android-flows/chat-a2ui.json`.
-  - **free-friend look.** The user bubble is green on the right (`#DCF8C6` / `#005C4B`). The answer bubble is grey on the left (`#F0F0F0` / `#2A2A2A`) with `MarkdownLabel` text. The A2UI surface sits below the answer bubble, as in free-friend. Status lines use a spinner, then a check ("Building the card…", then "Card ready"; "Updated a card in an earlier answer"). The composer is an `Editor` with a blue `SvgButton` send button. Notes (reload, declined) are blue pills in the middle.
+  - **Mock chat look.** The user bubble is green on the right (`#DCF8C6` / `#005C4B`). The answer bubble is grey on the left (`#F0F0F0` / `#2A2A2A`) with `MarkdownLabel` text. The A2UI surface sits below the answer bubble. Status lines use a spinner, then a check ("Building the card…", then "Card ready"; "Updated a card in an earlier answer"). The composer is an `Editor` with a blue `SvgButton` send button. Notes (reload, declined) are blue pills in the middle.
   - **Format additions.** `moreOperations` sends a second, longer snapshot of the same activity (`streaming-card`). `messages` sends A2UI envelopes as CUSTOM `a2ui` events (the `zoomToFit` call in `library-catalog`). `functionValue` is the `agentFunctionResponse` value when the answer is to an agent function. `onAction` keys are event names or agent function names. `onDeclined` answers a call the user declined at the gate. `{name}` in a text takes a value from the action context, the function arguments, or the renderer message (`{code}`, `{message}`, `{value}`, `{functionCallId}`). Operations with no `surface` fail the parse.
   - **Agent.** One run at a time. A run that the transport starts during another run waits its turn; the page starts it on its own, so it never blocks the run in progress. A function call always gets its `agentFunctionResponse`. After Reload history, the agent starts new activity ids (`a2ui-surface-<id>-1`), so a later edit sends only its own operations to the restored surface.
   - **Gate.** `FunctionCallsOnly` lets events pass with no dialog. `Declined` tells the page; the page adds a note and the agent answers from `onDeclined`.

@@ -27,19 +27,19 @@ Four places draw the same thing, a menu item with an icon and a title, with two 
 
 | Place | Item view today | Data | Lives in |
 | --- | --- | --- | --- |
-| BurnCalc flyout rows | `NavigationIcon` in `NavigationIconViewCell` | `NavigationLink` | this library |
-| BurnCalc chart edit left bar | `ToolButton` (a `Button`, icon on top, 11 pt text under) | eight hand-written XAML entries | BurnCalc app |
+| Host app A flyout rows | `NavigationIcon` in `NavigationIconViewCell` | `NavigationLink` | this library |
+| Host app A edit tool bar (left side) | an app tool button (a `Button`, icon on top, 11 pt text under) | eight hand-written XAML entries | host app A |
 | Popover rows (`ActionMenuOverlay`) | `SvgButton` + `Label` grid in the overlay's own template | `ActionMenuItem` | this library |
-| free-friend settings tabs | `TabStrip` (text-only Buttons) with `TabSwipeHost` | `SettingsTabViewModel` | free-friend app |
+| Host app B settings tabs | an app tab strip (text-only Buttons) with `TabSwipeHost` | an app view model per tab | host app B |
 
-Why this happened: the two library lineages landed on the same day (2026-11-12) from two sources. `ActionMenuOverlay` and `ActionMenuItem` came from free-friend under spec 003. `NavigationIcon` and `NavigationLink` came from BurnCalc under spec 006. Nobody merged them. `NavigationIcon` still draws SVG through its own `SKCanvasView` and `SvgPictureCache`, while the overlay rows use `SvgIcon` from spec 004. The user asked for one control more than once. This spec is that merge.
+Why this happened: the two library lineages landed on the same day (2026-11-12) from two sources. `ActionMenuOverlay` and `ActionMenuItem` came from host app B under spec 003. `NavigationIcon` and `NavigationLink` came from host app A under spec 006. Nobody merged them. `NavigationIcon` still draws SVG through its own `SKCanvasView` and `SvgPictureCache`, while the overlay rows use `SvgIcon` from spec 004. The user asked for one control more than once. This spec is that merge.
 
 ## Decisions (user, 2026-11-13)
 
 - One control. One data model, one item view, one icon renderer. The popover is not a separate item; it is a host that shows the same list.
-- Build it in this library first. BurnCalc adopts it. free-friend adopts later under 006, after free-friend spec 324.
+- Build it in this library first. Host app A adopts it. Host app B adopts it later under 006.
 - The container picks the item size from its own measured width. No device idiom checks.
-- Cards that collapse into a strip: BurnCalc only, on every menu except the ultra thin chart edit bar. The chart edit bar is the same list in `Compact`, with no collapse.
+- Cards that collapse into a strip: host app A only, on every menu except the ultra thin edit tool bar. The tool bar is the same list in `Compact`, with no collapse.
 - The banner stays `ReflectionTextView`. It is already shared.
 
 ## Design
@@ -63,7 +63,7 @@ Why this happened: the two library lineages landed on the same day (2026-11-12) 
 - `BindableLayout` over `Items` (`IEnumerable<NavigationLink>`), vertical stack in a `ScrollView`.
 - Bindable: `Items`, `SelectedItem`, `SizeMode` (`Auto`, or a fixed `NavigationMenuItemSize`), `CompactMaxWidth` (default 96), `CardMinWidth` (default 360).
 - `Auto`: the list measures its own width. Under `CompactMaxWidth` every item is `Compact`. Over `CardMinWidth` the items wrap as `Card` in a `FlexLayout`. Between, `Row`.
-- Used by: the chart edit bar (`SizeMode="Compact"`), the flyout, and the popover.
+- Used by: the edit tool bar (`SizeMode="Compact"`), the flyout, and the popover.
 
 ### The popover: `ActionMenuOverlay` becomes a host
 
@@ -73,7 +73,7 @@ Why this happened: the two library lineages landed on the same day (2026-11-12) 
 
 ### The strip: `NavigationMenuStrip`
 
-- The same `NavigationMenuItem` in a horizontal `ScrollView`, `Spacing 4`, left and right chevrons when the content is wider than the view (from free-friend `TabStrip`).
+- The same `NavigationMenuItem` in a horizontal `ScrollView`, `Spacing 4`, left and right chevrons when the content is wider than the view (from the host app B tab strip).
 - Bindable: `Items`, `SelectedItem` (two-way), `SizeMode` (`Compact` or `Card`).
 - `TabSwipeHost` moves to the library as it is, with its Android handler. A swipe left or right on the content changes `SelectedItem`.
 
@@ -82,7 +82,7 @@ Why this happened: the two library lineages landed on the same day (2026-11-12) 
 - Bindable: `Items`, `SelectedItem`, `Header` (a `View`, the banner), `IsCollapsed`.
 - No selection: `Header` on top, `NavigationMenuList` in `Auto` under it.
 - A selection sets `IsCollapsed`. The list is replaced by a `NavigationMenuStrip` at the top with the same `Items`, scrolled to the selected item. Page content shows under it.
-- The chart edit bar does not use `NavigationMenu`. It uses `NavigationMenuList` with `SizeMode="Compact"` directly. The switch lives only where the switch happens.
+- The edit tool bar does not use `NavigationMenu`. It uses `NavigationMenuList` with `SizeMode="Compact"` directly. The switch lives only where the switch happens.
 
 ## Plan
 
@@ -93,10 +93,10 @@ Why this happened: the two library lineages landed on the same day (2026-11-12) 
 5. Library: `NavigationMenuStrip` and `TabSwipeHost` (with `TabSwipeGestureTests`) moved in.
 6. Library: `NavigationMenu` switch. Test: a selection sets `IsCollapsed` and the strip gets the same `Items`.
 7. Bump one patch step, pack to `LocalNuGetPackages`.
-8. BurnCalc: `ChartView.xaml.cs` (5 lists) and `ChartViewToolbar.xaml.cs` (2 lists) build `NavigationLink` instead of `ActionMenuItem`. `ChartViewToolbar` XAML becomes one `NavigationMenuList` in `Compact`. `ToolButton` and its App.xaml style removed.
-9. BurnCalc: `NavigationView` uses `NavigationMenuList` in `Auto` under the `ReflectionTextView` banner. The `ListView`, `DataTemplateTyped`, and `ItemSelected` handler removed. The 10 `NavigationLink` builds stay. `NavigationMenu` waits for a page that owns menu and content (see Progress).
+8. Host app A: its 7 popover and tool bar lists build `NavigationLink` instead of `ActionMenuItem`. The tool bar XAML becomes one `NavigationMenuList` in `Compact`. The app tool button and its App.xaml style are removed.
+9. Host app A: its side panel uses `NavigationMenuList` in `Auto` under the `ReflectionTextView` banner. The `ListView`, `DataTemplateTyped`, and `ItemSelected` handler are removed. The 10 `NavigationLink` builds stay. `NavigationMenu` waits for a page that owns menu and content (see Progress).
 10. User checks on the Z Fold 3: cover screen (Compact bar, Row flyout, Row popover), inner screen (Card flyout, collapse to strip, swipe), rotation with the strip open and with a popover open.
-11. free-friend adoption is tracked in 006, not here.
+11. Host app B adoption is tracked in 006, not here.
 
 ## Progress (2026-11-13)
 
@@ -106,73 +106,73 @@ Library, done. 34 tests pass on `net10.0` (`NavigationMenuSizingTests`, `TabSwip
 - [x] `LinkIconStyle` moved to `Controls` with explicit values. `LinkTitleStyle` is gone; the title styles are theme keys.
 - [x] `NavigationMenuItem` (code-only `Border`): glyph `Label` styled by the app key named by `IconStyle`, or `SvgIcon`; title `Label` with `CscMenuItemTitleStyle` or `CscMenuItemCaptionStyle` (Compact). `IsSelected` follows `Link.IsSelected` and swaps `CscMenuItemStyle` for `CscMenuItemSelectedStyle`. `Press()` runs the tap, so the popover backdrop can press another item in one tap.
 - [x] `NavigationMenuList`: `FlexLayout` in a `ScrollView`; `SizeMode` Auto measures `Width` in `OnSizeAllocated`; `SelectionMode` Single marks links, None leaves `IsSelected` to the app; `ShowTitles`; `ViewFor(link)` gives the popover anchor.
-- [x] `NavigationMenuStrip`: chevrons and page scroll from free-friend `TabStrip`; `SelectNext`, `SelectPrevious` for the swipe host.
+- [x] `NavigationMenuStrip`: chevrons and page scroll from the host app B tab strip; `SelectNext`, `SelectPrevious` for the swipe host.
 - [x] `TabSwipeHost`, `TabSwipeGesture`, `Platforms/Android/TabSwipeHostHandler`; `UseCodeSoupCafeMaui()` in `Hosting` registers the handler.
 - [x] `NavigationMenu`: `Header`, `MenuContent`, `IsCollapsed`, `ExpandCommand`. No unit test: it is view wiring only.
 - [x] `ActionMenuOverlay` hosts a `NavigationMenuList` (`Row`, `SelectionMode None`, `ItemSpacing 0`). `ActionMenuItem` deleted; its event args are in `ActionMenuOverlayEventArgs.cs`. `ItemGalleryView.ItemContextCommands` is `IReadOnlyList<NavigationLink>` and uses `WithParameter`.
 - [x] Old `NavigationIcon`, `NavigationIconView`, `NavigationIconViewCell`, `NavigationLink`, `LinkIconStyle`, `LinkTitleStyle` moved to `archive/CodeSoupCafe.Maui/UI/NavigationIcon/`.
 - [x] Version 3.0.4. README updated.
-- [x] User: pack 3.0.4 to `LocalNuGetPackages`, then build BurnCalc.
+- [x] User: pack 3.0.4 to `LocalNuGetPackages`, then build host app A.
 
-BurnCalc, code done, not built here.
+Host app A, code done, not built here.
 
-- [x] `ChartViewToolbar`: one `NavigationMenuList` (`Compact`, `SelectionMode None`) over `ToolLinks`. The links carry `IsSelected`, the burn degree title and its `Burn1..4ColorIcon` style, and `DisabledIcon` for the zoom reset at identity. `ShowTitles` follows `ShowIconLabels`. The group divider line is gone.
-- [x] `ChartView.xaml.cs`: the five More rows are `NavigationLink`.
-- [x] `NavigationView`: header grid plus `NavigationMenuList` (`Auto`, `SelectionMode None`) over `ObservableCollection<NavigationLink>`. `DynamicTemplateData`, the `ListView`, and the `ItemSelected` handler are gone.
-- [x] `ChartExportView` and `OpenFeedbackPromo`: the close buttons are `NavigationMenuItem` (Compact) with the link set in code. The promo logo is `SvgIcon` from `Resources/Raw/surfaceburnlogo.svg` (copied; the embedded copy stays for the charts).
-- [x] `ToolButton` and its App.xaml style removed. `MauiProgram` calls `UseCodeSoupCafeMaui()`. Both csproj files reference 3.0.4.
+- [x] Tool bar: one `NavigationMenuList` (`Compact`, `SelectionMode None`) over the tool links. The links carry `IsSelected`, a title and an icon style per tool, and a disabled icon style for the zoom reset at identity. `ShowTitles` follows the app's icon label setting. The group divider line is gone.
+- [x] The five More menu rows are `NavigationLink`.
+- [x] Side panel: header grid plus `NavigationMenuList` (`Auto`, `SelectionMode None`) over `ObservableCollection<NavigationLink>`. `DynamicTemplateData`, the `ListView`, and the `ItemSelected` handler are gone.
+- [x] Two app views: the close buttons are `NavigationMenuItem` (Compact) with the link set in code. One app logo is an `SvgIcon` from an app `Resources/Raw` file (copied; the embedded copy stays for the app's own drawing).
+- [x] The app tool button and its App.xaml style removed. `MauiProgram` calls `UseCodeSoupCafeMaui()`. Both csproj files reference 3.0.4.
 - [x] Answered by the user (2026-11-13): the side panel owns the content. "Anything can be an expanding menu if the screen is right."
 
 ## Progress, in-place content (2026-11-13, library 3.0.6)
 
 User report on the Z Fold: the unfolded panel showed plain rows, no border, no strip, and every tap pushed a page. Causes: the panel is at most 320 wide and cards started at 360; `CscMenuItemStyle` had a transparent stroke; the panel used `NavigationMenuList`, not `NavigationMenu`.
 
-User decisions: content shows in place in the panel, folded and unfolded. The panel width stays as it is. Every menu item has a border, including the chart bar and the popover rows.
+User decisions: content shows in place in the panel, folded and unfolded. The panel width stays as it is. Every menu item has a border, including the tool bar and the popover rows.
 
 - [x] `NavigationLink.CreateContent` (`Func<View>?`) and `HasContent`. A link with content is a page in a `NavigationMenu`; a link without content only runs its command. `WithParameter` keeps it.
 - [x] `NavigationMenu`: a tap on a link with content selects it, collapses to the strip, and shows the new view. A second tap on the selected link expands. A swipe goes to the neighbor link with content (`NeighborWithContent`, static, tested). `IsCollapsed` is read only; `MenuContent` is gone. `CardMinWidth` and `CompactMaxWidth` pass to the list.
 - [x] `NavigationMenuStrip.SelectionMode`: None lets the owner select.
 - [x] Theme: `CscMenuItemStroke*` on every item, `CscMenuItemSelectedStroke*` on the selected one. The popover rows use `ItemSpacing 4`, so the borders do not touch.
 - [x] Tests: `NavigationMenuNeighborTests` (5). 25 menu and link tests pass.
-- [x] BurnCalc: `NavigationView` is a `NavigationMenu` with the banner as `Header`, `CardMinWidth` 280. Content links: Quick Calculate, Preferences, In-App Purchases, Privacy Policy, EULA (iOS), About. Command links: Charts, Feedback, Privacy options, Store listing.
-- [x] BurnCalc: `QuickCalculateView` and `PreferencesView` are now `ContentView` (`Loaded` and `Unloaded` replace `OnAppearing` and `OnDisappearing`). Quick Calculate's Clear toolbar item is a Clear button in the view. `WebContentView` and `InAppPurchasesView` are new; `WebViewPage` and `InAppPurchasesPageView` host them for the pushes from other screens. `InAppPurchasesView.CloseRequested` replaces its `PopAsync` calls: the page pops, the panel goes back to the cards.
-- [x] BurnCalc: `NavigationAdapter.Push` closes the side panel first, so a page opened from panel content does not land behind the panel.
+- [x] Host app A: the side panel is a `NavigationMenu` with the banner as `Header`, `CardMinWidth` 280. Content links show app pages in place (for example Preferences, In-App Purchases, Privacy Policy, EULA on iOS, About). Command links only run an action (for example Feedback, Privacy options, Store listing).
+- [x] Host app A: two app pages are now `ContentView` (`Loaded` and `Unloaded` replace `OnAppearing` and `OnDisappearing`). A toolbar item on one page is now a button in the view. New content views hold the web page and the In-App Purchases page; the old pages host them for the pushes from other screens. A `CloseRequested` event replaces the `PopAsync` calls: the page pops, the panel goes back to the cards.
+- [x] Host app A: its page push closes the side panel first, so a page opened from panel content does not land behind the panel.
 - [x] User: pack 3.0.6, build, and check on the Fold.
 
 ### Slice: move animation, back arrow, panel stays open (3.0.10, 2026-11-13)
 
-User request: the change from cards to the strip moves each item into its new size and place. No Charts link; an arrow goes back to the cards. A link that leaves the app does not close the panel. Only the user closes it, or a close button at the top right of the large view.
+User request: the change from cards to the strip moves each item into its new size and place. No link to the main list page; an arrow goes back to the cards. A link that leaves the app does not close the panel. Only the user closes it, or a close button at the top right of the large view.
 
 - [x] `NavigationMenu`: on a change between cards and strip, copies of the items fly from the old bounds to the new ones (`MoveFrom`, static, tested), then the real items show. The arriving content or header fades in. A tap during a move ends it first. `AnimateTransitions` (default true) turns it off; `TransitionLength` is 250 ms.
 - [x] `NavigationMenu.BackLink`: the look of a fixed arrow left of the strip. A tap shows the cards again.
 - [x] `NavigationMenuStrip.ViewFor` and `ScrollToAsync`. A hidden strip does not start its own scroll. `NavigationMenuList.ViewFor` returns `NavigationMenuItem`.
 - [x] Tests: `NavigationMenuMoveTests` (4). 33 menu tests pass.
-- [x] BurnCalc: Charts link removed. Feedback, Store listing, and Privacy options no longer close the panel. A Feedback page push still closes it, so the page is not behind the panel. The banner has a close item (`IconClose`, `InvertedIcon`) at the top right. `AnimateTransitions` follows `EnableAnimations`.
+- [x] Host app A: the link to the main list page is removed. Feedback, Store listing, and Privacy options no longer close the panel. A Feedback page push still closes it, so the page is not behind the panel. The banner has a close item (`InvertedIcon` style) at the top right. `AnimateTransitions` follows the app's animation setting.
 - [x] User: build 3.0.10 and check on the Fold.
 
 ### Slice: loading indicator, kept content, idle prebuild (3.0.24, 2026-11-15)
 
-User report: a page change in the panel has a delay with no indicator (BurnCalc). free-friend shows an indicator, but no swipe works during the build. Cause: MAUI builds a view only on the main thread. The menu built the content inside the tap, and BurnCalc built a new view on each visit.
+User report: a page change in the panel has a delay with no indicator (host app A). Host app B shows an indicator, but no swipe works during the build. Cause: MAUI builds a view only on the main thread. The menu built the content inside the tap, and host app A built a new view on each visit.
 
 - [x] `NavigationMenu`: a content not built yet shows an `ActivityIndicator`. The build runs after the next drawn frame and after a move ends (`MainThreadPacing.AfterNextFrame`).
 - [x] `NavigationContentCache` (tested): a link is built one time and shown again as it was. `NavigationLink.KeepsContent` (default true); false builds a new view on each visit. A new `CreateContent` drops the kept view.
 - [x] `NavigationMenu.PrebuildsContent`: while true, the kept contents not built yet are built one per idle moment of the main thread (`MainThreadPacing.WhenIdle`, Android looper idle handler). The app sets it true while the panel is open.
 - [x] Tests: `NavigationContentCacheTests` (6). 88 filtered menu tests pass.
-- [x] BurnCalc: the web links (Feedback, Privacy Policy, EULA, About) set `KeepsContent = false` (user decision). `HomeView` sets `PrebuildsContent` from `IsPresented`.
-- [x] free-friend: `NavigationPanelView` builds the tab view directly in `CreateContent` (no `TabContentHost` in the panel) and sets `PrebuildsContent` from `IsOpen`.
-- [x] Review fixes (3.0.24): the prebuild also starts on a handler change, a `ShowsContentInPlace` change, and a strip-to-strip change. iOS and Mac Catalyst wait for a `CADisplayLink` frame, not a plain dispatch. BurnCalc: the In-App Purchases "not connected" label clears after a load that works; Preferences sets its radio on each show without the change handler.
+- [x] Host app A: the web links (Feedback, Privacy Policy, EULA, About) set `KeepsContent = false` (user decision). Its home view sets `PrebuildsContent` from `IsPresented`.
+- [x] Host app B: its side panel builds the tab view directly in `CreateContent` (no extra content host in the panel) and sets `PrebuildsContent` from `IsOpen`.
+- [x] Review fixes (3.0.24): the prebuild also starts on a handler change, a `ShowsContentInPlace` change, and a strip-to-strip change. iOS and Mac Catalyst wait for a `CADisplayLink` frame, not a plain dispatch. Host app A got two review fixes in its own pages.
 - Known limit: a prebuild step is one main-thread block. A touch that starts in that moment waits for it. No build timings are measured yet. The iOS path is compiled but not run.
-- [x] User: build 3.0.24 and check both apps on a device.
+- [x] User: build 3.0.24 and check both host apps on a device.
 
 ## Out of scope
 
-- free-friend code changes. 006 owns them.
+- Host app B code changes. 006 owns them.
 - Any change to `ReflectionTextView`.
 - Shell or `FlyoutPage` structure changes. The panel width stays as it is.
 
 ## Done when
 
-- One `NavigationLink`, one `NavigationMenuItem`, one `SvgIcon` draw the chart bar, the flyout, the popover rows, and the strip.
-- `ActionMenuItem`, `ToolButton`, `NavigationIconView`, `NavigationIconViewCell`, and the overlay's own row template no longer exist.
+- One `NavigationLink`, one `NavigationMenuItem`, one `SvgIcon` draw the tool bar, the flyout, the popover rows, and the strip.
+- `ActionMenuItem`, the app tool button, `NavigationIconView`, `NavigationIconViewCell`, and the overlay's own row template no longer exist.
 - The user confirms the three sizes, the popover, and the collapse on the device.
-- 2026-11-24: Device checks done (user). Open, pre-existing: in the showcase, the large (Card size) navigation cards have their bottom border cut off. free-friend shows its cards correctly, so it may not matter in real use. Not fixed.
+- 2026-11-24: Device checks done (user). Open, pre-existing: in the showcase, the large (Card size) navigation cards have their bottom border cut off. Host app B shows its cards correctly, so it may not matter in real use. Not fixed.

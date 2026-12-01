@@ -22,13 +22,13 @@ transitions:
 
 ## Overview
 
-free-friend has a date fast-scroller on its recordings list (free-friend spec 321, `DateScrubber`). The user wants the same fast scroll on the free-friend Marketplace (agent gallery), sorted A-Z. The control and the list helpers around it move into CodeSoupCafe.Maui, so every app shares one copy.
+A host app has a date fast-scroller on one of its lists. The user wants the same fast scroll on the item gallery of that app, sorted A-Z. The control and the list helpers around it move into CodeSoupCafe.Maui, so every app shares one copy.
 
 ## Design
 
 ### `FastScrollBar` (Controls)
 
-- The free-friend `DateScrubber`, moved as is. It sits over a list's right edge. Only its touch strip takes touches.
+- The host app date fast-scroller, moved as is. It sits over a list's right edge. Only its touch strip takes touches.
 - It knows nothing about rows. It reports a thumb fraction: 0 is the first row, 1 is the last row.
 - API: `ShowAt(fraction)`, `HideSoon()`, `SetBubbleText(text)`, `IsDragging`, and the events `DragStarted`, `DragMoved(fraction)`, `DragCompleted(fraction)`.
 - Colors come from theme styles: `CscFastScrollTrackStyle`, `CscFastScrollThumbStyle`, `CscFastScrollBubbleStyle`, `CscFastScrollBubbleLabelStyle`. The thumb and bubble use `CscAccentLight` / `CscAccentDark`.
@@ -48,14 +48,14 @@ free-friend has a date fast-scroller on its recordings list (free-friend spec 32
 
 ### `TitleBarSearchPlacement` (Controls)
 
-- The free-friend search box placement, moved as is. The search box sits in the title bar on a wide page and in its own row on a phone. The row slides away on a scroll down and back on a scroll up.
+- The host app search box placement, moved as is. The search box sits in the title bar on a wide page and in its own row on a phone. The row slides away on a scroll down and back on a scroll up.
 - The wide-page width is a constructor parameter, so the class needs no app breakpoints.
 
-### free-friend adoption
+### Host app adoption
 
-- Conversations: `DateScrubber` becomes `FastScrollBar`. The date mapping stays in the page (`ConversationTimeline`).
-- Marketplace: a `FastScrollBar` over the agent grid. `GalleryViewModel.AgentNameIndex` is built in the same pass that fills `Agents`. The bar shows only when there are 20 agents or more.
-- `TitleBarSearchPlacement` comes from the library. The app passes `ColumnBreakpoints.TwoColumnMinWidth`.
+- Date list: the app's own scroller becomes `FastScrollBar`. The date mapping stays in the app page.
+- Item gallery: a `FastScrollBar` over the item grid. The app builds its name index in the same pass that fills the items. The bar shows only when there are 20 items or more.
+- `TitleBarSearchPlacement` comes from the library. The app passes its own two-column breakpoint width.
 
 ## Plan
 
@@ -64,21 +64,21 @@ free-friend has a date fast-scroller on its recordings list (free-friend spec 32
 - [x] `TitleBarSearchPlacement` moved, width as a parameter
 - [x] `ItemGalleryView` fast scroll + `ItemGalleryViewModel.FastScrollIndex`
 - [x] Version 3.0.17
-- [x] free-friend: Conversations and Marketplace use `FastScrollBar`; remove `DateScrubber` and the app `TitleBarSearchPlacement`
+- [x] Host app: the date list and the item gallery use `FastScrollBar`; remove the app's own scroller and its own `TitleBarSearchPlacement`
 
 ## Test
 
 - [x] `SortedKeyIndex`: fraction-to-row ends, row-to-fraction, run starts, `LetterOf` for accents, digits, symbols, and empty text.
 - [x] `ItemGalleryViewModel.FastScrollIndex`: title keys after a title sort, day keys after a date sort.
-- [ ] free-friend `GalleryViewModelTests` (`AgentNameIndex_*`): run after 3.0.17 is in the local feed.
-- [ ] Device (user): Marketplace drag shows the letter and a release lands on the first agent with that letter. Conversations works as before.
+- [ ] Host app name index tests: run after 3.0.17 is in the local feed.
+- [ ] Device (user): a drag on the item gallery shows the letter, and a release lands on the first item with that letter. The date list works as before.
 
 ## Progress (2026-11-14)
 
 - CSC: 19 filtered tests pass (`SortedKeyIndexTests`, `ItemGalleryViewModelFastScrollTests`).
-- free-friend uses alias directives for `FastScrollBar`, `TitleBarSearchPlacement`, and `SortedKeyIndex`. The app still has its own `ScrollSettleDetector`, `ActionMenuOverlay`, `SvgButton`, and `ObservableRangeCollection` (spec 006), so a namespace `using` would make those names ambiguous.
+- The host app uses alias directives for `FastScrollBar`, `TitleBarSearchPlacement`, and `SortedKeyIndex`. The app still has its own `ScrollSettleDetector`, `ActionMenuOverlay`, `SvgButton`, and `ObservableRangeCollection` (spec 006), so a namespace `using` would make those names ambiguous.
 - In dark mode the thumb and bubble now use `CscAccentDark` (#0A84FF). Before, they used the app `Primary` (#007AFF) in both themes.
 
 ## Notes
 
-- A tap on a letter rail was considered. The user chose the thumb and bubble only, the same as Conversations.
+- A tap on a letter rail was considered. The user chose the thumb and bubble only, the same as the date list.

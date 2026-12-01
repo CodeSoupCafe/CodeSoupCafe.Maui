@@ -7,7 +7,7 @@ public class SharePayloadCodecTests
 {
   private const byte FormatVersion = 1;
   private const string StorageKey = "test.share.signing";
-  private static readonly byte[] Body = Encoding.UTF8.GetBytes("{\"chart\":\"adult\",\"zones\":[1,2,3]}");
+  private static readonly byte[] Body = Encoding.UTF8.GetBytes("{\"item\":\"first\",\"values\":[1,2,3]}");
 
   private static SharePayloadCodec NewCodec(out ShareSigner signer, IReadOnlyList<byte[]>? trustedPublicKeys = null)
   {
@@ -55,7 +55,7 @@ public class SharePayloadCodecTests
   {
     var codec = NewCodec(out _);
     var original = await codec.EncodeAsync(Body, CancellationToken.None);
-    var other = await codec.EncodeAsync(Encoding.UTF8.GetBytes("{\"chart\":\"child\"}"), CancellationToken.None);
+    var other = await codec.EncodeAsync(Encoding.UTF8.GetBytes("{\"item\":\"second\"}"), CancellationToken.None);
 
     var spliced = original[..ShareConstants.HeaderBytes].Concat(other[ShareConstants.HeaderBytes..]).ToArray();
 
@@ -161,21 +161,21 @@ public class SharePayloadCodecTests
     var codec = NewCodec(out _);
     var payload = await codec.EncodeAsync(Body, CancellationToken.None);
 
-    var uri = SharePayloadCodec.BuildShareUri("burncalc", "chart", payload);
+    var uri = SharePayloadCodec.BuildShareUri("sample", "item", payload);
 
-    uri.Should().StartWith("burncalc://chart?d=");
-    SharePayloadCodec.TryReadShareUri(uri, "burncalc", "chart").Should().Equal(payload);
+    uri.Should().StartWith("sample://item?d=");
+    SharePayloadCodec.TryReadShareUri(uri, "sample", "item").Should().Equal(payload);
   }
 
   [Theory]
-  [InlineData("other://chart?d=AQID")]
-  [InlineData("burncalc://agent?d=AQID")]
-  [InlineData("burncalc://chart")]
-  [InlineData("burncalc://chart?d=***")]
+  [InlineData("other://item?d=AQID")]
+  [InlineData("sample://note?d=AQID")]
+  [InlineData("sample://item")]
+  [InlineData("sample://item?d=***")]
   [InlineData("not a uri")]
   [InlineData("")]
   public void ShareUri_WrongOrBroken_ReturnsNull(string uri)
   {
-    SharePayloadCodec.TryReadShareUri(uri, "burncalc", "chart").Should().BeNull();
+    SharePayloadCodec.TryReadShareUri(uri, "sample", "item").Should().BeNull();
   }
 }

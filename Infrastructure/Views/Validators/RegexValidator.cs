@@ -1,7 +1,7 @@
 ﻿
-namespace BurnCalc.Views.Validators
+namespace CodeSoupCafe.Maui.Infrastructure.Views.Validators
 {
-  using BurnCalc.Resources;
+  using CodeSoupCafe.Maui.Infrastructure.Resources;
   using System.Text.RegularExpressions;
 
   public class RegexValidator : IValidator

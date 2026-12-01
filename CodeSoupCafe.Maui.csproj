@@ -49,7 +49,7 @@
 		<PackageReference Include="SkiaSharp" Version="4.157.0" />
 		<PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="4.157.0" />
 		<PackageReference Include="Svg.Skia" Version="5.2.3" />
-		<!-- MarkdownLabel and the A2UI Text parse Markdown with it (free-friend spec 337 slice 3). -->
+		<!-- MarkdownLabel and the A2UI Text parse Markdown with it. -->
 		<PackageReference Include="Markdig" Version="1.0.1" />
 		<!-- Records a MAUI IDrawable into an SKPicture (DrawableVectorSource, spec 012). -->
 		<PackageReference Include="Microsoft.Maui.Graphics.Skia" Version="10.0.130" />
@@ -58,7 +58,7 @@
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
 		<PackageReference Include="Plugin.InAppBilling" Version="10.0.0" />
 		<PackageReference Include="TimeZoneConverter" Version="5.0.0" />
-		<!-- QR share kit (spec 007). Same versions as free-friend. -->
+		<!-- QR share kit (spec 007). -->
 		<PackageReference Include="QRCoder" Version="1.6.0" />
 		<PackageReference Include="BarcodeScanning.Native.Maui" Version="3.0.3" />
 		<!-- CalendarView draws its days with this package (spec 013). -->

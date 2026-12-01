@@ -28,27 +28,27 @@ transitions:
 
 ## Overview
 
-The library holds only the controls that two apps shared (spec 001). The common controls below were never moved. free-friend has its own copies of them, or it uses stock MAUI with styles on each page. Chips are the worst case: each page made its own template.
+The library holds only the controls that two apps shared (spec 001). The common controls below were never moved. A host app has its own copies of them, or it uses stock MAUI with styles on each page. Chips are the worst case: each page made its own template.
 
-This spec puts each control in the library once and gives it an A2UI adapter. free-friend spec 337 then replaces the app copies.
+This spec puts each control in the library once and gives it an A2UI adapter. The host app then replaces its own copies.
 
-## Scope (fact checked 2026-11-22, free-friend `app/`)
+## Scope (fact checked 2026-11-22 in a host app)
 
-Only common controls that free-friend uses often are in scope.
+Only common controls that the host app uses often are in scope.
 
-| Control | Use in free-friend today | Library source |
+| Control | Use in the host app today | Library source |
 | --- | --- | --- |
-| `ChipView` | 14 XAML files. Seven shared keys: `TodoChip`, `TodoChipLabel`, `TodoInlineChip` (`Styles.xaml`), `OptionChip`, `ChipLabel` (`LiveAvatarStylePanel`), `TimeRangeChipTemplate` (`EnergyView`), `EvalFilterChipTemplate` (`ToolPlanEvalView`). The `Pill*` color properties are on `CategoryChipItem`, `ModelTaskChipItem`, `ModelEngineChipItem`, and `AgentCardViewModel`. | New control. It is data-driven and replaces every template. |
-| `SliderView` | 76 uses in 9 files. The `UnitSlider` style has 59 references. | Promote the nested `SliderAdapter.SliderView` (`Catalog/Basic/InputAdapters.cs`) to `Controls/`, with the `UnitSlider` look. Do not write a second slider. |
+| `ChipView` | 14 XAML files. Seven shared keys: three in the app styles, two in one panel, and two page templates. Four item view models carry `Pill*` color properties. | New control. It is data-driven and replaces every template. |
+| `SliderView` | 76 uses in 9 files. The app's unit slider style has 59 references. | Promote the nested `SliderAdapter.SliderView` (`Catalog/Basic/InputAdapters.cs`) to `Controls/`, with the unit slider look. Do not write a second slider. |
 | `StepperView` | 12 uses in 5 files | Stock `Stepper` with the theme look |
-| `ProgressBarView` | 4 files (`ChatPage`, `DownloadStatusPopup`, `ModelDetailsPage`, `ModelPickerPage`) | Stock `ProgressBar` with the theme look |
+| `ProgressBarView` | 4 files (a chat page, a download popup, and two model pages) | Stock `ProgressBar` with the theme look |
 | `LoadingOverlay` | 41 `ActivityIndicator` uses in 23 files | Stock `ActivityIndicator` as an inline overlay. It reuses the content of `BusyPopup`. |
 
 ## Non-goals
 
-- **Segmented control.** `CardToggleView` already is one. It has the `ToggleTabs` adapter, and free-friend uses it in 4 files. A second one would be a parallel code path.
-- **Avatar and ring progress.** `ProfileAvatarView`, `AvatarFaceView`, and `RobotRingView` are specific to free-friend (user, 2026-11-22). They stay in the app.
-- **Carousel, badge, rating, skeleton.** free-friend does not use them. Add them when an app needs them.
+- **Segmented control.** `CardToggleView` already is one. It has the `ToggleTabs` adapter, and the host app uses it in 4 files. A second one would be a parallel code path.
+- **Avatar and ring progress.** The host app's avatar and ring progress views are specific to that app (user, 2026-11-22). They stay in the app.
+- **Carousel, badge, rating, skeleton.** The host app does not use them. Add them when an app needs them.
 
 ## Design
 
@@ -87,39 +87,39 @@ Only common controls that free-friend uses often are in scope.
 
 ## Notes
 
-- 2026-11-22: Spec created at the user's request, after a fact check of a gap list. Corrections to that list: chips are in 14 files with 7 shared keys (not 10 files); free-friend uses `Stepper` (12 uses), so it is wrapped, not built new; the segmented control already exists as `CardToggleView`; free-friend does not use `BusyPopup`; spec 011 is wrong only in its diagram. The user confirmed that the avatar and the ring progress are specific to free-friend.
+- 2026-11-22: Spec created at the user's request, after a fact check of a gap list. Corrections to that list: chips are in 14 files with 7 shared keys (not 10 files); the host app uses `Stepper` (12 uses), so it is wrapped, not built new; the segmented control already exists as `CardToggleView`; the host app does not use `BusyPopup`; spec 011 is wrong only in its diagram. The user confirmed that the avatar and the ring progress are specific to the host app.
 - 2026-11-24: User approved the whole library side. Built, not committed:
   - `Controls/ChipView.cs`: text, optional `IconSource` (`SvgIcon`), `IsSelected` set by the owner, `Command` and `CommandParameter`, `Tapped`, and a public `Tap()` (the gesture and tests call it). Fill, stroke, and text each have a normal and a selected value. The colors come from the style, so set `FillColor`, not `BackgroundColor`. `CscChipStyle` is the filter and option look (12,6 padding, radius 16). `CscChipCompactStyle` is the inline look (8,2, radius 10).
-  - `Controls/SliderView.cs`: the promoted slider. Caption, `Minimum` (0), `Maximum` (1), `Steps`, two-way `Value`, snap, `IsDragging`, `ValueChanged`, `DragCompleted`, thumb and track colors. The default 0 to 1 range is the free-friend `UnitSlider` look, so `UnitSlider` needs no setup. The basic `SliderAdapter` draws `SliderAdapter.SliderField : SliderView`, which adds the check message and the save state.
+  - `Controls/SliderView.cs`: the promoted slider. Caption, `Minimum` (0), `Maximum` (1), `Steps`, two-way `Value`, snap, `IsDragging`, `ValueChanged`, `DragCompleted`, thumb and track colors. The default 0 to 1 range is the host app's unit slider look, so that style needs no setup. The basic `SliderAdapter` draws `SliderAdapter.SliderField : SliderView`, which adds the check message and the save state.
   - `Controls/StepperView.cs`: caption, value text (`ValueFormat`, `IsValueShown`), and the stock stepper on one line. `Minimum` (0), `Maximum` (100), `Increment` (1), two-way `Value`.
   - `Controls/ProgressBarView.cs`: caption, bar, and optional percent. `Progress` is clamped to 0 to 1.
   - `Controls/LoadingOverlay.cs`: the `BusyPopup` spinner and message. With no `Body` it is an inline row that takes no touch. With a `Body` it covers the body with a centered card while `IsLoading`. The spinner runs only while shown.
   - A value set out of range comes back clamped (and snapped on the slider), so `Value` always equals the shown value.
-  - Theme keys at the end of `CodeSoupCafeTheme.xaml`: `CscChip*` colors and brushes (the free-friend `TodoChip` and filter chip colors), `CscSliderStyle`, `CscStepperStyle`, `CscProgressBarStyle`, `CscLoadingCover*`, and `CscLoadingStyle`.
+  - Theme keys at the end of `CodeSoupCafeTheme.xaml`: `CscChip*` colors and brushes (the host app's task chip and filter chip colors), `CscSliderStyle`, `CscStepperStyle`, `CscProgressBarStyle`, `CscLoadingCover*`, and `CscLoadingStyle`.
   - `Catalog/Library/CommonControlAdapters.cs`: `Chip` (`text`, `icon`, two-way boolean `value`, `action`), `Stepper` (`label`, two-way `value`, `min`, `max`, `step`), `ProgressBar` (`label`, `value` 0 to 1), and `Loading` (`text`, `active`, default true). `UseCodeSoupCafeCatalog()` registers them. A Chip or Stepper edit writes and commits once. On a read-only surface the two-way views take no input.
   - Showcase: `Library/CommonControlsPage.cs` (route `CommonControls`) shows each control outside A2UI: filter chips (one on), option chips (many on), a compact chip, an icon chip, a unit slider and a stepped slider, two steppers, two progress bars, and the inline and covering loading forms. `library_catalog.jsonl` adds a Common controls section with the four components, and the CodeSoupCafe catalog page has "Agent: advance progress" and "Agent: toggle loading". 29 new sample strings (`ResetButton` already existed).
   - Tests: new `CommonControlAdapterTests` (14). `CodeSoupCafeCatalogTests` lists the 7 library components. `SurfaceRendererTests` uses `SliderAdapter.SliderField`. Filtered run of `CommonControlAdapterTests`, `CodeSoupCafeCatalogTests`, `SurfaceRendererTests`, and `SampleStreamTests`: 88 passed.
   - Spec 011 diagram fixed.
-  - Next: the user checks both pages on a device, then free-friend spec 337 slice 2b (a behavior list per chip template, then each use to the library control).
-- 2026-11-24: free-friend spec 337 slice 2b (chips) needed more from `ChipView`, so no app look or behavior is lost (user: keep each look). Built, not committed:
+  - Next: the user checks both pages on a device. Then the host app moves its chips to the library control (a behavior list per chip template, then each use to the library control).
+- 2026-11-24: The host app's chip move needed more from `ChipView`, so no app look or behavior is lost (user: keep each look). Built, not committed:
   - `SelectedStrokeThickness` (NaN keeps `StrokeThickness`), `IconColor`, `IconSpacing`, and `IsIconAfterText`.
-  - An icon tap target: `IconCommand`, `IconCommandParameter`, and `IconDescription`. The icon host gets a 6,4 hit area, and a tap on it does not tap the chip. The free-friend task filter uses it for the remove mark.
+  - An icon tap target: `IconCommand`, `IconCommandParameter`, and `IconDescription`. The icon host gets a 6,4 hit area, and a tap on it does not tap the chip. The host app's task filter uses it for the remove mark.
   - A description that the owner sets is kept. Otherwise the text is the description.
   - The chip takes a tap only while it has a `Command` or a `Tapped` handler, so a display badge inside a tappable card passes the tap on. `IsTapTarget` shows it.
   - Two looks: `CscChipOutlineStyle` (selected keeps the fill and gets the accent outline, thickness 2) and `CscChipClearStyle` (no fill until selected, then a #42A5F5 fill with white text).
   - 8 new `CommonControlAdapterTests`; 22 of 22 pass.
 - 2026-11-24: Review fixes in `ChipView`: the constructor reads the normal stroke width first and sets the default style last; the row is a `Grid`, so the text wraps in a narrow parent, with no gap while no icon shows; the stroke brush can be null; an owner description is kept by a flag; the icon takes no input. With `SelectedStrokeThickness` set, `StrokeThickness` is the chip's own value and cannot be bound. 25 of 25 `CommonControlAdapterTests` pass, and 67 of 67 catalog and renderer tests.
 - 2026-11-24: Device checks done (user). All checks of this spec pass.
-- 2026-11-24: free-friend spec 337 slice 2b (sliders). The user: "take all from free friend as to model from and augment". `SliderView` takes the free-friend slider. Built, not committed:
+- 2026-11-24: The host app's slider move. The user asked to take the whole host app slider as the model and add to it. `SliderView` takes the host app slider. Built, not committed:
   - `MaximumTrackColor` and `DisabledColor`. While the slider or any parent is disabled, the thumb and both tracks use `DisabledColor`. An unset color clears the inner value, so an app's implicit `Slider` style still applies.
-  - `CscSliderStyle` is the free-friend look: thumb and track #007AFF light and white dark, the rest of the track #C8C8C8 / #404040, disabled #ACACAC / #404040 (keys `CscSlider*`).
+  - `CscSliderStyle` is the host app look: thumb and track #007AFF light and white dark, the rest of the track #C8C8C8 / #404040, disabled #ACACAC / #404040 (keys `CscSlider*`).
   - `Description` sets the screen reader description on the inner `Slider` only. `SemanticProperties.Description` would land on the layout.
   - `Value` is coerced, as on the stock slider. A bound value out of range is not written back to the source. A range change refits the value and writes it back, as the stock slider does. Review finding: the old clamp in `propertyChanged` wrote a playback position of 1 back before the duration arrived.
   - 8 new `CommonControlAdapterTests`, two of them side by side with the stock `Slider`; 32 of 32 pass, and 67 of 67 catalog and renderer tests.
-- 2026-11-24: free-friend spec 337 slice 2b (stepper, progress bar, spinner). The same rule: the free-friend look is the model. Built, not committed:
-  - `StepperView`: `Value` is coerced, as on the stock stepper. A bound value out of range is not written back. A range change refits the value and writes it back, as the stock stepper does. With no `Label`, the value text takes the caption place, so `ValueFormat` can hold the words ("Iterations: {0}"). This is the free-friend row: one label and the stepper. New `FontSize`, `FontAttributes`, and `TextColor` reach the caption and the value text only when set. The screen reader description is the `Label`, or the value text when there is no `Label`.
+- 2026-11-24: The host app's stepper, progress bar, and spinner move. The same rule: the host app look is the model. Built, not committed:
+  - `StepperView`: `Value` is coerced, as on the stock stepper. A bound value out of range is not written back. A range change refits the value and writes it back, as the stock stepper does. With no `Label`, the value text takes the caption place, so `ValueFormat` can hold the words ("Iterations: {0}"). This is the host app row: one label and the stepper. New `FontSize`, `FontAttributes`, and `TextColor` reach the caption and the value text only when set. The screen reader description is the `Label`, or the value text when there is no `Label`.
   - `ProgressBarView`: `BarHeight` (-1 keeps the platform height). A null `ProgressColor` clears the inner value, so an app's implicit `ProgressBar` style applies.
   - `LoadingOverlay`: `SpinnerSize` (unset: 24 inline, 32 over a body; -1 is the platform size). The inline form shows only while `IsLoading`, so a stopped row leaves no margin or stack spacing. A null `SpinnerColor` or `MessageColor` clears the inner value.
-  - An app can replace `CscLoadingStyle` with its own spinner look. free-friend does this (its color, the platform size).
+  - An app can replace `CscLoadingStyle` with its own spinner look. The host app does this (its color, the platform size).
   - 7 new `CommonControlAdapterTests`, two of them side by side with the stock `Stepper`. Filtered run of `CommonControlAdapterTests`, `CodeSoupCafeCatalogTests`, and `SurfaceRendererTests`: 106 of 106 pass.
   - Review fixes: a disabled `StepperView` disables only the stepper; the caption and value text keep their look, as a label beside a stock stepper does. `ProgressBarView` has column spacing only while the percent shows, so a set width all goes to the bar. 3 more tests, one for an agent data update on a `Stepper` with no commit. 109 of 109 pass.

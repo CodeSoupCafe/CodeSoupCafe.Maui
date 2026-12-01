@@ -71,7 +71,7 @@ Spec 015 makes every two-way control save the user's edits. Some results only re
 
 ## Open questions
 
-1. Closed (user, 2026-11-22): read-only keeps viewing. It blocks data writes and `event` actions, which go to the agent. It keeps renderer functions that only view, such as `openUrl`, opening a `Modal`, and full screen, when the catalog marks the function as viewing. Free Friend source cards (app spec 337) need this: a read-only card still expands, maximizes, and opens the original page.
+1. Closed (user, 2026-11-22): read-only keeps viewing. It blocks data writes and `event` actions, which go to the agent. It keeps renderer functions that only view, such as `openUrl`, opening a `Modal`, and full screen, when the catalog marks the function as viewing. Source cards in a host app need this: a read-only card still expands, maximizes, and opens the original page.
 2. A single read-only control. Is read-only also needed on one component, for example one fixed field in an editable form? The proposal is surface-level only for now.
 
 ## Notes

@@ -123,7 +123,7 @@
     <Setter Property="Opacity" Value="0.35"/>
   </Style>
 
-  <!-- Share popup (spec 007). Same colors as the free-friend agent share popup. -->
+  <!-- Share popup (spec 007). -->
   <Color x:Key="CscPopupSurfaceLight">#FFFFFF</Color>
   <Color x:Key="CscPopupSurfaceDark">#1C1C1E</Color>
   <Color x:Key="CscCaptionText">#8E8E93</Color>
@@ -162,7 +162,7 @@
     <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CscSecondaryButtonLight}, Dark={StaticResource CscSecondaryButtonDark}}"/>
   </Style>
 
-  <!-- Fast scroll bar (spec 010). Same look as the free-friend recordings date scroller. -->
+  <!-- Fast scroll bar (spec 010). -->
   <Style x:Key="CscFastScrollTrackStyle" TargetType="BoxView">
     <Setter Property="CornerRadius" Value="2"/>
     <Setter Property="Opacity" Value="0.35"/>
@@ -405,7 +405,7 @@
   <Color x:Key="CscSliderDisabledLight">#ACACAC</Color>
   <Color x:Key="CscSliderDisabledDark">#404040</Color>
 
-  <!-- The free-friend slider look: accent thumb and track, white in dark mode, gray when disabled. -->
+  <!-- Slider look: accent thumb and track, white in dark mode, gray when disabled. -->
   <Style x:Key="CscSliderStyle" TargetType="controls:SliderView">
     <Setter Property="Spacing" Value="2"/>
     <Setter Property="ThumbColor" Value="{AppThemeBinding Light={StaticResource CscSliderActiveLight}, Dark={StaticResource CscSliderActiveDark}}"/>

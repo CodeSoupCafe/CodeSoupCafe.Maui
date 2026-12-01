@@ -12,12 +12,10 @@
     "Platforms",
     "samples/AgentUI.Sample"
   ],
-  "logTags": [
-    "DOTNET"
-  ],
+  "logTags": ["DOTNET"],
   "notes": "The showcase sample (spec 014). The user deploys it; never install. README shots: flow readme-sample, then copy approved PNGs into assets/screenshots/. Chat A2UI (spec 019): flow chat-a2ui opens each scenario by deep link and waits on the status line.",
   "flows": {
-    "readme-sample": "android-flows/readme-sample.json",
-    "chat-a2ui": "android-flows/chat-a2ui.json"
+    "readme-sample": "tests/android-flows/readme-sample.json",
+    "chat-a2ui": "tests/android-flows/chat-a2ui.json"
   }
 }

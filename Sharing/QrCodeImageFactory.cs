@@ -169,7 +169,7 @@ public sealed class QrCodeImageFactory : IQrCodeImageFactory
       return;
     }
 
-    // No icon: an accent tile with a highlight, the same as free-friend.
+    // No icon: an accent tile with a highlight.
     using var accentPaint = new SKPaint { Color = brand.Accent, IsAntialias = true };
     canvas.DrawRoundRect(innerRect, cornerRadius, cornerRadius, accentPaint);
 

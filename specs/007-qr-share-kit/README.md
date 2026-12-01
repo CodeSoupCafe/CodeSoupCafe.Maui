@@ -22,21 +22,21 @@ transitions:
 
 ## Overview
 
-free-friend shares Marketplace agents by QR code (free-friend specs 069, 173, 264). The user wants the same feature in this library, so SurfaceBurnCalc can share charts the same way (SurfaceBurnCalc spec 004).
+Host app B shares its items by QR code. The user wants the same feature in this library, so host app A can share its own items the same way.
 
-This spec copies the parts that do not know about agents. free-friend keeps its own copy for now. Adoption in free-friend is a later item in spec 006.
+This spec copies the parts that do not know about the shared item. Host app B keeps its own copy for now. Its adoption is a later item in spec 006.
 
 User decisions (2026-11-12):
 
 - Copy all four parts: QR image, scanner page, share popup, codec and signing.
-- Copy only. Do not change free-friend now.
-- The app owns the body bytes. The library does not know what a chart or an agent is.
+- Copy only. Do not change host app B now.
+- The app owns the body bytes. The library does not know what the shared item is.
 
 ## Design
 
-Folder `Sharing/`, namespace `CodeSoupCafe.Maui.Sharing`. Packages: `QRCoder` 1.6.0 and `BarcodeScanning.Native.Maui` 3.0.3 (same versions as free-friend). Both have a plain `net10.0` asset, so the test target builds.
+Folder `Sharing/`, namespace `CodeSoupCafe.Maui.Sharing`. Packages: `QRCoder` 1.6.0 and `BarcodeScanning.Native.Maui` 3.0.3 (same versions as host app B). Both have a plain `net10.0` asset, so the test target builds.
 
-Wire format (same layout as free-friend v5, but the body is opaque bytes):
+Wire format (same layout as the host app B v5 format, but the body is opaque bytes):
 
     [0]          app format version (the app picks it; a reader rejects any other value)
     [1..64]      signer public key, P-256 X‖Y
@@ -50,9 +50,9 @@ Wire format (same layout as free-friend v5, but the body is opaque bytes):
 
 Parts:
 
-- `ShareSigner : IShareSigner` - one ECDSA P-256 key per device in `ISecureStorage`, under a storage key the app names. Optional trusted raw public keys mark a payload `Trusted`. Copied from free-friend `ManifestSigner` (sign and verify only).
+- `ShareSigner : IShareSigner` - one ECDSA P-256 key per device in `ISecureStorage`, under a storage key the app names. Optional trusted raw public keys mark a payload `Trusted`. Copied from the host app B signer (sign and verify only).
 - `SharePayloadCodec` - sign + encode, decode + verify. Static helpers build and read the share link.
-- `QrCodeImageFactory : IQrCodeImageFactory` - QRCoder matrix drawn by SkiaSharp with the brand frame and icon badge from free-friend. `QrCodeBrand` gives the accent color and the icon file name.
+- `QrCodeImageFactory : IQrCodeImageFactory` - QRCoder matrix drawn by SkiaSharp with the brand frame and icon badge from host app B. `QrCodeBrand` gives the accent color and the icon file name.
 - `ShareQrViewModel` + `ShareQrPopup` - CommunityToolkit popup: title, subtitle, QR image, "Share QR code", then one button per `ShareFileAction` in `ShareQrRequest.FileActions`. The app supplies each button's text and action (3.0.32). The popup closes first, then `ShowAsync` runs the chosen action on the UI thread, so the app's dialogs and the share sheet show on top. The QR image fills the screen width, from 220 to 460 points.
 - `QrScannerViewModel` + `QrScannerPage` - modal camera page. The app handler gets each scanned code. The camera pauses while the handler runs. The page closes when the handler accepts the code.
 
@@ -85,5 +85,4 @@ App setup: call `.UseBarcodeScanning()` in `MauiProgram`, add the camera permiss
 
 ## Notes
 
-- free-friend source files: `Features/Agents/Gallery/{AgentShareCodec,ManifestSigner,AgentQrCodeFactory}.cs`, `Features/Agents/ViewModels/{AgentShareViewModel,QrScannerViewModel}.cs`, `Pages/{AgentSharePopup,QrScannerPage}.xaml`.
-- Not copied: the agent positional JSON and base table, publisher name, gallery upload and registration proofs. Those are agent-specific.
+- Not copied: the item format of host app B, the publisher name, the gallery upload and the registration proofs. Those belong to that app.

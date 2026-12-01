@@ -182,6 +182,90 @@ public class CardToggleViewTests
   }
 
   [Fact]
+  public void TextShownOnlyWhenOn_OnlyTheOnButtonShowsItsTitle()
+  {
+    var first = new TitledButton();
+    var second = new TitledButton { IsOn = true };
+    var third = new TitledButton();
+    _ = new CardToggleView { Buttons = { first, second, third }, IsTextShownOnlyWhenOn = true };
+
+    first.IsTextShown.Should().BeFalse();
+    second.IsTextShown.Should().BeTrue();
+    third.IsTextShown.Should().BeFalse();
+  }
+
+  [Fact]
+  public void TextShownOnlyWhenOn_OnMoves_TitleFollows()
+  {
+    var first = new TitledButton { IsOn = true };
+    var second = new TitledButton();
+    _ = new CardToggleView { Buttons = { first, second }, IsTextShownOnlyWhenOn = true };
+
+    first.IsOn = false;
+    second.IsOn = true;
+
+    first.IsTextShown.Should().BeFalse();
+    second.IsTextShown.Should().BeTrue();
+  }
+
+  [Fact]
+  public void TextShownOnlyWhenOn_RoomTooNarrow_OnTitleStays()
+  {
+    var button = new TitledButton { IsOn = true };
+    var room = new Grid();
+    _ = new CardToggleView { Buttons = { button }, RoomView = room, IsTextShownOnlyWhenOn = true };
+
+    SetWidth(room, 0);
+
+    button.IsTextShown.Should().BeTrue();
+  }
+
+  [Fact]
+  public void TextShownOnlyWhenOn_ButtonWithoutText_NoTitle()
+  {
+    var button = new ToggleIconButton { IsOn = true };
+    _ = new CardToggleView { Buttons = { button }, IsTextShownOnlyWhenOn = true };
+
+    button.IsTextShown.Should().BeFalse();
+  }
+
+  [Fact]
+  public void TextShownOnlyWhenOn_ButtonRemoved_NoLongerFollowed()
+  {
+    var button = new TitledButton();
+    var card = new CardToggleView { Buttons = { button }, IsTextShownOnlyWhenOn = true };
+    card.Buttons.Clear();
+
+    button.IsOn = true;
+
+    button.IsTextShown.Should().BeFalse();
+  }
+
+  [Fact]
+  public void TextShownOnlyWhenOn_TurnedOff_RoomDecidesAgain()
+  {
+    var first = new TitledButton { IsOn = true };
+    var second = new TitledButton();
+    var room = new Grid();
+    var card = new CardToggleView { Buttons = { first, second }, RoomView = room, IsTextShownOnlyWhenOn = true };
+    SetWidth(room, 60);
+
+    card.IsTextShownOnlyWhenOn = false;
+
+    first.IsTextShown.Should().BeFalse();
+    second.IsTextShown.Should().BeFalse();
+  }
+
+  [Fact]
+  public void TextAlwaysShown_WinsOverTextShownOnlyWhenOn()
+  {
+    var button = new TitledButton();
+    _ = new CardToggleView { Buttons = { button }, IsTextShownOnlyWhenOn = true, IsTextAlwaysShown = true };
+
+    button.IsTextShown.Should().BeTrue();
+  }
+
+  [Fact]
   public void ButtonsInheritTheCardBindingContext()
   {
     var button = new ToggleIconButton();

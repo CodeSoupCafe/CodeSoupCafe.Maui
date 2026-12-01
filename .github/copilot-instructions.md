@@ -1,6 +1,6 @@
 # Copilot Instructions
 
-## Project: free-friend
+## Project: CodeSoupCafe.Maui
 
 This file contains repository-wide instructions that apply to every interaction.
 

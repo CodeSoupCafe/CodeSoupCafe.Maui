@@ -21,7 +21,7 @@ transitions:
 
 ## Overview
 
-free-friend puts its Settings tabs and supporting pages in a `NavigationMenu` side panel (free-friend spec 325). The user must be able to pin cards to the top. The pin copies the free-friend Agents output card pin. The pin is faded when off and solid when on, and a tap toggles it. Pinned cards go first. There is no drag and no long press.
+Host app B puts its Settings tabs and supporting pages in a `NavigationMenu` side panel. The user must be able to pin cards to the top. The pin copies an output card pin that host app B already has. The pin is faded when off and solid when on, and a tap toggles it. Pinned cards go first. There is no drag and no long press.
 
 ## Design
 
@@ -37,16 +37,16 @@ free-friend puts its Settings tabs and supporting pages in a `NavigationMenu` si
 
 ### Banner text slide
 
-The side panel header is a `ReflectionTextView`, the same as SurfaceBurnCalc. During `PlayIntro` the text slides gently from left to right while it fades in.
+The side panel header is a `ReflectionTextView`, the same as in host app A. During `PlayIntro` the text slides gently from left to right while it fades in.
 
 - `ReflectionIntroTimeline.TextSlide(progress)` gives the part of the slide distance the text still has to travel. It eases out (cubic) and ends at progress 0.7, before the reflection finishes.
 - `ReflectionBannerStyle` gets `TextSlide` (pixels, default 0). The renderer moves the text x by it, so the text glow and the text reflection move with the text. The mascot stays still.
 - `ReflectionTextView` gets `TextSlideDistance` (device-independent units, default 24) and `IntroLength` (milliseconds, default 1600). The view converts units to pixels from the canvas width.
-- Both apps get the slide when they move to 3.0.11 or later, because the default is not 0.
+- Both host apps get the slide when they move to 3.0.11 or later, because the default is not 0.
 
 ### Smooth move, narrow screens, and drawer drags (3.0.13)
 
-The free-friend device check found three problems. A tap flashed, because the header and the list hid in one frame and the content was built at once. A sideways drag on the strip closed the Shell flyout. A phone has no room for a Settings tab in the panel.
+The host app B device check found three problems. A tap flashed, because the header and the list hid in one frame and the content was built at once. A sideways drag on the strip closed the Shell flyout. A phone has no room for a Settings tab in the panel.
 
 - The menu has two layers in one cell: `expandedLayer` (header and list) and `collapsedLayer` (strip bar and content). A change of layer never changes a row height.
 - To the strip: the header slides up by its own height (`HeaderShiftFor`) and fades, while the item copies fly into the strip. The content is built after the copies land, then rises 16 units into place as it fades in. To the list: the header slides back down and fades in, and the content fades out.
@@ -67,8 +67,8 @@ The free-friend device check found three problems. A tap flashed, because the he
 - [x] Version 3.0.11
 - [x] 3.0.13: two layers, header slides with the list, content after the move, `ShowsContentInPlace`, `ContentRequested`, `BackCommand`, `ActionForTap`, `ClaimsDrawerDrags`
 - [ ] Pack 3.0.13 to `c:\Projects\LocalNuGetPackages` (the user runs it)
-- [x] 3.0.21 (2026-11-15): cards fill each row in whole units with 1 unit free, so pixel rounding never wraps the last card (it made one card per row and a scroll). From four per row, as many cards as fit at 180, so a wide row has no gap at its end. `NavigationMenu.ListPadding` / `NavigationMenuList.ContentPadding` keep the cards off the edge; the cards size to the width inside it. SurfaceBurnCalc sets 8. 41 filtered sizing tests pass.
-- [ ] Pack 3.0.21 (the user runs it). Both apps reference it.
+- [x] 3.0.21 (2026-11-15): cards fill each row in whole units with 1 unit free, so pixel rounding never wraps the last card (it made one card per row and a scroll). From four per row, as many cards as fit at 180, so a wide row has no gap at its end. `NavigationMenu.ListPadding` / `NavigationMenuList.ContentPadding` keep the cards off the edge; the cards size to the width inside it. Host app A sets 8. 41 filtered sizing tests pass.
+- [ ] Pack 3.0.21 (the user runs it). Both host apps reference it.
 
 ## Test
 
@@ -77,7 +77,7 @@ The free-friend device check found three problems. A tap flashed, because the he
 - [x] `ReflectionIntroTimelineTests`: the slide starts full, rests at 0, only moves right, slows down, and ends before the reveal.
 - [x] `NavigationMenuTapTests`: select, expand, no expand with a back command, request content when not in place, a link without content, header shift.
 - [ ] Device: a tap on the pin does not also open the card (nested tap gestures on Android).
-- [ ] Device: the banner text slides in gently while it fades in, in free-friend and SurfaceBurnCalc.
+- [ ] Device: the banner text slides in gently while it fades in, in host app B and host app A.
 - [ ] Device: a card tap moves the header up with the list, with no flash, and the content fades in under the strip.
 - [ ] Device: in an open Shell flyout, a sideways drag on the strip scrolls it and the flyout stays open.
 - [ ] Device: the cards keep a margin from the panel edge, fill each row, and do not scroll when they fit on the screen.
@@ -88,7 +88,7 @@ The pin is a child `SvgButton` inside the item `Border`, and each has its own ta
 
 A rebuild clears the list layout. A pin tap far down a long list may reset the scroll position. Check this on a device.
 
-Not changed: the pin view is created for every item, even with `CanPin` false. It is never added to the layout then, so the layout does not change for SurfaceBurnCalc.
+Not changed: the pin view is created for every item, even with `CanPin` false. It is never added to the layout then, so the layout does not change for host app A.
 
 The Android drawer claim compiles only for the Android target. The filtered tests do not build the Android target, so the pack is the first Android compile.
 

@@ -95,18 +95,19 @@ public sealed class TitleBarSearchPlacement
     spaceUpdates.Add(() =>
     {
       if (spacer.HeightRequest == LayerSpace) return;
+#if IOS || MACCATALYST
+      // iOS shifts the scroll to keep the first row in place when the header above it grows, which hides the header under the layer.
+      if (list.Handler?.PlatformView is UIKit.UICollectionView collectionView && collectionView.ContentOffset.Y <= 0)
+      {
+        spacer.HeightRequest = LayerSpace;
+        collectionView.LayoutIfNeeded();
+        collectionView.ContentOffset = CoreGraphics.CGPoint.Empty;
+        return;
+      }
+#endif
       spacer.HeightRequest = LayerSpace;
-      RemeasureHeader(list);
     });
     UpdateSpace();
-  }
-
-  // iOS keeps a list header's first size until it scrolls back into view (dotnet/maui #30924), so a new height lays the list out again.
-  private static void RemeasureHeader(StructuredItemsView list)
-  {
-#if IOS || MACCATALYST
-    if (list.Handler?.PlatformView is UIKit.UICollectionView collectionView) collectionView.CollectionViewLayout.InvalidateLayout();
-#endif
   }
 
   /// <summary>Gives a ScrollView top padding as tall as the layer, so its content starts below the layer.</summary>

@@ -2,7 +2,7 @@ namespace CodeSoupCafe.Maui.Graphics;
 
 using SkiaSharp;
 
-/// <summary>Matrices that fit drawing bounds into a surface. The math comes from burn-calc LibraryExtensions.</summary>
+/// <summary>Matrices that fit drawing bounds into a surface.</summary>
 public static class FitMatrix
 {
   /// <summary>Scales the bounds as large as both the surface width and height allow, and centers them.</summary>

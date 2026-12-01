@@ -1,0 +1,18 @@
+{
+  "human": true,
+  "steps": [
+    {"stop": null},
+    {"launch": null},
+    {"wait": {"text": "Zoom to fit", "timeout": 20}},
+    {"sleep": 1.5},
+    {"record": "vector-canvas.mp4"},
+    {"sleep": 1.5},
+    {"tap": "Next room"}, {"sleep": 1.8},
+    {"tap": "Next room"}, {"sleep": 1.8},
+    {"shell": "input swipe 1100 1100 700 900 900"}, {"sleep": 1.5},
+    {"tap": [1719, 1688]}, {"sleep": 1.8},
+    {"tap": [1300, 1100]}, {"sleep": 1.8},
+    {"tap": "Zoom to fit"}, {"sleep": 2},
+    {"recordStop": null}
+  ]
+}

@@ -3,7 +3,7 @@ using CodeSoupCafe.Maui.Collections;
 
 namespace CodeSoupCafe.Maui.Tests.Collections;
 
-// Ported from free-friend; AddRange and contiguous runs now send one notice each.
+// AddRange and contiguous runs send one notice each.
 public class ObservableRangeCollectionTests
 {
   private static ObservableRangeCollection<string> CollectionOf(params string[] items)

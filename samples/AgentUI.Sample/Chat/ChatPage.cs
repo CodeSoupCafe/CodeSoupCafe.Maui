@@ -21,7 +21,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Maui.Controls.Shapes;
 
-/// <summary>A mock of free-friend's chat: plain MAUI bubbles and composer, one shared A2UI session, and a scripted AG-UI agent that plays one scenario file.</summary>
+/// <summary>A mock chat: plain MAUI bubbles and composer, one shared A2UI session, and a scripted AG-UI agent that plays one scenario file.</summary>
 public sealed class ChatPage : ShowcasePage, IQueryAttributable
 {
   private const string PickerAutomationId = "Chat.ScenarioPicker";

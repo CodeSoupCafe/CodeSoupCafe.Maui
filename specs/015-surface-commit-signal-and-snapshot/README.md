@@ -25,7 +25,7 @@ transitions:
 
 ## Overview
 
-An app (Free Friend spec 340) must save every surface and send each user edit to its owner and to the model. Two parts are missing in the library:
+A host app must save every surface and send each user edit to its owner and to the model. Two parts are missing in the library:
 
 - `DataModel.Subscribe` fires on every change, so a TextField fires on each key press. There is no "the user is done" signal.
 - `SurfaceStore` is in memory. There is no way to save a surface and show it again after a restart.
@@ -78,13 +78,13 @@ An app (Free Friend spec 340) must save every surface and send each user edit to
 
 ## Notes
 
-- 2026-11-22: Spec created for Free Friend spec 340 (every surface is saved and editable). Facts checked: `DataModel.Subscribe(pointer, onChanged)` and `DataModel.Snapshot()` exist; `SurfaceStore` has only `SurfaceCreated` and `SurfaceDeleted`; `sendDataModel` adds a snapshot only to an action.
+- 2026-11-22: Spec created because a host app must save every surface and keep it editable. Facts checked: `DataModel.Subscribe(pointer, onChanged)` and `DataModel.Snapshot()` exist; `SurfaceStore` has only `SurfaceCreated` and `SurfaceDeleted`; `sendDataModel` adds a snapshot only to an action.
 - 2026-11-22: Built. The snapshot is one `createSurface` envelope instead of three messages, because `createSurface` already carries components and the data model. Tabs and ToggleTabs dropped from the table (view state). Filtered tests: Core 60 passed (SurfaceCommitTests, ProcessorTests, DataModelTests, ProtocolMessageTests); AgentUI 56 passed (SurfaceRendererTests, CalendarAdapterTests, CodeSoupCafeCatalogTests). The showcase commit log is not done.
 - 2026-11-22: Code review fixes. The baseline is now an agent-only copy plus a map of committed values, under one lock with the data model write. That fixes an agent append (`/tasks/-`) that was missing from the baseline, a race that could report the agent's own value as a user commit, and a commit that could throw when the baseline and the model had different shapes. New tests: append, removal, root update, snapshot catalog, flag and metadata. Core 64 passed; AgentUI 56 passed.
 - 2026-11-22: Second review. The agent copy could still throw after the model write, lag behind subscribers, miss a parent-and-child commit, and keep stale entries after an array removal. Replaced the agent copy and the commit map with pending edits (`WriteUserValue`), so no second copy exists. Showcase fixes: the old session's `SurfaceCreated` is removed, an old stream stops after Restore or Restart, and the surface watch runs on the UI thread. New tests: append keeps typing in another row, a removal drops pending edits in the shifted array, parent and child commits. Core 67 passed; AgentUI 56 passed. The sample is not compiled by any test; the user builds it.
 - Known, not fixed (low): a trackpad wheel gives one viewport commit for each step; a handler that throws in `ValueCommitted` surfaces as a UI exception; a missing `DragCompleted` holds later slider commits until the next drag; a TextField swapped by a variant change during an update loses its focus-loss commit; a canvas gesture cut off by a document change ends with no `InteractionEnded`.
 
-## Follow-up: one debounced save and the save state (Free Friend spec 340, 2026-11-23)
+## Follow-up: one debounced save and the save state (2026-11-23)
 
 User decision: every key press and every commit go through the same debounced save. The save runs once, one delay after the last action. A small spinner shows under the edited control while it saves, then "Saved" in small text ("Not saved" when the save fails).
 

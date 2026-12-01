@@ -1,4 +1,4 @@
-﻿namespace BurnCalc
+﻿namespace CodeSoupCafe.Maui.Infrastructure
 {
   using System;
   using System.Collections.Generic;

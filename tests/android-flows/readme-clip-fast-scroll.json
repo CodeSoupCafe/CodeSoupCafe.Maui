@@ -1,0 +1,19 @@
+{
+  "human": true,
+  "steps": [
+    {"stop": null},
+    {"launch": null},
+    {"wait": {"text": "Zoom to fit", "timeout": 20}},
+    {"tap": {"desc": "More"}}, {"sleep": 1},
+    {"tap": "Lists"},
+    {"wait": {"text": "Scroll the list", "timeout": 10}},
+    {"sleep": 1},
+    {"record": "fast-scroll.mp4"},
+    {"sleep": 1.5},
+    {"shell": "input swipe 1000 1300 1000 1000 120"}, {"sleep": 0.2},
+    {"shell": "input swipe 2001 590 2001 1900 4500"}, {"sleep": 2.5},
+    {"shell": "input swipe 1000 700 1000 1700 150"}, {"sleep": 0.4},
+    {"shell": "input swipe 1000 700 1000 1700 150"}, {"sleep": 2.5},
+    {"recordStop": null}
+  ]
+}

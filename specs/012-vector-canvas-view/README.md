@@ -53,15 +53,15 @@ The library and the apps move to the newest stable Skia stack. Checked on nuget.
 | SkiaSharp.Views.Maui.Controls | 3.116.1 | 4.157.0 | Targets MAUI 10.0.110 and net10.0-android36, ios26, maccatalyst26, windows |
 | Svg.Skia | 4.8.0 | 5.2.3 | Newest stable; needs SkiaSharp 4.148.0 or later; has the newer hit test API |
 | Microsoft.Maui.Graphics.Skia | not used | 10.0.130 | For `DrawableVectorSource`; needs SkiaSharp 4.150.1 and MAUI Graphics 10.0.130 |
-| Microsoft.Maui.Controls (`MauiVersion` in free-friend) | 10.0.110 | 10.0.130 | Same MAUI patch as Graphics.Skia, in both repos |
+| Microsoft.Maui.Controls (`MauiVersion` in the host app) | 10.0.110 | 10.0.130 | Same MAUI patch as Graphics.Skia, in both repos |
 
 Facts from the check:
 
-- No third-party package in either repo pins SkiaSharp 3. Only our own projects do: `CodeSoupCafe.Maui`, free-friend `app`, `FreeFriend.Tests`, and `tools/AgentStorefront`.
+- No third-party package in either repo pins SkiaSharp 3. Only our own projects do: `CodeSoupCafe.Maui`, and the app, test, and tool projects of the host app.
 - SkiaSharp 4 breaks at compile time on the old `SKPaint` text members (they are `Obsolete` errors; use `SKFont`). Neither repo uses them.
 - SkiaSharp 4 changes `new SKFont()`: it has no lazy default typeface, so measure returns 0. Use `new SKFont(SKTypeface.Default)`. Neither repo uses the bare form.
 - `new SKPaint().Typeface` is now `SKTypeface.Default`, not null. Neither repo checks for null.
-- `DrawBitmap` and `SetMatrix` still exist. The library uses them in `QrCodeImageFactory` and `SvgIcon`; free-friend in `AgentQrCodeFactory`.
+- `DrawBitmap` and `SetMatrix` still exist. The library uses them in `QrCodeImageFactory` and `SvgIcon`; the host app uses them in its own QR code factory.
 - `Microsoft.Maui.Graphics.Skia` 10.0.120 and later already depend on SkiaSharp 4. Decision (user, 2026-11-21): adopt it, and move MAUI from 10.0.110 to 10.0.130 in both repos in slice 0.
 
 Slice 0 steps: bump the packages and MAUI, build, run the filtered Skia tests (`SvgPictureCacheTests`, `FitMatrixTests`, `SnapshotCanvasViewTests`, `ToggleIconButtonTests`), the user checks icons, QR codes, and the reflection banner on a device. Native assets change too, so a Release build on a device is part of the check.
@@ -141,7 +141,7 @@ flowchart LR
 
 ## Slices
 
-0. **Package baseline.** SkiaSharp 4.157.0, Svg.Skia 5.2.3, Microsoft.Maui.Graphics.Skia 10.0.130, and MAUI 10.0.130 in the library and in free-friend (app, tests, AgentStorefront). See "Package baseline".
+0. **Package baseline.** SkiaSharp 4.157.0, Svg.Skia 5.2.3, Microsoft.Maui.Graphics.Skia 10.0.130, and MAUI 10.0.130 in the library and in the host app (app, tests, and its tool project). See "Package baseline".
 1. **Viewport math and document.** `VectorViewport`, `VectorViewportMath`, `IVectorSource`, `SvgVectorSource`, `PictureVectorSource`, `DrawableVectorSource`, resolver. Unit tests for fit, zoom at a pivot, pan clamp, point mapping, and rotation.
 2. **Canvas and gestures.** `VectorCanvasView`, the gesture chain, the built-in gestures, `ElementTapped`, `SelectedElementId`. Tests for the gesture chain with recorded touch sequences.
 3. **Minimap and overlays.** `VectorMinimapView`, the thumbnail cache, `SelectionOverlay`, `CrosshairOverlay`, `GridOverlay`.
@@ -164,7 +164,7 @@ None.
 - 2026-11-21: The user chose the newest supported Skia stack. Slice 0 added with the nuget.org check. Svg.Skia 5.2.3 removes the 4.8.0 hit test question. `DrawableVectorSource` added, so MAUI `GraphicsView` charts work with no rewrite.
 - 2026-11-21: User decision: adopt `Microsoft.Maui.Graphics.Skia` 10.0.130 and move both repos to MAUI 10.0.130 in slice 0. No code change yet; spec only.
 - 2026-11-22: User decision: `RotateGesture` stays opt-in while only one app uses it. The default gesture list needs no setup (convention over configuration). Open question closed.
-- 2026-11-22: Slice 0 done in the library. SkiaSharp and SkiaSharp.Views.Maui.Controls 4.157.0, Svg.Skia 5.2.3, Microsoft.Maui.Graphics.Skia 10.0.130, Microsoft.Maui.Controls 10.0.130, test natives 4.157.0. The 31 filtered Skia tests pass with no code change. Restore now warns NU1608: `Xamarin.AndroidX.Tracing.Tracing.Ktx` 1.3.0.2 wants Tracing below 1.3.1, but 2.0.0 resolves. The Android device check must cover this. free-friend takes the bump in its spec 337 slice 0, because it uses the library as a NuGet package.
+- 2026-11-22: Slice 0 done in the library. SkiaSharp and SkiaSharp.Views.Maui.Controls 4.157.0, Svg.Skia 5.2.3, Microsoft.Maui.Graphics.Skia 10.0.130, Microsoft.Maui.Controls 10.0.130, test natives 4.157.0. The 31 filtered Skia tests pass with no code change. Restore now warns NU1608: `Xamarin.AndroidX.Tracing.Tracing.Ktx` 1.3.0.2 wants Tracing below 1.3.1, but 2.0.0 resolves. The Android device check must cover this. The host app takes the bump in its own repo, because it uses the library as a NuGet package.
 - 2026-11-22: Slice 1 done. Code in `Graphics/Vector/`. Decisions:
   - `VectorViewportState.Scale` is a multiple of the fit scale. 1 shows the whole picture. Default limits are 1 to 32.
   - Every viewport change is a view-space matrix on the current view matrix, read back with `FromMatrix`. Pinch, pan, and rotate matrices from `TouchManipulationManager` plug straight in. A scale past a limit is corrected around the gesture pivot, so the point under the fingers stays put. The center stays inside the picture bounds.

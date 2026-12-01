@@ -21,12 +21,12 @@ updated_at: 2026-11-23T01:40:57.871959200Z
 
 ## Problem
 
-Each app sets the column count of its grids with its own code:
+Each host app sets the column count of its grids with its own code:
 
-- SurfaceBurnCalc `ChartListViewAdapter.CalculateItemWidth`: `Span = Math.Clamp(Convert.ToInt32(width / 200), 1, 99)` on the `AdMobContainer` width. A second column comes at 300, then one more every 200. SBC also keeps a second `CollectionView` for a row list mode.
-- free-friend `GalleryView.OnSizeAllocated`: 1 column under 500 (`ColumnBreakpoints.TwoColumnMinWidth`), 2 under 900 (`ThreeColumnMinWidth`), then 3. `AgentOutputGroupsPage` uses the same breakpoints for `ColumnCount`, which sets its own column widths (not a `CollectionView` grid).
+- Host app A: `Span = Math.Clamp(Convert.ToInt32(width / 200), 1, 99)` on the width of its ad container. A second column comes at 300, then one more every 200. Host app A also keeps a second `CollectionView` for a row list mode.
+- Host app B: its gallery view sets 1 column under 500, 2 under 900, then 3. The values come from its own breakpoint constants. A second page uses the same breakpoints for its column count, which sets its own column widths (not a `CollectionView` grid).
 
-No single `width / tileWidth` value gives both: SBC steps by 200 from 300; free-friend steps by 400 from 500.
+No single `width / tileWidth` value gives both: host app A steps by 200 from 300; host app B steps by 400 from 500.
 
 A2UI has no gallery. The basic `List` is a `ScrollView` around a `StackLayout`, so it makes every child and suits only short lists.
 
@@ -59,11 +59,11 @@ The values that keep each app as it is:
 
 | App | Measures now | `TwoColumnWidth` | `ColumnWidth` | `MaxColumns` |
 | --- | --- | --- | --- | --- |
-| SBC home grid | `AdMobContainer`; the grid has a 10 margin each side | 280 (300 less the margins) | 200 | 0 |
-| free-friend Marketplace | `GalleryView` | 500 | 400 | 3 |
-| free-friend Agents output | the page (calls `SpanFor`) | 500 | 400 | 3 |
+| Host app A grid | the ad container; the grid has a 10 margin each side | 280 (300 less the margins) | 200 | 0 |
+| Host app B gallery | the gallery view | 500 | 400 | 3 |
+| Host app B second page | the page (calls `SpanFor`) | 500 | 400 | 3 |
 
-Each slice checks that the measured width matches the table before it moves. The one known difference: SBC uses `Convert.ToInt32`, which rounds half to even, so at an exact container width of 500, 900, 1300 (grid 480, 880, 1280) SBC gives one column less than the rule. Between those single points the two agree.
+Each slice checks that the measured width matches the table before it moves. The one known difference: host app A uses `Convert.ToInt32`, which rounds half to even, so at an exact container width of 500, 900, 1300 (grid 480, 880, 1280) host app A gives one column less than the rule. Between those single points the two agree.
 
 ### A2UI Gallery (library catalog)
 
@@ -76,21 +76,21 @@ Each slice checks that the measured width matches the table before it moves. The
 
 1. **Behavior.** `ColumnSpanBehavior`, `SpanFor`, and their tests. A sample Gallery page on the showcase: a `CollectionView` of tiles, the behavior, and a readout of width and span.
 2. **A2UI Gallery.** The adapter, its schema, catalog registration, and tests. A sample stream on the Library catalog page.
-3. **SurfaceBurnCalc.** The home grid gets the behavior (280, 200). Remove `CalculateItemWidth`, its throttle, the `ChartListViewAdapterChangeGridColumnDelay` constant, the row list `CollectionView` and its `RefreshView`, and the list and grid toggle (`IsGridMode`). The search layer and the sort row stay; search is how a user finds a chart.
-4. **free-friend.** `GalleryView` gets the behavior (500, 400, 3) in place of its `OnSizeAllocated` switch. `AgentOutputGroupsPage` sets `ColumnCount` from `SpanFor` with the same values. `ColumnBreakpoints` stays for its other uses (side panel, title bar search), and both values come from it.
+3. **Host app A.** Its grid gets the behavior (280, 200). Its own span code, the throttle and delay constant of that code, the row list `CollectionView` and its `RefreshView`, and the list and grid toggle go. The search layer and the sort row stay; search is how a user finds an item.
+4. **Host app B.** Its gallery view gets the behavior (500, 400, 3) in place of its own size switch. Its second page sets its column count from `SpanFor` with the same values. Its breakpoint constants stay for their other uses, and both values come from them.
 
 ## Test plan
 
 - `SpanFor`: width 0 gives 1; under `TwoColumnWidth` gives 1; at it gives 2; each further `ColumnWidth` adds 1; `MaxColumns` caps; `MaxColumns` 0 has no cap.
-- The SBC and free-friend rows of the table: the breakpoints come out as today (SBC 280, 480, 680; free-friend 500, 900, cap 3).
+- The host app A and host app B rows of the table: the breakpoints come out as today (host app A 280, 480, 680; host app B 500, 900, cap 3).
 - The behavior sets `Span` on a size change and on a property change, and does not set it again when the value is the same.
 - A non-grid layout or a bad value logs and leaves the layout as it is.
 - `GalleryAdapter`: explicit children, template children, defaults, a bad value, the schema in the catalog.
-- Device checks (user): SBC home grid on phone, tablet, and rotation; free-friend Marketplace and Agents output on a fold.
+- Device checks (user): the host app A grid on phone, tablet, and rotation; the host app B gallery and second page on a fold.
 
 ## Progress
 
 - 2026-11-22: Spec created at the user's request. Decisions: two controls for two purposes; the gallery is a behavior on `CollectionView`, not a control; `NavigationMenu` does not change.
 - 2026-11-22: `ItemGalleryView` removed at the user's request (no app used it): `Controls/ItemGalleryView.xaml(.cs)`, `ViewModels/ItemGalleryViewModel.cs` (with `ItemSelectedEventArgs`), `tests/.../ItemGalleryViewModelFastScrollTests.cs`, the sample `GalleryPage` with its route and seven strings, the README section, and the mention in `Documentation/NuGetPackageSetup.md`. Specs 002, 003, 008, 010, and 014 still name it in their history.
-- 2026-11-22: The helpers that only `ItemGalleryView` used are removed at the user's request: `Behaviors/ItemAppearingBehavior.cs`, `Models/ISortable.cs`, `Models/IDateNow.cs`, `Models/ItemState.cs`, `Models/SortOrder.cs`, `Models/SortProperty.cs`, and in `Infrastructure/Messaging/GlobalMessagingCenter.cs` the `ImageLoadingState` class, the `ImageLoadingType` enum, and the `AppMessageStateType.ImageLoadingState` member. SBC and free-friend have their own `ISortable`, `IDateNow`, `SortOrder`, and `SortProperty` and do not import the library ones. Kept, still used: `SortedKeyIndex` (free-friend `GalleryViewModel`), `NotifyPropertyChanged` (in-app purchasing, SBC), `KeyEqualityComparer` (`ObservableRangeCollection`), `GlobalBroadcaster` with `ThreadMonitorState` and `ParallaxScrollState` (SBC). Filtered tests pass (53).
-- 2026-11-22: User decisions: keep each app's breakpoints exactly (no single value fits both, so the rule has two widths); remove the SBC row list mode, because search covers it.
+- 2026-11-22: The helpers that only `ItemGalleryView` used are removed at the user's request: `Behaviors/ItemAppearingBehavior.cs`, `Models/ISortable.cs`, `Models/IDateNow.cs`, `Models/ItemState.cs`, `Models/SortOrder.cs`, `Models/SortProperty.cs`, and in `Infrastructure/Messaging/GlobalMessagingCenter.cs` the `ImageLoadingState` class, the `ImageLoadingType` enum, and the `AppMessageStateType.ImageLoadingState` member. The host apps have their own `ISortable`, `IDateNow`, `SortOrder`, and `SortProperty` and do not import the library ones. Kept, still used: `SortedKeyIndex` (a host app gallery view model), `NotifyPropertyChanged` (in-app purchasing, a host app), `KeyEqualityComparer` (`ObservableRangeCollection`), `GlobalBroadcaster` with `ThreadMonitorState` and `ParallaxScrollState` (a host app). Filtered tests pass (53).
+- 2026-11-22: User decisions: keep each app's breakpoints exactly (no single value fits both, so the rule has two widths); remove the host app A row list mode, because search covers it.

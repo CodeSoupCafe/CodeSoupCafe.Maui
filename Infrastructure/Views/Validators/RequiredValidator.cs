@@ -1,6 +1,6 @@
-﻿using BurnCalc.Resources;
+﻿using CodeSoupCafe.Maui.Infrastructure.Resources;
 
-namespace BurnCalc.Views.Validators
+namespace CodeSoupCafe.Maui.Infrastructure.Views.Validators
 {
   public class RequiredValidator : IValidator
   {

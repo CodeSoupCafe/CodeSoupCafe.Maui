@@ -3,7 +3,7 @@ namespace CodeSoupCafe.Maui.Controls;
 using System.Windows.Input;
 using Microsoft.Extensions.Logging;
 
-/// <summary>An SvgIcon with a command and a press animation. Same API as the free-friend SvgButton.</summary>
+/// <summary>An SvgIcon with a command and a press animation.</summary>
 public class SvgButton : Border
 {
   public static readonly BindableProperty SourceProperty = BindableProperty.Create(

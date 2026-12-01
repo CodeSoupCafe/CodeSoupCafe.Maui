@@ -1,5 +1,5 @@
 
-namespace BurnCalc.Views.Validators
+namespace CodeSoupCafe.Maui.Infrastructure.Views.Validators
 {
   using Microsoft.Maui;
 using Microsoft.Maui.Controls;

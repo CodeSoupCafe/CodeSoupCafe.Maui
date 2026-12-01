@@ -1,0 +1,22 @@
+{
+  "human": true,
+  "steps": [
+    {"stop": null},
+    {"launch": null},
+    {"wait": {"text": "Zoom to fit", "timeout": 20}},
+    {"tap": {"desc": "Navigation menu"}},
+    {"wait": {"text": "NavigationMenuItem", "timeout": 10}},
+    {"swipe": [1038, 1800, 1038, 400, 600]}, {"sleep": 1},
+    {"swipe": [1038, 1800, 1038, 700, 600]}, {"sleep": 1.5},
+    {"wait": {"text": "My app", "timeout": 10}},
+    {"record": "navigation-menu.mp4"},
+    {"sleep": 1.5},
+    {"tap": "Notes"}, {"sleep": 2},
+    {"shell": "input swipe 1200 792 300 792 500"}, {"sleep": 1.8},
+    {"shell": "input swipe 1200 792 300 792 500"}, {"sleep": 1.8},
+    {"tap": [174, 749]}, {"sleep": 1.8},
+    {"tap": "Night mode"}, {"sleep": 2},
+    {"tap": [174, 749]}, {"sleep": 2},
+    {"recordStop": null}
+  ]
+}

@@ -5,7 +5,7 @@ using CodeSoupCafe.Maui.AgentUI.Hosting;
 using CodeSoupCafe.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
 
-/// <summary>The colors of the mock chat, as free-friend's chat draws them.</summary>
+/// <summary>The colors of the mock chat.</summary>
 internal static class ChatColors
 {
   public static readonly Color UserBubbleLight = Color.FromArgb("#DCF8C6");

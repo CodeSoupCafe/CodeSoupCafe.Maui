@@ -41,7 +41,7 @@ public class FitMatrixTests
     matrix.MapPoint(60, 50).Should().Be(new SKPoint(300, 450));
   }
 
-  // BurnCalc counts burn pixels per region on a 25 x 50 grid; any part outside the grid is not counted.
+  // A host app counts pixels per region on a 25 x 50 grid; any part outside the grid is not counted.
   [Theory]
   [InlineData(10, 40)]
   [InlineData(30, 40)]

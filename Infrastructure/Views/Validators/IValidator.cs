@@ -1,4 +1,4 @@
-﻿namespace BurnCalc.Views.Validators
+﻿namespace CodeSoupCafe.Maui.Infrastructure.Views.Validators
 {
   public interface IValidator
   {

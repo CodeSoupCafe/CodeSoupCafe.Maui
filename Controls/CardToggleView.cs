@@ -2,6 +2,7 @@ namespace CodeSoupCafe.Maui.Controls;
 
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.ComponentModel;
 
 /// <summary>A card that holds toggle icon buttons side by side, with a divider between each pair. One button makes a framed on/off button.</summary>
 [ContentProperty(nameof(Buttons))]
@@ -28,6 +29,13 @@ public class CardToggleView : Border
 
   public static readonly BindableProperty IsTextAlwaysShownProperty = BindableProperty.Create(
     nameof(IsTextAlwaysShown),
+    typeof(bool),
+    typeof(CardToggleView),
+    false,
+    propertyChanged: (bindable, _, _) => ((CardToggleView)bindable).UpdateTextShown());
+
+  public static readonly BindableProperty IsTextShownOnlyWhenOnProperty = BindableProperty.Create(
+    nameof(IsTextShownOnlyWhenOn),
     typeof(bool),
     typeof(CardToggleView),
     false,
@@ -67,12 +75,31 @@ public class CardToggleView : Border
     set => SetValue(IsTextAlwaysShownProperty, value);
   }
 
+  /// <summary>Shows the title of the on button only; the other buttons show icons only. The room view is then not used. IsTextAlwaysShown wins over it.</summary>
+  public bool IsTextShownOnlyWhenOn
+  {
+    get => (bool)GetValue(IsTextShownOnlyWhenOnProperty);
+    set => SetValue(IsTextShownOnlyWhenOnProperty, value);
+  }
+
   /// <summary>Shows the titles while the room view has width for them, and icons only when it has not.</summary>
   public void UpdateTextShown()
   {
     if (IsTextAlwaysShown)
     {
       SetTextShown(Buttons.Any(button => button.HasText));
+      return;
+    }
+
+    if (IsTextShownOnlyWhenOn)
+    {
+      foreach (var button in Buttons)
+      {
+        button.IsTextShown = button.IsOn && button.HasText;
+      }
+
+      // Not all titles show, so the room mode starts from its stricter test if the mode turns off.
+      isTextShown = false;
       return;
     }
 
@@ -129,8 +156,25 @@ public class CardToggleView : Border
     UpdateTextShown();
   }
 
+  // In on-only mode a button's on state or title picks which title shows.
+  private void OnButtonPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
+  {
+    if (!IsTextShownOnlyWhenOn) return;
+
+    if (eventArgs.PropertyName == ToggleIconButton.IsOnProperty.PropertyName
+      || eventArgs.PropertyName == ToggleIconButton.TextProperty.PropertyName)
+    {
+      UpdateTextShown();
+    }
+  }
+
   private void BuildRow()
   {
+    foreach (var oldButton in row.Children.OfType<ToggleIconButton>())
+    {
+      oldButton.PropertyChanged -= OnButtonPropertyChanged;
+    }
+
     row.Clear();
     row.ColumnDefinitions.Clear();
     for (var index = 0; index < Buttons.Count; index++)
@@ -141,6 +185,7 @@ public class CardToggleView : Border
       }
 
       AddColumn(Buttons[index]);
+      Buttons[index].PropertyChanged += OnButtonPropertyChanged;
     }
   }
 
