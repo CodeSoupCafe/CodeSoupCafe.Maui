@@ -79,7 +79,7 @@ public class NavigationMenuStrip : ContentView
     set => SetValue(ItemsProperty, value);
   }
 
-  /// <summary>Links after Items, in source order, such as shortcuts that only run a command. They are never selected and never move by pin.</summary>
+  /// <summary>Links after Items, in source order, such as shortcuts. They never move by pin. A selected one is marked like the others.</summary>
   public IEnumerable<NavigationLink>? TrailingItems
   {
     get => (IEnumerable<NavigationLink>?)GetValue(TrailingItemsProperty);
@@ -250,10 +250,10 @@ public class NavigationMenuStrip : ContentView
     ItemTapped?.Invoke(this, link);
   }
 
-  // The selected item is marked and brought into view.
+  // The selected item is marked and brought into view. A trailing link is marked the same way.
   private void ApplySelection()
   {
-    foreach (var link in Items ?? [])
+    foreach (var link in LinksFor(Items, TrailingItems))
     {
       link.IsSelected = ReferenceEquals(link, SelectedItem);
     }

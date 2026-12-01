@@ -104,6 +104,22 @@ public class NavigationMenuOrderTests
   }
 
   [Fact]
+  public void Strip_MarksASelectedTrailingLink_AndClearsItOnTheNextSelection()
+  {
+    var voice = Page("Voice");
+    var models = Page("Models");
+    var strip = new NavigationMenuStrip { Items = [voice], TrailingItems = [models] };
+
+    strip.SelectedItem = models;
+    models.IsSelected.Should().BeTrue();
+    voice.IsSelected.Should().BeFalse();
+
+    strip.SelectedItem = voice;
+    models.IsSelected.Should().BeFalse();
+    voice.IsSelected.Should().BeTrue();
+  }
+
+  [Fact]
   public void WithParameter_KeepsThePin()
   {
     var about = Page("About", isPinned: true, pinOrder: 3);
