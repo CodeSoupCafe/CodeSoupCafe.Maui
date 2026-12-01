@@ -34,8 +34,8 @@ public class CardToggleView : Border
     false,
     propertyChanged: (bindable, _, _) => ((CardToggleView)bindable).UpdateTextShown());
 
-  public static readonly BindableProperty IsTextShownOnlyWhenOnProperty = BindableProperty.Create(
-    nameof(IsTextShownOnlyWhenOn),
+  public static readonly BindableProperty IsOnTextShownWhenCondensedProperty = BindableProperty.Create(
+    nameof(IsOnTextShownWhenCondensed),
     typeof(bool),
     typeof(CardToggleView),
     false,
@@ -75,31 +75,19 @@ public class CardToggleView : Border
     set => SetValue(IsTextAlwaysShownProperty, value);
   }
 
-  /// <summary>Shows the title of the on button only; the other buttons show icons only. The room view is then not used. IsTextAlwaysShown wins over it.</summary>
-  public bool IsTextShownOnlyWhenOn
+  /// <summary>While the room is too narrow for all titles, the on button keeps its title and the others show icons only.</summary>
+  public bool IsOnTextShownWhenCondensed
   {
-    get => (bool)GetValue(IsTextShownOnlyWhenOnProperty);
-    set => SetValue(IsTextShownOnlyWhenOnProperty, value);
+    get => (bool)GetValue(IsOnTextShownWhenCondensedProperty);
+    set => SetValue(IsOnTextShownWhenCondensedProperty, value);
   }
 
-  /// <summary>Shows the titles while the room view has width for them, and icons only when it has not.</summary>
+  /// <summary>Shows the titles while the room view has width for them, and the condensed row when it has not.</summary>
   public void UpdateTextShown()
   {
     if (IsTextAlwaysShown)
     {
       SetTextShown(Buttons.Any(button => button.HasText));
-      return;
-    }
-
-    if (IsTextShownOnlyWhenOn)
-    {
-      foreach (var button in Buttons)
-      {
-        button.IsTextShown = button.IsOn && button.HasText;
-      }
-
-      // Not all titles show, so the room mode starts from its stricter test if the mode turns off.
-      isTextShown = false;
       return;
     }
 
@@ -109,14 +97,19 @@ public class CardToggleView : Border
       return;
     }
 
-    if (room.Width < 0) return;
+    // Before the first measure the row starts condensed, so a selected title shows at once.
+    if (room.Width < 0)
+    {
+      if (!isTextShown) SetTextShown(false);
+      return;
+    }
 
     var minimum = room is Layout { Count: 0 } ? 0 : RoomMinimumWidth;
 
     // While shown, the room already gave up the title width; zero room means the row overflows.
     var show = isTextShown
       ? room.Width > minimum
-      : room.Width > minimum + Buttons.Sum(button => button.MeasureTextWidth()) + ShowTextMargin;
+      : room.Width > minimum + Buttons.Where(button => !button.IsTextShown).Sum(button => button.MeasureTextWidth()) + ShowTextMargin;
     SetTextShown(show && Buttons.Any(button => button.HasText));
   }
 
@@ -125,7 +118,7 @@ public class CardToggleView : Border
     isTextShown = show;
     foreach (var button in Buttons)
     {
-      button.IsTextShown = show;
+      button.IsTextShown = show || (IsOnTextShownWhenCondensed && button.IsOn && button.HasText);
     }
   }
 
@@ -156,10 +149,10 @@ public class CardToggleView : Border
     UpdateTextShown();
   }
 
-  // In on-only mode a button's on state or title picks which title shows.
+  // In a condensed row a button's on state or title picks which title shows.
   private void OnButtonPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
   {
-    if (!IsTextShownOnlyWhenOn) return;
+    if (!IsOnTextShownWhenCondensed) return;
 
     if (eventArgs.PropertyName == ToggleIconButton.IsOnProperty.PropertyName
       || eventArgs.PropertyName == ToggleIconButton.TextProperty.PropertyName)
