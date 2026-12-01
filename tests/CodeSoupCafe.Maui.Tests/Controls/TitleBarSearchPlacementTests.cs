@@ -206,6 +206,18 @@ public class TitleBarSearchPlacementTests
   }
 
   [Fact]
+  public void ReserveSpace_LayerGrowsAfterList_HeaderFollowsNewHeight()
+  {
+    var (_, layer, placement) = CreateStackedLayer();
+    var list = new CollectionView();
+    placement.ReserveSpace(list);
+
+    ((IView)layer).Arrange(new Rect(0, 0, 320, LayerHeight + SearchHeight));
+
+    list.Header.Should().BeOfType<ContentView>().Which.HeightRequest.Should().Be(LayerHeight + SearchHeight);
+  }
+
+  [Fact]
   public void ReserveSpace_ListWithHeader_Throws()
   {
     var (_, _, placement) = CreateStackedLayer();

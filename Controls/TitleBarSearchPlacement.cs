@@ -92,8 +92,21 @@ public sealed class TitleBarSearchPlacement
     // A plain transparent view: an app-wide BoxView style would color a BoxView.
     var spacer = new ContentView { HeightRequest = 0, BackgroundColor = Colors.Transparent };
     list.Header = spacer;
-    spaceUpdates.Add(() => spacer.HeightRequest = LayerSpace);
+    spaceUpdates.Add(() =>
+    {
+      if (spacer.HeightRequest == LayerSpace) return;
+      spacer.HeightRequest = LayerSpace;
+      RemeasureHeader(list);
+    });
     UpdateSpace();
+  }
+
+  // iOS keeps a list header's first size until it scrolls back into view (dotnet/maui #30924), so a new height lays the list out again.
+  private static void RemeasureHeader(StructuredItemsView list)
+  {
+#if IOS || MACCATALYST
+    if (list.Handler?.PlatformView is UIKit.UICollectionView collectionView) collectionView.CollectionViewLayout.InvalidateLayout();
+#endif
   }
 
   /// <summary>Gives a ScrollView top padding as tall as the layer, so its content starts below the layer.</summary>
