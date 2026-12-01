@@ -154,7 +154,7 @@ var card = new CardToggleView { IsTextAlwaysShown = true };
 card.Buttons.Add(new ToggleIconButton { Source = CscIcons.Pin, Text = "Pin" });
 ```
 
-**InfoButton** is an info icon that shows its `Text` as help. **InfoNotch** is a colored corner triangle with an InfoButton in it. Put it in a row Grid. It sits in the row's top-right corner, or in the card's corner when the row is flush with the card (`InfoNotch.CornerMarginFor(row)`).
+**InfoButton** is an info icon that shows its `Text` as help. **InfoNotch** is a colored corner triangle with an InfoButton in it. Put it in a row Grid. It sits in the row's top-right corner, or in the card's corner when the row is flush with the card. Its button is a 48x48 tap box (`InfoNotch.TapSide`) over the small icon. A phone sends no touch to the part of a view outside its parent, so when the notch loads it stretches its row, and each layout above it up to the card `Border`, into the parent's padding on the flush edges (`InfoNotch.StretchRowToCorner(row)`). The content stays in place, and the row then owns the corner. Give the row a right padding of `TapSide` minus the card's right padding, so the box never covers the row's controls.
 
 ## Lists
 

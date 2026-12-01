@@ -105,12 +105,11 @@ public sealed class IconsAndButtonsPage : ShowcasePage
 
   private static View InfoDemo()
   {
-    var row = new Grid { Padding = 12, ColumnDefinitions = [new ColumnDefinition(GridLength.Star)] };
+    var row = new Grid { Padding = new Thickness(12, 12, InfoNotch.TapSide, 12), ColumnDefinitions = [new ColumnDefinition(GridLength.Star)] };
     row.Add(new Label { Text = SampleStrings.InfoNotchRowText, VerticalOptions = LayoutOptions.Center });
     var notch = new InfoNotch { Text = SampleStrings.InfoNotchText };
     row.Add(notch);
     var card = new Border { Content = row, StrokeThickness = 1, Stroke = Colors.Gray };
-    notch.Margin = InfoNotch.CornerMarginFor(row);
     var stack = new VerticalStackLayout { Spacing = 12 };
     stack.Add(Wrap(new Label { Text = SampleStrings.InfoButtonRowText, VerticalOptions = LayoutOptions.Center }, new InfoButton { Text = SampleStrings.InfoButtonText }));
     stack.Add(card);

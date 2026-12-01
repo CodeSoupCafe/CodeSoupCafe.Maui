@@ -2,13 +2,20 @@ namespace CodeSoupCafe.Maui.Controls;
 
 using Microsoft.Maui.Controls.Shapes;
 
-/// <summary>A colored corner triangle with an InfoButton inside it. Put it in a row Grid; it sits in the row's top-right corner, or the card's corner when the row is flush with it.</summary>
+/// <summary>A colored corner triangle with an InfoButton in it. Put it in a row Grid; it sits in the row's top-right corner, or the card's corner when the row is flush with it.</summary>
 public class InfoNotch : ContentView
 {
   public const string StyleKey = "CscInfoNotchStyle";
   public const string IconStyleKey = "CscInfoNotchIconStyle";
   public const double Side = 32;
-  public const double ButtonSide = 24;
+  public const double IconSide = 13;
+  public const double IconInset = 4;
+
+  // The button's tap box. Its sides are the minimum touch target.
+  public const double TapSide = InfoButton.MinimumTapSize;
+
+  // The negative bottom margin that keeps the tap box from making the row taller than the triangle does.
+  public const double TapOverhang = TapSide - Side;
 
   public static readonly BindableProperty TextProperty = BindableProperty.Create(
     nameof(Text),
@@ -16,15 +23,22 @@ public class InfoNotch : ContentView
     typeof(InfoNotch),
     propertyChanged: (bindable, _, value) => ((InfoNotch)bindable).button.Text = (string?)value);
 
-  // The tap area covers only the corner, so it stays clear of the row's controls.
+  // How far a layout was stretched into its parent's top and right padding, so a later pass undoes it before it stretches again.
+  private static readonly BindableProperty StretchProperty = BindableProperty.CreateAttached(
+    "Stretch",
+    typeof(Thickness),
+    typeof(InfoNotch),
+    default(Thickness));
+
+  // The icon stays in the triangle's corner; the padding grows the tap box down and left around it.
   private readonly InfoButton button = new()
   {
-    WidthRequest = ButtonSide,
-    HeightRequest = ButtonSide,
+    WidthRequest = TapSide,
+    HeightRequest = TapSide,
     HorizontalOptions = LayoutOptions.End,
     VerticalOptions = LayoutOptions.Start,
-    IconSize = 13,
-    Padding = new Thickness(7, 4, 4, 7),
+    IconSize = IconSide,
+    Padding = new Thickness(TapSide - IconInset - IconSide, IconInset, IconInset, TapSide - IconInset - IconSide),
     MinimumWidthRequest = 0,
     MinimumHeightRequest = 0,
   };
@@ -33,10 +47,18 @@ public class InfoNotch : ContentView
   {
     HorizontalOptions = LayoutOptions.End;
     VerticalOptions = LayoutOptions.Start;
-    WidthRequest = Side;
-    HeightRequest = Side;
+    WidthRequest = TapSide;
+    HeightRequest = TapSide;
     button.SetDynamicResource(StyleProperty, IconStyleKey);
-    var corner = new Polygon { Points = [new Point(0, 0), new Point(Side, 0), new Point(Side, Side)], InputTransparent = true };
+    var corner = new Polygon
+    {
+      Points = [new Point(0, 0), new Point(Side, 0), new Point(Side, Side)],
+      WidthRequest = Side,
+      HeightRequest = Side,
+      HorizontalOptions = LayoutOptions.End,
+      VerticalOptions = LayoutOptions.Start,
+      InputTransparent = true,
+    };
     corner.SetDynamicResource(StyleProperty, StyleKey);
     Content = new Grid { Children = { corner, button } };
     Loaded += (_, _) => PlaceInCorner(Parent as Grid);
@@ -48,26 +70,24 @@ public class InfoNotch : ContentView
     set => SetValue(TextProperty, value);
   }
 
-  /// <summary>The margin that moves the notch from inside the row's padding to the corner. It also cancels the padding of each layout up to the nearest Border, on each edge where the row is flush with it.</summary>
-  public static Thickness CornerMarginFor(Grid? row)
+  /// <summary>Stretches the row, and each layout above it up to the nearest Border, into its parent's padding on each edge where it is flush. The content stays in place. The row then owns the card's corner, so the whole tap box gets touches; a phone sends no touch to the part of a view outside its parent.</summary>
+  public static void StretchRowToCorner(Grid? row)
   {
     if (row is null)
     {
-      return default;
+      return;
     }
 
-    var top = row.Padding.Top;
-    var right = row.Padding.Right;
-    var extraTop = 0d;
-    var extraRight = 0d;
-    var atTop = true;
-    var atRight = true;
-    View child = row;
-    for (var parent = row.Parent; parent is not null; child = (View)parent, parent = parent.Parent)
+    var levels = new List<(Layout Child, bool AtTop, bool AtRight)>();
+    var reachedCard = false;
+    Layout child = row;
+    for (var parent = row.Parent; parent is not null; parent = parent.Parent)
     {
-      if (parent is Border border)
+      if (parent is Border)
       {
-        return new Thickness(0, -(top + (atTop ? extraTop + border.Padding.Top : 0)), -(right + (atRight ? extraRight + border.Padding.Right : 0)), 0);
+        levels.Add((child, true, true));
+        reachedCard = true;
+        break;
       }
 
       if (parent is not Layout layout || !TryEdges(layout, child, out var isTop, out var isRight))
@@ -75,14 +95,54 @@ public class InfoNotch : ContentView
         break;
       }
 
-      atTop &= isTop;
-      atRight &= isRight;
-      extraTop += child.Margin.Top + layout.Padding.Top;
-      extraRight += child.Margin.Right + layout.Padding.Right;
+      levels.Add((child, isTop, isRight));
+      child = layout;
     }
 
-    // No card around the row: only the row's own padding is cancelled.
-    return new Thickness(0, -top, -right, 0);
+    // Without a card there is no corner to reach, so the row keeps its own padding.
+    if (!reachedCard)
+    {
+      levels.Clear();
+    }
+
+    foreach (var level in levels)
+    {
+      Unstretch(level.Child);
+    }
+
+    // Outermost first, so each layout's padding is final before its child reaches into it.
+    for (var index = levels.Count - 1; index >= 0; index--)
+    {
+      Stretch(levels[index]);
+    }
+  }
+
+  /// <summary>The margin that moves the notch from inside the row's padding to the row's corner. Call StretchRowToCorner first, so the row's corner is the card's corner.</summary>
+  public static Thickness CornerMarginFor(Grid? row) =>
+    row is null ? default : new Thickness(0, -row.Padding.Top, -row.Padding.Right, -TapOverhang);
+
+  private static void Stretch((Layout Child, bool AtTop, bool AtRight) level)
+  {
+    var child = level.Child;
+    var parentPadding = child.Parent switch
+    {
+      Border border => border.Padding,
+      Layout layout => layout.Padding,
+      _ => default,
+    };
+    var top = level.AtTop ? parentPadding.Top + child.Margin.Top : 0;
+    var right = level.AtRight ? parentPadding.Right + child.Margin.Right : 0;
+    child.Margin = new Thickness(child.Margin.Left, child.Margin.Top - top, child.Margin.Right - right, child.Margin.Bottom);
+    child.Padding = new Thickness(child.Padding.Left, child.Padding.Top + top, child.Padding.Right + right, child.Padding.Bottom);
+    child.SetValue(StretchProperty, new Thickness(0, top, right, 0));
+  }
+
+  private static void Unstretch(Layout child)
+  {
+    var applied = (Thickness)child.GetValue(StretchProperty);
+    child.Margin = new Thickness(child.Margin.Left, child.Margin.Top + applied.Top, child.Margin.Right + applied.Right, child.Margin.Bottom);
+    child.Padding = new Thickness(child.Padding.Left, child.Padding.Top - applied.Top, child.Padding.Right - applied.Right, child.Padding.Bottom);
+    child.SetValue(StretchProperty, default(Thickness));
   }
 
   // Which edges of the layout the child touches. False for a layout whose placement is not known here.
@@ -108,23 +168,8 @@ public class InfoNotch : ContentView
 
   private void PlaceInCorner(Grid? row)
   {
+    StretchRowToCorner(row);
     Margin = CornerMarginFor(row);
-    LetCardDrawOverflow(row);
-  }
-
-  // Android clips a card's content to the content bounds, which would cut the notch out of the padding. iOS does not clip.
-  private static void LetCardDrawOverflow(Grid? row)
-  {
-#if ANDROID
-    for (var parent = row?.Parent; parent is not null; parent = parent.Parent)
-    {
-      if (parent is Border border)
-      {
-        (border.Handler?.PlatformView as Android.Views.ViewGroup)?.SetClipChildren(false);
-        return;
-      }
-    }
-#endif
   }
 
   // The notch spans every column of its row.
