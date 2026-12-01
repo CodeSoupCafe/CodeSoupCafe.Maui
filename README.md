@@ -108,10 +108,8 @@ The library also builds for plain `net10.0`, so the tests run with no device.
 
 Version 3.0.0 and later use the [Attribution Assurance License](LICENSE) (SPDX `AAL`). Version 2.x and earlier stay under the MIT license.
 
-The AAL requires visible credit. Each time an app that uses this library starts, it must show this information in a prominent place, such as a splash screen or a banner:
+The AAL requires visible credit to the original developer. Each time an app that uses this library starts, it must show this credit in a prominent place, such as a splash screen, an About banner, or a startup banner:
 
-- Name: CodeSoupCafe, LLC
-- Professional identification: Developer of CodeSoupCafe.Maui controls
-- URL: <https://github.com/codesoupcafe/CodeSoupCafe.Maui>
+> Uses CodeSoupCafe.Maui controls by CodeSoupCafe, LLC — https://github.com/codesoupcafe/CodeSoupCafe.Maui
 
 Apps must also include the [LICENSE](LICENSE) text in their documentation.
