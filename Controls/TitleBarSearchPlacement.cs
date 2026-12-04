@@ -84,30 +84,23 @@ public sealed class TitleBarSearchPlacement
     UpdateSpace();
   }
 
-  /// <summary>Gives a list a blank header as tall as the layer, so its first row starts below the layer. The list must have no header of its own.</summary>
+  /// <summary>Keeps the top of a list clear as tall as the layer, so its first row starts below the layer. The list must have no header of its own.</summary>
   public void ReserveSpace(StructuredItemsView list)
   {
     if (list.Header is not null) throw new InvalidOperationException("The list already has a header; the search layer needs it for its space.");
 
+#if IOS || MACCATALYST
+    // iOS keeps a list header's first height until it scrolls out of view and back (dotnet/maui #30924), so a header
+    // spacer left the first row under the layer once the layer grew. On iOS the list, with its RefreshView, sits below
+    // the layer instead and moves up with it, which is plain layout.
+    MoveWithLayer(list.Parent as RefreshView ?? (View)list);
+#else
     // A plain transparent view: an app-wide BoxView style would color a BoxView.
     var spacer = new ContentView { HeightRequest = 0, BackgroundColor = Colors.Transparent };
     list.Header = spacer;
-    spaceUpdates.Add(() =>
-    {
-      if (spacer.HeightRequest == LayerSpace) return;
-#if IOS || MACCATALYST
-      // iOS shifts the scroll to keep the first row in place when the header above it grows, which hides the header under the layer.
-      if (list.Handler?.PlatformView is UIKit.UICollectionView collectionView && collectionView.ContentOffset.Y <= 0)
-      {
-        spacer.HeightRequest = LayerSpace;
-        collectionView.LayoutIfNeeded();
-        collectionView.ContentOffset = CoreGraphics.CGPoint.Empty;
-        return;
-      }
-#endif
-      spacer.HeightRequest = LayerSpace;
-    });
+    spaceUpdates.Add(() => spacer.HeightRequest = LayerSpace);
     UpdateSpace();
+#endif
   }
 
   /// <summary>Gives a ScrollView top padding as tall as the layer, so its content starts below the layer.</summary>
