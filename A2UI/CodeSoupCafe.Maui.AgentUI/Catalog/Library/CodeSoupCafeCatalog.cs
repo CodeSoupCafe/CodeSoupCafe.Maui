@@ -32,7 +32,7 @@ public static class CodeSoupCafeCatalog
 {
   public const string CatalogId = "codesoupcafe.maui/1.0";
 
-  /// <summary>Registers Text on MarkdownLabel, Icon on SvgIcon, Tabs on CardToggleView, and a themed Card in the basic catalog, then VectorCanvas, ToggleTabs, Calendar, Chip, Stepper, ProgressBar, Loading, Table, and the zoom functions in codesoupcafe.maui/1.0. Call it after AddBasicCatalog.</summary>
+  /// <summary>Registers Text on MarkdownLabel, Icon on SvgIcon, Tabs on CardToggleView, and a themed Card in the basic catalog, then VectorCanvas, ToggleTabs, Calendar, Chip, Stepper, ProgressBar, Loading, Table, CardStrip, and the zoom functions in codesoupcafe.maui/1.0. Call it after AddBasicCatalog.</summary>
   public static IComponentAdapterRegistry UseCodeSoupCafeCatalog(this IComponentAdapterRegistry registry, FunctionRegistry functions, CodeSoupCafeCatalogOptions? options = null)
   {
     ArgumentNullException.ThrowIfNull(registry);
@@ -51,7 +51,8 @@ public static class CodeSoupCafeCatalog
       .Register(CatalogId, new StepperAdapter())
       .Register(CatalogId, new ProgressBarAdapter())
       .Register(CatalogId, new LoadingAdapter())
-      .Register(CatalogId, new TableAdapter());
+      .Register(CatalogId, new TableAdapter())
+      .Register(CatalogId, new CardStripAdapter());
     // A zoom changes only the view, so it is a viewing function.
     functions
       .Register(CatalogId, new ZoomToFitFunction(canvases), isViewing: true)
@@ -72,6 +73,7 @@ public static class LibraryComponent
   public const string ProgressBar = "ProgressBar";
   public const string Loading = "Loading";
   public const string Table = "Table";
+  public const string CardStrip = "CardStrip";
 }
 
 public static class LibraryProperty
@@ -113,6 +115,8 @@ public static class LibraryProperty
   public const string Description = "description";
   public const string Theme = "theme";
   public const string Rows = "rows";
+  public const string Items = "items";
+  public const string Caption = "caption";
 }
 
 public static class LibraryTheme
@@ -122,4 +126,7 @@ public static class LibraryTheme
 
   /// <summary>A month grid and its event list need room, so the calendar gets a height.</summary>
   public const double CalendarHeight = 480;
+
+  /// <summary>A card in a sideways row needs a fixed width, so a long title wraps and cuts off inside it.</summary>
+  public const double CardStripCardWidth = 220;
 }

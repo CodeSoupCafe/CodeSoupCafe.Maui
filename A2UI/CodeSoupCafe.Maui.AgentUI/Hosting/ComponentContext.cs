@@ -16,6 +16,25 @@ public sealed record ComponentChild(View View, ComponentNode? Node)
   public double? Weight => Node?[WeightProperty] is JsonValue value && value.TryGetValue<double>(out var weight) ? weight : null;
 }
 
+/// <summary>One entry of a data array that a component draws itself, such as one card of a CardStrip. Relative paths read that entry.</summary>
+public sealed class ComponentItem
+{
+  private readonly ComponentContext owner;
+  private readonly BindingScope scope;
+
+  internal ComponentItem(ComponentContext owner, BindingScope scope)
+  {
+    this.owner = owner;
+    this.scope = scope;
+  }
+
+  /// <summary>The property's dynamic string, resolved for this entry.</summary>
+  public string? String(string propertyName) => owner.ResolveString(owner.Node[propertyName], scope);
+
+  /// <summary>Runs the property's action for this entry, through the same gate and read-only rule as ComponentContext.RunAction.</summary>
+  public void RunAction(string propertyName) => owner.RunAction(propertyName, scope, gestureContext: null);
+}
+
 /// <summary>What an adapter sees for one rendered component. It lives as long as the view, so event handlers read the latest node.</summary>
 public sealed class ComponentContext
 {
@@ -94,6 +113,21 @@ public sealed class ComponentContext
     return resolved.Select(child => renderer.RenderChild(this, child)).ToArray();
   }
 
+  /// <summary>One item for each entry of the data array that the property binds, so a relative path in another property reads that entry. None when the property binds no array.</summary>
+  public IReadOnlyList<ComponentItem> Items(string propertyName)
+  {
+    if (BoundPath(propertyName) is not { } path || Resolve(Node[propertyName]) is not JsonArray entries)
+    {
+      return [];
+    }
+
+    var arrayPath = Scope.Resolve(path);
+    return Enumerable.Range(0, entries.Count).Select(index => new ComponentItem(this, Scope.ForItem(arrayPath, index))).ToArray();
+  }
+
+  internal string? ResolveString(JsonNode? value, BindingScope scope) =>
+    Guard(() => renderer.Resolver.ResolveString(value, new ResolutionContext(Surface, scope, ReadPaths: readPaths)), null);
+
   /// <summary>Writes user input to the data path that the property binds. A literal property has no path, so the input stays in the view. A read-only surface keeps its value, and the component draws that value again.</summary>
   public void Write(string propertyName, JsonNode? value) => Write(propertyName, value, isViewState: false);
 
@@ -138,7 +172,9 @@ public sealed class ComponentContext
   public bool IsViewingAction(string propertyName) => Node[propertyName] is JsonObject action && renderer.Actions.IsViewing(Surface, action);
 
   /// <summary>Runs the action as RunAction does. An event action also carries the gesture's values in its context; a key the agent set keeps the agent's value.</summary>
-  public void RunAction(string propertyName, IReadOnlyDictionary<string, JsonNode?>? gestureContext)
+  public void RunAction(string propertyName, IReadOnlyDictionary<string, JsonNode?>? gestureContext) => RunAction(propertyName, Scope, gestureContext);
+
+  internal void RunAction(string propertyName, BindingScope scope, IReadOnlyDictionary<string, JsonNode?>? gestureContext)
   {
     if (IsApplyingModel || Node[propertyName] is not JsonObject action)
     {
@@ -152,7 +188,7 @@ public sealed class ComponentContext
       return;
     }
 
-    if (Guard(() => renderer.Actions.Prepare(Surface, Node.Id, action, Scope), null) is not { } prepared)
+    if (Guard(() => renderer.Actions.Prepare(Surface, Node.Id, action, scope), null) is not { } prepared)
     {
       return;
     }

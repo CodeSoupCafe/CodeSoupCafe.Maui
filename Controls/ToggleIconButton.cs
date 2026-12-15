@@ -35,6 +35,16 @@ public class ToggleIconButton : SvgButton
     false,
     propertyChanged: (bindable, _, _) => ((ToggleIconButton)bindable).ApplyTextShown());
 
+  public static readonly BindableProperty BadgeCountProperty = BindableProperty.Create(
+    nameof(BadgeCount),
+    typeof(int),
+    typeof(ToggleIconButton),
+    0,
+    propertyChanged: (bindable, _, value) => ((ToggleIconButton)bindable).badge.Count = (int)value);
+
+  // The badge lies in the top right corner of the button and inside its bounds, so no parent cuts it.
+  private readonly CountBadge badge = new();
+  private readonly HorizontalStackLayout textRow;
   private readonly Label label;
   private double lastLabelWidth;
 
@@ -54,7 +64,7 @@ public class ToggleIconButton : SvgButton
 
     // The icon leaves the base content first, so the row becomes its only parent.
     Content = null;
-    Content = new HorizontalStackLayout
+    textRow = new HorizontalStackLayout
     {
       Spacing = TextSpacing,
       HorizontalOptions = LayoutOptions.Center,
@@ -62,6 +72,9 @@ public class ToggleIconButton : SvgButton
       InputTransparent = true,
       Children = { Icon, label },
     };
+
+    // The content fills the button, so the badge corner is the button corner.
+    Content = new Grid { InputTransparent = true, Children = { textRow, badge } };
     ApplyStyle();
   }
 
@@ -93,7 +106,19 @@ public class ToggleIconButton : SvgButton
     set => SetValue(IsTextShownProperty, value);
   }
 
+  /// <summary>A count shown on the top right corner of the button, such as the number of new things behind the tab. Zero shows no badge.</summary>
+  public int BadgeCount
+  {
+    get => (int)GetValue(BadgeCountProperty);
+    set => SetValue(BadgeCountProperty, value);
+  }
+
   internal bool HasText => !string.IsNullOrEmpty(Text);
+
+  internal CountBadge Badge => badge;
+
+  /// <summary>The room around the icon and the title. It is on the row, not on the button, so the badge reaches the corner.</summary>
+  internal Thickness TextRowMargin => textRow.Margin;
 
   /// <summary>Command runs on a tap while off; OffCommand runs on a tap while on.</summary>
   protected override ICommand? CommandForTap => IsOn ? OffCommand : Command;
@@ -132,6 +157,6 @@ public class ToggleIconButton : SvgButton
   {
     var shown = IsTextShown && HasText;
     label.IsVisible = shown;
-    Padding = shown ? TextPadding : new Thickness(0);
+    textRow.Margin = shown ? TextPadding : new Thickness(0);
   }
 }

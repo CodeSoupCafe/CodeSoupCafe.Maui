@@ -14,31 +14,50 @@ public class TitleBarSearchPlacementTests
   private const int EnoughFrames = 100;
 
   [Fact]
-  public void Place_WideWithTitleBarSlot_MovesSearchToTitleBar()
+  public void Place_Wide_ShowsTitleBarSearchAndHidesPageRow()
   {
-    var searchBar = new SearchBar();
-    var titleBarSlot = new Grid();
-    var pageRowSlot = new Grid { searchBar };
-    var placement = new TitleBarSearchPlacement(searchBar, titleBarSlot, pageRowSlot, TitleBarMinWidth);
+    var titleBarSearch = new SearchBar { IsVisible = false };
+    var pageRowSearch = new SearchBar();
+    var pageRowSlot = new Grid { pageRowSearch };
+    var placement = new TitleBarSearchPlacement(titleBarSearch, pageRowSearch, pageRowSlot, TitleBarMinWidth);
 
     placement.Place(TitleBarMinWidth);
 
-    searchBar.Parent.Should().BeSameAs(titleBarSlot);
+    titleBarSearch.IsVisible.Should().BeTrue();
     pageRowSlot.IsVisible.Should().BeFalse();
   }
 
   [Fact]
-  public void Place_NarrowWithTitleBarSlot_KeepsSearchInPageRow()
+  public void Place_Narrow_ShowsPageRowAndHidesTitleBarSearch()
   {
-    var searchBar = new SearchBar();
-    var titleBarSlot = new Grid { searchBar };
-    var pageRowSlot = new Grid { IsVisible = false };
-    var placement = new TitleBarSearchPlacement(searchBar, titleBarSlot, pageRowSlot, TitleBarMinWidth);
+    var titleBarSearch = new SearchBar();
+    var pageRowSearch = new SearchBar();
+    var pageRowSlot = new Grid { pageRowSearch };
+    pageRowSlot.IsVisible = false;
+    var placement = new TitleBarSearchPlacement(titleBarSearch, pageRowSearch, pageRowSlot, TitleBarMinWidth);
 
     placement.Place(TitleBarMinWidth - 1);
 
-    searchBar.Parent.Should().BeSameAs(pageRowSlot);
+    titleBarSearch.IsVisible.Should().BeFalse();
     pageRowSlot.IsVisible.Should().BeTrue();
+  }
+
+  [Fact]
+  public void Place_WidthCrossesBreakpointBothWays_NeitherSearchBoxChangesParent()
+  {
+    var titleBarSearch = new SearchBar();
+    var titleBarSlot = new Grid { titleBarSearch };
+    var pageRowSearch = new SearchBar();
+    var pageRowSlot = new Grid { pageRowSearch };
+    pageRowSlot.IsVisible = false;
+    var placement = new TitleBarSearchPlacement(titleBarSearch, pageRowSearch, pageRowSlot, TitleBarMinWidth);
+
+    placement.Place(TitleBarMinWidth - 1);
+    placement.Place(TitleBarMinWidth);
+    placement.Place(TitleBarMinWidth - 1);
+
+    titleBarSearch.Parent.Should().BeSameAs(titleBarSlot);
+    pageRowSearch.Parent.Should().BeSameAs(pageRowSlot);
   }
 
   [Fact]

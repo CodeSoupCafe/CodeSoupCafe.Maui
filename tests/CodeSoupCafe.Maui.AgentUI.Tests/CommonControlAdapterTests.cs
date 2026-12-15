@@ -712,13 +712,123 @@ public class CommonControlAdapterTests
     return commits;
   }
 
+  private const string Places = """[{"name": "Harbor Bistro", "area": "Pier 4", "link": "https://harbor.example"}, {"name": "Noodle Bar", "area": "Old Town", "link": "https://noodle.example"}]""";
+
+  private static string CardStrip(string action = "") =>
+    $$$$"""[{"id": "root", "component": "CardStrip", {{{{LibraryCatalog}}}}, "items": {"@path": "/places"}, "title": {"@path": "name"}, "caption": {"@path": "area"}{{{{action}}}}}]""";
+
+  [Fact]
+  public async Task CardStrip_ShowsOneCardForEachEntry_WithItsOwnTitleAndCaption()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Model("/places", Places));
+    await host.ApplyAsync(Components(CardStrip()));
+    using var renderer = host.Render();
+
+    var strip = (CardStripAdapter.CardStripView)renderer.RootView!;
+
+    strip.Orientation.Should().Be(ScrollOrientation.Horizontal);
+    strip.ShownCards.Should().Equal(new CardStripAdapter.CardStripCard("Harbor Bistro", "Pier 4"), new CardStripAdapter.CardStripCard("Noodle Bar", "Old Town"));
+    var cards = ((HorizontalStackLayout)strip.Content).Children.Cast<Border>().ToArray();
+    cards.Should().HaveCount(2).And.OnlyContain(card => card.WidthRequest == LibraryTheme.CardStripCardWidth);
+    SemanticProperties.GetDescription(cards[0]).Should().Be("Harbor Bistro");
+    SemanticProperties.GetHint(cards[0]).Should().Be("Pier 4");
+  }
+
+  [Fact]
+  public async Task CardStripTap_RunsTheActionForTheTappedEntry()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Model("/places", Places));
+    await host.ApplyAsync(Components(CardStrip(""", "action": {"event": {"name": "placeTapped", "context": {"link": {"@path": "link"}}}}""")));
+    using var renderer = host.Render();
+    var strip = (CardStripAdapter.CardStripView)renderer.RootView!;
+
+    strip.Tap(1);
+    await host.WaitForSentAsync();
+
+    var action = host.Sent.Should().ContainSingle().Which.Action!;
+    action.Name.Should().Be("placeTapped");
+    action.Context["link"]!.GetValue<string>().Should().Be("https://noodle.example");
+  }
+
+  [Fact]
+  public async Task CardStrip_NewEntry_AddsItsCard()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Model("/places", Places));
+    await host.ApplyAsync(Components(CardStrip()));
+    using var renderer = host.Render();
+    var strip = (CardStripAdapter.CardStripView)renderer.RootView!;
+
+    await host.ApplyAsync(Model("/places/2", """{"name": "Tea House", "area": "Hill", "link": "https://tea.example"}"""));
+
+    strip.ShownCards.Select(card => card.Title).Should().Equal("Harbor Bistro", "Noodle Bar", "Tea House");
+  }
+
+  [Fact]
+  public async Task CardStripTap_OnAReadOnlySurface_RunsAViewingFunctionForTheTappedEntry()
+  {
+    var called = new TaskCompletionSource<JsonObject>(TaskCreationOptions.RunContinuationsAsynchronously);
+    await using var host = Host.Create(functions => functions.Register("app/1.0", new RecordingFunction("showPlace", called), isViewing: true));
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Model("/places", Places));
+    await host.ApplyAsync(Components(CardStrip(""", "action": {"functionCall": {"@call": "showPlace", "catalogId": "app/1.0", "args": {"link": {"@path": "link"}}}}""")));
+    using var renderer = host.Render();
+    var strip = (CardStripAdapter.CardStripView)renderer.RootView!;
+    host.Surface.IsReadOnly = true;
+
+    strip.Tap(1);
+
+    var arguments = await called.Task.WaitAsync(TimeSpan.FromSeconds(5));
+    arguments["link"]!.GetValue<string>().Should().Be("https://noodle.example");
+  }
+
+  /// <summary>An app function that records the arguments of its call.</summary>
+  private sealed class RecordingFunction(string name, TaskCompletionSource<JsonObject> called) : IRendererFunction
+  {
+    public string Name => name;
+
+    public FunctionCallers AllowedCallers => FunctionCallers.Renderer;
+
+    public bool RequiresUserActivation => true;
+
+    public JsonObject Definition => new();
+
+    public JsonNode? Invoke(FunctionInvocation invocation)
+    {
+      called.TrySetResult(invocation.Arguments);
+      return JsonValue.Create(true);
+    }
+  }
+
+  [Fact]
+  public async Task CardStripTap_OnAReadOnlySurface_SendsNoEvent()
+  {
+    await using var host = Host.Create();
+    await host.ApplyAsync(CreateSurface);
+    await host.ApplyAsync(Model("/places", Places));
+    await host.ApplyAsync(Components(CardStrip(""", "action": {"event": {"name": "placeTapped"}}""")));
+    using var renderer = host.Render();
+    var strip = (CardStripAdapter.CardStripView)renderer.RootView!;
+    host.Surface.IsReadOnly = true;
+
+    strip.Tap(0);
+
+    host.Sent.Should().BeEmpty();
+  }
+
   private sealed class Host : IAsyncDisposable
   {
     private readonly SemaphoreSlim sentSignal = new(0);
 
-    private Host()
+    private Host(Action<FunctionRegistry>? configureFunctions)
     {
       var functions = FunctionRegistry.CreateBasic();
+      configureFunctions?.Invoke(functions);
       var registry = new ComponentAdapterRegistry().AddBasicCatalog().UseCodeSoupCafeCatalog(functions);
       Processor = new A2UIProcessor(functions);
       Session = new A2UISession(Processor, registry);
@@ -741,7 +851,7 @@ public class CommonControlAdapterTests
 
     public Surface Surface => Processor.Surfaces.TryGet(SurfaceId, out var surface) ? surface : throw new InvalidOperationException("No surface yet.");
 
-    public static Host Create() => new();
+    public static Host Create(Action<FunctionRegistry>? configureFunctions = null) => new(configureFunctions);
 
     public Task ApplyAsync(string json) => Session.ApplyAsync(AgentToRendererEnvelope.Parse(json));
 

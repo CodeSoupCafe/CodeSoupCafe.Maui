@@ -85,10 +85,42 @@ public class ToggleIconButtonTests
     var button = new ToggleIconButton { Text = "Title" };
 
     button.IsTextShown = true;
-    button.Padding.Should().Be(ToggleIconButton.TextPadding);
+    button.TextRowMargin.Should().Be(ToggleIconButton.TextPadding);
 
     button.IsTextShown = false;
+    button.TextRowMargin.Should().Be(new Thickness(0));
+  }
+
+  [Theory]
+  [InlineData(true)]
+  [InlineData(false)]
+  public void Badge_LiesInTheTopRightCornerOfTheButton_InsideItsBounds(bool isTextShown)
+  {
+    var button = new ToggleIconButton { Text = "Title", IsTextShown = isTextShown, BadgeCount = 2 };
+
+    var content = button.Content.Should().BeOfType<Grid>().Subject;
+    content.Children.Should().Contain(button.Badge);
+    content.Margin.Should().Be(new Thickness(0));
     button.Padding.Should().Be(new Thickness(0));
+    button.Badge.HorizontalOptions.Should().Be(LayoutOptions.End);
+    button.Badge.VerticalOptions.Should().Be(LayoutOptions.Start);
+    button.Badge.Margin.Should().Be(new Thickness(0));
+    button.Badge.TranslationX.Should().Be(0);
+    button.Badge.TranslationY.Should().Be(0);
+  }
+
+  [Fact]
+  public void BadgeCount_ShowsTheBadgeWithTheCount_AndZeroHidesIt()
+  {
+    var button = new ToggleIconButton();
+    button.Badge.IsVisible.Should().BeFalse();
+
+    button.BadgeCount = 3;
+    button.Badge.IsVisible.Should().BeTrue();
+    button.Badge.Count.Should().Be(3);
+
+    button.BadgeCount = 0;
+    button.Badge.IsVisible.Should().BeFalse();
   }
 
   [Fact]

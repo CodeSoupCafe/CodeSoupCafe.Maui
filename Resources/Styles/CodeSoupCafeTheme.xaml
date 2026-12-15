@@ -86,6 +86,23 @@
     <Setter Property="LineBreakMode" Value="NoWrap"/>
   </Style>
 
+  <!-- The count badge on an icon corner, such as the number of new things behind a tab button. -->
+  <Color x:Key="CscCountBadgeLight">#FF3B30</Color>
+  <Color x:Key="CscCountBadgeDark">#FF453A</Color>
+
+  <Style x:Key="CscCountBadgeStyle" TargetType="controls:CountBadge">
+    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CscCountBadgeLight}, Dark={StaticResource CscCountBadgeDark}}"/>
+    <Setter Property="StrokeShape" Value="RoundRectangle 8"/>
+    <Setter Property="StrokeThickness" Value="0"/>
+    <Setter Property="Padding" Value="4,0"/>
+  </Style>
+
+  <Style x:Key="CscCountBadgeTextStyle" TargetType="Label">
+    <Setter Property="TextColor" Value="White"/>
+    <Setter Property="FontSize" Value="10"/>
+    <Setter Property="FontAttributes" Value="Bold"/>
+  </Style>
+
   <!-- The strip chevrons sit on the panel, not on a raised menu, so they take the panel color. -->
   <Color x:Key="CscMenuStripSurfaceLight">#FFFFFF</Color>
   <Color x:Key="CscMenuStripSurfaceDark">#000000</Color>

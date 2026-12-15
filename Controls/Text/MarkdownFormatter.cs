@@ -31,11 +31,23 @@ public static class MarkdownFormatter
   public static bool HasMarkers(string text) => text.IndexOfAny(MarkerCharacters) >= 0;
 
   /// <summary>Spans for the label. The label font size and attributes are the base of every span.</summary>
-  public static FormattedString Format(string markdown, double fontSize, FontAttributes fontAttributes)
+  public static FormattedString Format(string markdown, double fontSize, FontAttributes fontAttributes) =>
+    ToSpans(Parse(markdown, fontSize, fontAttributes));
+
+  /// <summary>The parse half of <see cref="Format"/>: the styled runs as plain data. It makes no span, so any thread may call it.</summary>
+  public static ParsedText Parse(string markdown, double fontSize, FontAttributes fontAttributes)
   {
     var baseFontSize = fontSize > 0 ? fontSize : DefaultFontSize;
+    return new ParsedText(Write(markdown, baseFontSize, fontAttributes), baseFontSize);
+  }
+
+  /// <summary>The span half of <see cref="Format"/>. Spans are UI objects, so the UI thread calls it.</summary>
+  public static FormattedString ToSpans(ParsedText parsed)
+  {
+    ArgumentNullException.ThrowIfNull(parsed);
+    var baseFontSize = parsed.BaseFontSize;
     var formatted = new FormattedString();
-    foreach (var run in Write(markdown, baseFontSize, fontAttributes))
+    foreach (var run in parsed.Runs)
     {
       var span = new Span { Text = run.Text.ToString(), FontSize = run.Style?.FontSize ?? baseFontSize, FontAttributes = run.Style?.Attributes ?? FontAttributes.None, TextColor = run.TextColor };
       if (run.Style is { IsCode: true })
@@ -124,10 +136,24 @@ public static class MarkdownFormatter
     public LinePrefix Continued() => this with { First = Next };
   }
 
-  private readonly record struct InlineStyle(FontAttributes Attributes, double FontSize, bool IsCode);
+  /// <summary>The result of <see cref="Parse"/>: the runs of one text, ready for <see cref="ToSpans"/>. It does not change, so threads may share it.</summary>
+  public sealed class ParsedText
+  {
+    internal ParsedText(IReadOnlyList<TextRun> runs, double baseFontSize)
+    {
+      Runs = runs;
+      BaseFontSize = baseFontSize;
+    }
+
+    internal IReadOnlyList<TextRun> Runs { get; }
+
+    internal double BaseFontSize { get; }
+  }
+
+  internal readonly record struct InlineStyle(FontAttributes Attributes, double FontSize, bool IsCode);
 
   /// <summary>One span to be: neighbor text of one style. A run with no style is a rule, drawn in its own color.</summary>
-  private sealed class TextRun(string text, InlineStyle? style, Color? textColor = null)
+  internal sealed class TextRun(string text, InlineStyle? style, Color? textColor = null)
   {
     public StringBuilder Text { get; } = new(text);
 

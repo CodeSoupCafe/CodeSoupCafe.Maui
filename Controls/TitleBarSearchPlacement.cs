@@ -25,8 +25,8 @@ public sealed class TitleBarSearchPlacement
   private const double SpinnerTravel = 64;
 #endif
 
-  private readonly View searchBar;
-  private readonly Layout? titleBarSlot;
+  private readonly View? titleBarSearch;
+  private readonly View pageRowSearch;
   private readonly Layout pageRowSlot;
   private readonly View layer;
   private readonly double titleBarMinWidth;
@@ -37,30 +37,35 @@ public sealed class TitleBarSearchPlacement
   private double hiddenDistance;
   private double targetHiddenDistance;
   private bool isFrameLoopRunning;
+  private bool isInTitleBar;
   private double scrollTravel;
   private ScrollView? lastScrollView;
   private double lastScrollY;
 
-  /// <param name="searchBar">The search box, or a row that holds it with other controls such as sort headers.</param>
-  /// <param name="titleBarMinWidth">The page width from which the search box sits in the title bar.</param>
+  /// <summary>A page with a search box in the title bar and a second one in the page row slot. Only one shows; neither moves, because a move across the Shell title view changes the handler and crashes a live SearchBar.</summary>
+  /// <param name="titleBarSearch">The search box in the title bar.</param>
+  /// <param name="pageRowSearch">The search box in the page row slot, or a row that holds it with other controls such as sort headers.</param>
+  /// <param name="titleBarMinWidth">The page width from which the title bar search box shows.</param>
   /// <param name="layer">The view that floats over the content: the page row slot, or a stack with the slot first and rows that stay visible under it.</param>
-  public TitleBarSearchPlacement(View searchBar, Layout titleBarSlot, Layout pageRowSlot, double titleBarMinWidth, View? layer = null)
+  public TitleBarSearchPlacement(View titleBarSearch, View pageRowSearch, Layout pageRowSlot, double titleBarMinWidth, View? layer = null)
   {
-    this.searchBar = searchBar;
-    this.titleBarSlot = titleBarSlot;
+    this.titleBarSearch = titleBarSearch;
+    this.pageRowSearch = pageRowSearch;
     this.pageRowSlot = pageRowSlot;
     this.titleBarMinWidth = titleBarMinWidth;
     this.layer = layer ?? pageRowSlot;
+    isInTitleBar = !pageRowSlot.IsVisible;
     WatchLayerSize();
   }
 
-  /// <summary>A page with no title bar slot: the search box stays in the page layer at every width.</summary>
+  /// <summary>A page with no title bar search box: the search box stays in the page layer at every width.</summary>
   public TitleBarSearchPlacement(View searchBar, Layout pageRowSlot, View? layer = null)
   {
-    this.searchBar = searchBar;
+    pageRowSearch = searchBar;
     this.pageRowSlot = pageRowSlot;
     this.layer = layer ?? pageRowSlot;
     titleBarMinWidth = double.PositiveInfinity;
+    isInTitleBar = !pageRowSlot.IsVisible;
     WatchLayerSize();
   }
 
@@ -71,15 +76,15 @@ public sealed class TitleBarSearchPlacement
     dispatcherOverride = dispatcher;
   }
 
-  /// <summary>Moves the one search box to the slot for this page width. The page slot shows only while it holds the search box.</summary>
+  /// <summary>Shows the search box for this page width: the title bar one on a wide page, the page row slot on a narrow page.</summary>
   public void Place(double pageWidth)
   {
-    var slot = titleBarSlot is not null && pageWidth >= titleBarMinWidth ? titleBarSlot : pageRowSlot;
-    if (searchBar.Parent == slot) return;
+    var isWide = titleBarSearch is not null && pageWidth >= titleBarMinWidth;
+    if (isWide == isInTitleBar) return;
 
-    (searchBar.Parent as Layout)?.Remove(searchBar);
-    slot.Insert(0, searchBar);
-    pageRowSlot.IsVisible = slot == pageRowSlot;
+    isInTitleBar = isWide;
+    if (titleBarSearch is not null) titleBarSearch.IsVisible = isWide;
+    pageRowSlot.IsVisible = !isWide;
     ShowLayerNow();
     UpdateSpace();
   }
@@ -123,7 +128,7 @@ public sealed class TitleBarSearchPlacement
   /// <summary>A scroll of the page's list: the target moves by the scroll distance, and the layer shows fully at the top.</summary>
   public void FollowScroll(bool isAtTop, double verticalDelta)
   {
-    if (searchBar.Parent != pageRowSlot) return;
+    if (isInTitleBar) return;
 
     if (isAtTop)
     {
@@ -138,7 +143,7 @@ public sealed class TitleBarSearchPlacement
     SettleDetector.OnScrolled(scrollTravel);
 
     // The layer stays while the search box, or any input in it, has focus.
-    if (verticalDelta > 0 && HoldsFocus(searchBar)) return;
+    if (verticalDelta > 0 && HoldsFocus(pageRowSearch)) return;
 
     var isFlick = Math.Abs(verticalDelta) >= FlickDistance;
     MoveTo(isFlick ? (verticalDelta > 0 ? HidableDistance : 0) : targetHiddenDistance + verticalDelta);
@@ -164,7 +169,7 @@ public sealed class TitleBarSearchPlacement
   /// <summary>Brings the layer back for a newly shown tab, which raises no scroll of its own.</summary>
   public void Reveal()
   {
-    if (searchBar.Parent == pageRowSlot) MoveTo(0);
+    if (!isInTitleBar) MoveTo(0);
   }
 
   /// <summary>Starts the pull-to-refresh spinner below the shown layer, so the layer does not cover it.</summary>
@@ -209,7 +214,7 @@ public sealed class TitleBarSearchPlacement
   {
     get
     {
-      if (!pageRowSlot.IsVisible || searchBar.Parent != pageRowSlot) return 0;
+      if (!pageRowSlot.IsVisible || isInTitleBar) return 0;
       var distance = layer == pageRowSlot ? layer.Height : pageRowSlot.Frame.Bottom + pageRowSlot.Margin.Bottom;
       return Math.Max(0, distance);
     }
@@ -236,9 +241,9 @@ public sealed class TitleBarSearchPlacement
 
   private void OnSwiped(SwipeDirection direction)
   {
-    if (searchBar.Parent != pageRowSlot) return;
+    if (isInTitleBar) return;
     if (direction == SwipeDirection.Down) MoveTo(0);
-    else if (!HoldsFocus(searchBar)) MoveTo(HidableDistance);
+    else if (!HoldsFocus(pageRowSearch)) MoveTo(HidableDistance);
   }
 
   private void WatchLayerSize()
@@ -264,7 +269,7 @@ public sealed class TitleBarSearchPlacement
   {
     var hidableDistance = HidableDistance;
     if (targetHiddenDistance <= 0 || targetHiddenDistance >= hidableDistance) return;
-    MoveTo(targetHiddenDistance >= hidableDistance / 2 && !HoldsFocus(searchBar) ? hidableDistance : 0);
+    MoveTo(targetHiddenDistance >= hidableDistance / 2 && !HoldsFocus(pageRowSearch) ? hidableDistance : 0);
   }
 
   private void MoveTo(double distance)

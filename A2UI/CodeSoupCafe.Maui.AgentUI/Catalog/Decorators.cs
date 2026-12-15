@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using CodeSoupCafe.A2UI.Core.Binding;
 using CodeSoupCafe.A2UI.Core.Protocol;
 using CodeSoupCafe.Maui.AgentUI.Hosting;
+using CodeSoupCafe.Maui.Controls;
 using CodeSoupCafe.Maui.Infrastructure.Resources;
 using Microsoft.Extensions.Logging;
 
@@ -34,10 +35,11 @@ public sealed class AccessibilityDecorator(IComponentAdapter inner, Action<strin
 
   public JsonObject Schema => inner.Schema;
 
-  /// <summary>The text a screen reader would read for a view: a label's text or its formatted spans.</summary>
+  /// <summary>The text a screen reader would read for a view: a label's text or its formatted spans. A MarkdownLabel makes its spans later, so its Markdown gives the text.</summary>
   public static string? TextOf(View? view) =>
     view switch
     {
+      MarkdownLabel { MarkdownText: { Length: > 0 } markdown } => MarkdownFormatter.HasMarkers(markdown) ? MarkdownFormatter.PlainText(markdown) : markdown,
       Label { FormattedText: { Spans.Count: > 0 } formatted } => string.Concat(formatted.Spans.Select(span => span.Text)),
       Label label => label.Text,
       _ => null,

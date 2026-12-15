@@ -32,6 +32,9 @@ public sealed class SelectableLabelHandler : ViewHandler<SelectableLabel, UIText
     [nameof(Label.MaxLines)] = MapLines,
     [nameof(Label.LineBreakMode)] = MapLines,
     [nameof(SelectableLabel.IsTextSelectable)] = MapIsTextSelectable,
+    [nameof(SelectableLabel.PillLabels)] = MapPills,
+    [nameof(SelectableLabel.PillColor)] = MapPills,
+    [nameof(SelectableLabel.PillTextColor)] = MapPills,
   };
 
   private static readonly NSString EditMenuConfigurationIdentifier = new("com.codesoupcafe.maui.selection.edit-menu");
@@ -62,6 +65,7 @@ public sealed class SelectableLabelHandler : ViewHandler<SelectableLabel, UIText
     VirtualView.SelectAllRequested -= OnSelectAllRequested;
     VirtualView.NativeMenuRequested -= OnNativeMenuRequested;
     platformView.Delegate = null!;
+    TextPillLabelPresenter.Disconnect(platformView);
     selectionDelegate?.Dispose();
     selectionDelegate = null;
     base.DisconnectHandler(platformView);
@@ -117,12 +121,17 @@ public sealed class SelectableLabelHandler : ViewHandler<SelectableLabel, UIText
     };
   }
 
-  // Off, the view takes no touch, so a tap on the text reaches the row behind it.
+  // Off, the view takes no touch, so a tap on the text reaches the row behind it. A pill in the text needs the touch for its own tap.
   private static void MapIsTextSelectable(SelectableLabelHandler handler, SelectableLabel label)
   {
     handler.PlatformView.Selectable = label.IsTextSelectable;
-    handler.PlatformView.UserInteractionEnabled = label.IsTextSelectable || label.GestureRecognizers.Count > 0;
+    handler.PlatformView.UserInteractionEnabled = TakesTouches(label, TextPillLabelPresenter.HasPills(handler.PlatformView));
   }
+
+  internal static bool TakesTouches(SelectableLabel label, bool showsPills) =>
+    label.IsTextSelectable || label.GestureRecognizers.Count > 0 || showsPills;
+
+  private static void MapPills(SelectableLabelHandler handler, SelectableLabel label) => TextPillLabelPresenter.Map(handler.PlatformView, label);
 
   private void OnClearSelectionRequested(object? sender, EventArgs e)
   {
@@ -196,7 +205,7 @@ public sealed class SelectableLabelHandler : ViewHandler<SelectableLabel, UIText
       var inset = TextContainerInset;
       var textWidth = size.Width - inset.Left - inset.Right;
       var bounds = text.GetBoundingRect(new CGSize(textWidth, nfloat.MaxValue), NSStringDrawingOptions.UsesLineFragmentOrigin | NSStringDrawingOptions.UsesFontLeading, null);
-      var width = (nfloat)Math.Ceiling(bounds.Width) + inset.Left + inset.Right;
+      var width = (nfloat)Math.Ceiling(bounds.Width + TextPillLabelPresenter.ExtraWidth(this)) + inset.Left + inset.Right;
       return new CGSize(nfloat.Min(fitted.Width, width), fitted.Height);
     }
   }

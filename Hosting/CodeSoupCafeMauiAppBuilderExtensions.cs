@@ -21,6 +21,7 @@ public static class CodeSoupCafeMauiAppBuilderExtensions
     // Only a SelectableLabel takes these mappings, so every app gets them.
 #if ANDROID
     Platforms.Android.SelectableLabelMapping.Register();
+    Platforms.Android.TextPillLabelPresenter.Register();
 #elif WINDOWS
     Platforms.Windows.SelectableLabelMapping.Register();
 #endif

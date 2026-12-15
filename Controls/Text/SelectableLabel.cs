@@ -12,6 +12,28 @@ public class SelectableLabel : Label, ITextSelectionSource
     typeof(SelectableLabel),
     true);
 
+  public static readonly BindableProperty PillLabelsProperty = BindableProperty.Create(
+    nameof(PillLabels),
+    typeof(IReadOnlyDictionary<string, string>),
+    typeof(SelectableLabel));
+
+  public static readonly BindableProperty PillColorProperty = BindableProperty.Create(
+    nameof(PillColor),
+    typeof(Color),
+    typeof(SelectableLabel),
+    Colors.Transparent);
+
+  public static readonly BindableProperty PillTextColorProperty = BindableProperty.Create(
+    nameof(PillTextColor),
+    typeof(Color),
+    typeof(SelectableLabel),
+    Colors.Black);
+
+  public static readonly BindableProperty PillTappedCommandProperty = BindableProperty.Create(
+    nameof(PillTappedCommand),
+    typeof(System.Windows.Input.ICommand),
+    typeof(SelectableLabel));
+
   private ActionMenuOverlay? openMenu;
   private bool isBubbleOpen;
   private TextSelection? lastSelection;
@@ -25,6 +47,41 @@ public class SelectableLabel : Label, ITextSelectionSource
   {
     get => (bool)GetValue(IsTextSelectableProperty);
     set => SetValue(IsTextSelectableProperty, value);
+  }
+
+  /// <summary>Keys to show as pills, each with its label. A key shows as a pill where it stands as a whole word in the shown text.</summary>
+  public IReadOnlyDictionary<string, string>? PillLabels
+  {
+    get => (IReadOnlyDictionary<string, string>?)GetValue(PillLabelsProperty);
+    set => SetValue(PillLabelsProperty, value);
+  }
+
+  public Color PillColor
+  {
+    get => (Color)GetValue(PillColorProperty);
+    set => SetValue(PillColorProperty, value);
+  }
+
+  public Color PillTextColor
+  {
+    get => (Color)GetValue(PillTextColorProperty);
+    set => SetValue(PillTextColorProperty, value);
+  }
+
+  /// <summary>Runs with the pill's key when the user taps a pill.</summary>
+  public System.Windows.Input.ICommand? PillTappedCommand
+  {
+    get => (System.Windows.Input.ICommand?)GetValue(PillTappedCommandProperty);
+    set => SetValue(PillTappedCommandProperty, value);
+  }
+
+  /// <summary>Runs <see cref="PillTappedCommand"/> for the tapped key. The platform code calls it.</summary>
+  public void RaisePillTapped(string key)
+  {
+    if (PillTappedCommand is { } command && command.CanExecute(key))
+    {
+      command.Execute(key);
+    }
   }
 
   /// <summary>The app's selection rows, or null when the app registers none. Built at the first selection, not at connect.</summary>
