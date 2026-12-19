@@ -25,7 +25,14 @@ jobs:
         run: dotnet workload install maui
 
       - name: Pack CodeSoupCafe.Maui
-        run: dotnet pack CodeSoupCafe.Maui.csproj --configuration Release --output artifacts
+        shell: pwsh
+        env:
+          TAG_NAME: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          # A tag such as v3.0.44 sets the package version; other builds keep the csproj version.
+          $versionArguments = @()
+          if ($env:TAG_NAME) { $versionArguments = @("-p:Version=$($env:TAG_NAME.Substring(1))") }
+          dotnet pack CodeSoupCafe.Maui.csproj --configuration Release --output artifacts @versionArguments
 
       - uses: actions/upload-artifact@v4
         with:
@@ -37,6 +44,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
+    environment: production # must match the NuGet trusted publishing policy
     permissions:
       id-token: write # lets NuGet/login get a GitHub OIDC token
     steps:
