@@ -16,8 +16,8 @@
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.19041.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.19041.0</TargetPlatformMinVersion>
 
-		<!-- The archived menu, the tests, the A2UI projects, and the samples are not part of the library. -->
-		<DefaultItemExcludes>$(DefaultItemExcludes);archive\**;tests\**;A2UI\**;samples\**</DefaultItemExcludes>
+		<!-- The archived menu, the tests, the A2UI and Learning projects, and the samples are not part of the library. -->
+		<DefaultItemExcludes>$(DefaultItemExcludes);archive\**;tests\**;A2UI\**;Learning\**;samples\**</DefaultItemExcludes>
 
 		<RootNamespace>CodeSoupCafe.Maui</RootNamespace>
 		<AssemblyName>CodeSoupCafe.Maui</AssemblyName>

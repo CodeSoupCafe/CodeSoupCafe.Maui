@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CodeSoupCafe.Learning</RootNamespace>
+    <AssemblyName>CodeSoupCafe.Learning</AssemblyName>
+    <Version>1.0.0</Version>
+    <Authors>CodeSoupCafe, LLC</Authors>
+    <Company>CodeSoupCafe, LLC</Company>
+    <Copyright>Copyright (c) 2026 CodeSoupCafe, LLC</Copyright>
+    <Description>Learning SDK for on-device agents: stores the user's feedback on an agent's work in the host's SQLite database. No UI framework, no server.</Description>
+    <PackageProjectUrl>https://github.com/codesoupcafe/CodeSoupCafe.Maui</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/codesoupcafe/CodeSoupCafe.Maui</RepositoryUrl>
+    <PackageLicenseExpression>AAL</PackageLicenseExpression>
+    <PackageTags>agent;learning;feedback</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The host gives the SQLite provider (free-friend uses SQLite3 Multiple Ciphers). -->
+    <PackageReference Include="sqlite-net-base" Version="1.9.172" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.13" />
+  </ItemGroup>
+
+</Project>
