@@ -33,6 +33,7 @@
 		<!-- Version 2 is MIT. Version 3 and later use the Attribution Assurance License. -->
 		<PackageLicenseExpression>AAL</PackageLicenseExpression>
 		<PackageTags>maui;gallery;carousel;controls;ui;skiasharp;svg;menu</PackageTags>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -86,6 +87,11 @@
 	<!-- The repo assets folder is README art; the Windows SDK would add it as Content and name it in the .pri, which breaks consumer builds (MSB3030). -->
 	<ItemGroup>
 		<Content Remove="assets\**" />
+	</ItemGroup>
+
+	<!-- nuget.org shows no relative images, so the package has its own README. -->
+	<ItemGroup>
+		<None Include="docs\nuget-readme.md" Pack="true" PackagePath="README.md" />
 	</ItemGroup>
 
 	<!-- Shared icons ship inside the DLL, so a NuGet consumer gets them with no app asset step. Read through CscIcons. -->
