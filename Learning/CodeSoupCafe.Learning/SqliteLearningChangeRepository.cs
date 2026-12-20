@@ -88,12 +88,33 @@ public sealed class SqliteLearningChangeRepository : ILearningChangeRepository
   }
 
   public Task<LearningChange?> ApproveAsync(string changeId, ChangeApprover approvedBy, CancellationToken cancellationToken = default) =>
-    UpdateAsync(changeId, LearningChangeState.Approved, approvedBy, cancellationToken);
+    UpdateAsync(
+      changeId,
+      row =>
+      {
+        row.State = (int)LearningChangeState.Approved;
+        row.ApprovedBy = (int)approvedBy;
+      },
+      cancellationToken);
 
   public Task<LearningChange?> SetStateAsync(string changeId, LearningChangeState state, CancellationToken cancellationToken = default) =>
-    UpdateAsync(changeId, state, approvedBy: null, cancellationToken);
+    UpdateAsync(changeId, row => row.State = (int)state, cancellationToken);
 
-  private async Task<LearningChange?> UpdateAsync(string changeId, LearningChangeState state, ChangeApprover? approvedBy, CancellationToken cancellationToken)
+  public Task<LearningChange?> SetValuesAsync(
+    string changeId, string? oldValue, string? newValue, string? testResult, CancellationToken cancellationToken = default) =>
+    UpdateAsync(
+      changeId,
+      row =>
+      {
+        row.OldValue = oldValue;
+        row.NewValue = newValue;
+        row.TestResult = testResult;
+      },
+      cancellationToken,
+      onlyInState: LearningChangeState.Proposed);
+
+  private async Task<LearningChange?> UpdateAsync(
+    string changeId, Action<ChangeRow> edit, CancellationToken cancellationToken, LearningChangeState? onlyInState = null)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(changeId);
     var database = await table.GetConnectionAsync(cancellationToken);
@@ -103,12 +124,12 @@ public sealed class SqliteLearningChangeRepository : ILearningChangeRepository
     await database.RunInTransactionAsync(transaction =>
     {
       saved = transaction.Table<ChangeRow>().FirstOrDefault(row => row.Id == changeId);
+      if (onlyInState is { } state && saved?.State != (int)state)
+        saved = null;
       if (saved is null)
         return;
 
-      saved.State = (int)state;
-      if (approvedBy is { } approver)
-        saved.ApprovedBy = (int)approver;
+      edit(saved);
       saved.UpdatedAt = now;
       transaction.Update(saved);
     });
@@ -116,7 +137,7 @@ public sealed class SqliteLearningChangeRepository : ILearningChangeRepository
     if (saved is null)
       return null;
 
-    logger?.LogInformation("Learning changes: change {ChangeId} is now {State}", changeId, state);
+    logger?.LogInformation("Learning changes: change {ChangeId} is updated, state {State}", changeId, (LearningChangeState)saved.State);
     return ToChange(saved);
   }
 

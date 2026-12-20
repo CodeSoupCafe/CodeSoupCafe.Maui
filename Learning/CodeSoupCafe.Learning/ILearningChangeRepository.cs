@@ -26,4 +26,7 @@ public interface ILearningChangeRepository
 
   /// <summary>Sets the state of a change. Who approved it stays. Returns null when the change does not exist.</summary>
   Task<LearningChange?> SetStateAsync(string changeId, LearningChangeState state, CancellationToken cancellationToken = default);
+
+  /// <summary>Replaces the values and the test record of a proposed change with what the host wrote. Its state stays. Returns null when the change does not exist or is not proposed, because an undo reads the values of an approved change.</summary>
+  Task<LearningChange?> SetValuesAsync(string changeId, string? oldValue, string? newValue, string? testResult, CancellationToken cancellationToken = default);
 }
