@@ -7,6 +7,7 @@ using CodeSoupCafe.A2UI.Core.Surfaces;
 using CodeSoupCafe.Maui.AgentUI.Hosting;
 using CodeSoupCafe.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
+using Microsoft.Maui.Layouts;
 
 /// <summary>A tappable border around any child component. It runs its action and raises Activated, so a Modal can open from it.</summary>
 public sealed class ButtonAdapter : ComponentAdapter<ButtonAdapter.ButtonView>
@@ -484,6 +485,9 @@ public sealed class ChoicePickerAdapter : ComponentAdapter<ChoicePickerAdapter.C
     {
       context.Write(BasicProperty.Value, new JsonArray(selected.Select(value => (JsonNode?)JsonValue.Create(value)).ToArray()));
       context.Commit(BasicProperty.Value);
+
+      // Optional: a host can show the next step as soon as the user picks.
+      context.RunAction(BasicProperty.Action);
     };
     return view;
   }
@@ -587,7 +591,7 @@ public sealed class ChoicePickerAdapter : ComponentAdapter<ChoicePickerAdapter.C
     private void Rebuild(bool chips)
     {
       rows.Clear();
-      var next = chips ? new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap } : (Layout)new VerticalStackLayout();
+      var next = chips ? ChipRow() : (Layout)new VerticalStackLayout();
       foreach (var option in options)
       {
         var row = chips ? ChoiceRow.Chip(option, this) : isMultiple ? ChoiceRow.Check(option, this) : ChoiceRow.Radio(option, groupName, this);
@@ -599,6 +603,14 @@ public sealed class ChoicePickerAdapter : ComponentAdapter<ChoicePickerAdapter.C
       optionsLayout = next;
       Children.Insert(Children.IndexOf(Message), optionsLayout);
     }
+
+    // Start keeps each chip and each line at its own height. The default stretches them.
+    private static FlexLayout ChipRow() => new()
+    {
+      Wrap = FlexWrap.Wrap,
+      AlignItems = FlexAlignItems.Start,
+      AlignContent = FlexAlignContent.Start,
+    };
 
     private void OnRowToggled(ChoiceOption option, bool isChecked)
     {
@@ -642,9 +654,6 @@ public sealed class ChoicePickerAdapter : ComponentAdapter<ChoicePickerAdapter.C
 
     private sealed class ChoiceRow(ChoiceOption option, View view, Action<bool> setChecked)
     {
-      private const float ChipTintLight = 0.15f;
-      private const float ChipTintDark = 0.25f;
-
       public ChoiceOption Option { get; } = option;
 
       public View View { get; } = view;
@@ -670,35 +679,12 @@ public sealed class ChoicePickerAdapter : ComponentAdapter<ChoicePickerAdapter.C
 
       public static ChoiceRow Chip(ChoiceOption option, ChoicePickerView owner)
       {
-        var chip = new Border
-        {
-          Padding = new Thickness(BasicTheme.CardPadding - 4, BasicTheme.Spacing - 2),
-          Margin = new Thickness(0, 0, BasicTheme.Spacing, BasicTheme.Spacing),
-          StrokeShape = new RoundRectangle { CornerRadius = BasicTheme.ChipCornerRadius },
-          StrokeThickness = 1,
-          Content = new Label { Text = option.Label },
-        };
-        var isOn = false;
-        void Paint(bool on)
-        {
-          isOn = on;
-          if (on)
-          {
-            chip.SetAppThemeColor(VisualElement.BackgroundColorProperty, BasicTheme.PrimaryLight.WithAlpha(ChipTintLight), BasicTheme.PrimaryDark.WithAlpha(ChipTintDark));
-            chip.SetAppTheme<Brush>(Border.StrokeProperty, new SolidColorBrush(BasicTheme.PrimaryLight), new SolidColorBrush(BasicTheme.PrimaryDark));
-          }
-          else
-          {
-            chip.BackgroundColor = Colors.Transparent;
-            chip.SetAppTheme<Brush>(Border.StrokeProperty, new SolidColorBrush(BasicTheme.OutlineLight), new SolidColorBrush(BasicTheme.OutlineDark));
-          }
-        }
+        var chip = new ChipView { Text = option.Label, Margin = new Thickness(0, 0, BasicTheme.Spacing, BasicTheme.Spacing) };
 
-        var tap = new TapGestureRecognizer();
-        tap.Tapped += (_, _) => owner.OnRowToggled(option, !isOn);
-        chip.GestureRecognizers.Add(tap);
-        Paint(false);
-        return new ChoiceRow(option, chip, Paint);
+        // MAUI wraps a row without the chip margin, so a full row is too wide. A chip that shrinks breaks its text.
+        FlexLayout.SetShrink(chip, 0);
+        chip.Tapped += (_, _) => owner.OnRowToggled(option, !chip.IsSelected);
+        return new ChoiceRow(option, chip, isChecked => chip.IsSelected = isChecked);
       }
     }
   }

@@ -25,10 +25,12 @@ public sealed class SqliteFeedbackNoteRepository : IFeedbackNoteRepository
     this.logger = logger;
   }
 
-  public async Task<FeedbackNote> SaveAsync(string subjectId, string note, CancellationToken cancellationToken = default)
+  public async Task<FeedbackNote> SaveAsync(string subjectId, string note, int? category = null, CancellationToken cancellationToken = default)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(subjectId);
-    ArgumentException.ThrowIfNullOrWhiteSpace(note);
+    ArgumentNullException.ThrowIfNull(note);
+    if (category is null)
+      ArgumentException.ThrowIfNullOrWhiteSpace(note);
     var database = await GetConnectionAsync(cancellationToken);
     var now = timeProvider.GetUtcNow().UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture);
     var text = note.Trim();
@@ -39,12 +41,13 @@ public sealed class SqliteFeedbackNoteRepository : IFeedbackNoteRepository
       var existing = transaction.Table<FeedbackNoteRow>().FirstOrDefault(row => row.SubjectId == subjectId);
       if (existing is null)
       {
-        saved = new FeedbackNoteRow { Id = Guid.NewGuid().ToString("N"), SubjectId = subjectId, Note = text, CreatedAt = now, UpdatedAt = now };
+        saved = new FeedbackNoteRow { Id = Guid.NewGuid().ToString("N"), SubjectId = subjectId, Note = text, Category = category, CreatedAt = now, UpdatedAt = now };
         transaction.Insert(saved);
         return;
       }
 
       existing.Note = text;
+      existing.Category = category;
       existing.UpdatedAt = now;
       transaction.Update(existing);
       saved = existing;
@@ -79,7 +82,7 @@ public sealed class SqliteFeedbackNoteRepository : IFeedbackNoteRepository
     table.GetConnectionAsync(cancellationToken);
 
   private static FeedbackNote ToNote(FeedbackNoteRow row) =>
-    new(row.SubjectId, row.Note, ParseUtc(row.CreatedAt), ParseUtc(row.UpdatedAt));
+    new(row.SubjectId, row.Note, ParseUtc(row.CreatedAt), ParseUtc(row.UpdatedAt), row.Category);
 
   private static DateTime ParseUtc(string value) =>
     DateTime.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind).ToUniversalTime();
@@ -90,6 +93,7 @@ public sealed class SqliteFeedbackNoteRepository : IFeedbackNoteRepository
     [PrimaryKey, Column("id")] public string Id { get; set; } = string.Empty;
     [Indexed(Name = SubjectIndexName, Unique = true), Column("subject_id")] public string SubjectId { get; set; } = string.Empty;
     [Column("note")] public string Note { get; set; } = string.Empty;
+    [Column("category")] public int? Category { get; set; }
     [Column("created_at")] public string CreatedAt { get; set; } = string.Empty;
     [Column("updated_at")] public string UpdatedAt { get; set; } = string.Empty;
   }

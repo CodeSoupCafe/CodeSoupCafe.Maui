@@ -43,6 +43,17 @@ public sealed class SqliteFeedbackNoteRepositoryTests : IAsyncDisposable
   }
 
   [Fact]
+  public async Task A_category_is_kept_and_needs_no_text()
+  {
+    await repository.SaveAsync("answer-1", string.Empty, category: 3);
+
+    var note = (await repository.GetManyAsync(["answer-1"]))["answer-1"];
+
+    note.Category.Should().Be(3);
+    note.Note.Should().BeEmpty();
+  }
+
+  [Fact]
   public async Task Times_are_stored_as_utc_round_trip_strings()
   {
     await repository.SaveAsync("answer-1", "Too long.");
