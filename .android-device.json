@@ -13,8 +13,15 @@
     "samples/AgentUI.Sample"
   ],
   "logTags": ["DOTNET"],
-  "notes": "The showcase sample (spec 014). The user deploys it; never install. README shots: flow readme-sample, then copy approved PNGs into assets/screenshots/. Chat A2UI (spec 019): flow chat-a2ui opens each scenario by deep link and waits on the status line.",
+  "notes": "The showcase sample (spec 014). The user deploys it; never install. README shots (spec 020): run the flows readme-light and readme-dark, each with its own -o folder; they set the theme inside the app, not on the phone. Then copy approved PNGs into assets/screenshots/. Chat A2UI (spec 019): flow chat-a2ui opens each scenario by deep link and waits on the status line.",
   "flows": {
+    "open-library": [{"stop": null}, {"launch": null}, {"wait": {"text": "Scan a task", "timeout": 20}}, {"tap": {"desc": "Open navigation drawer"}}, {"sleep": 1}, {"tap": "Vector canvas"}, {"wait": {"text": "Zoom to fit", "timeout": 20}}],
+    "theme-light": [{"stop": null}, {"launch": null}, {"wait": {"text": "Scan a task", "timeout": 20}}, {"tap": "Light"}, {"sleep": 1.5}],
+    "theme-dark": [{"stop": null}, {"launch": null}, {"wait": {"text": "Scan a task", "timeout": 20}}, {"tap": "Dark"}, {"sleep": 1.5}],
+    "theme-system": [{"stop": null}, {"launch": null}, {"wait": {"text": "Scan a task", "timeout": 20}}, {"tap": "System"}, {"sleep": 1.5}],
+    "readme-light": [{"fresh": "com.codesoupcafe.agentui.sample"}, {"flow": "theme-light"}, {"flow": "readme-planner"}, {"flow": "readme-sample"}, {"flow": "theme-system"}],
+    "readme-dark": [{"fresh": "com.codesoupcafe.agentui.sample"}, {"flow": "theme-dark"}, {"flow": "readme-planner"}, {"flow": "readme-sample"}, {"flow": "theme-system"}],
+    "readme-planner": "tests/android-flows/readme-planner.json",
     "readme-sample": "tests/android-flows/readme-sample.json",
     "chat-a2ui": "tests/android-flows/chat-a2ui.json"
   }

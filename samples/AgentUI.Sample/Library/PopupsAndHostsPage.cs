@@ -2,6 +2,7 @@ namespace AgentUI.Sample.Library;
 
 using System.Globalization;
 using System.Security.Cryptography;
+using AgentUI.Sample.Planner;
 using AgentUI.Sample.Resources.Strings;
 using AgentUI.Sample.Showcase;
 using CodeSoupCafe.Maui.Controls;
@@ -48,8 +49,7 @@ public sealed class PopupsAndHostsPage : ShowcasePage
 
   private static View ReflectionDemo()
   {
-    var banner = new ReflectionTextView { Text = SampleStrings.ReflectionText, MascotSource = CscIcons.Moon, HeightRequest = ReflectionHeight, WaitsForIntro = true };
-    banner.Loaded += (_, _) => banner.PlayIntro();
+    var banner = Banner(SampleStrings.ReflectionText, PlannerIcons.MoonMascot, ReflectionHeight);
     return new VerticalStackLayout { Spacing = 8, Children = { banner, Action(SampleStrings.PlayIntroButton, banner.PlayIntro) } };
   }
 

@@ -1,8 +1,6 @@
 {
   "steps": [
-    {"stop": null},
-    {"launch": null},
-    {"wait": {"text": "Zoom to fit", "timeout": 20}},
+    {"flow": "open-library"},
     {"sleep": 1.5},
     {"shot": "vector-canvas"},
 
@@ -15,14 +13,13 @@
     {"tap": {"desc": "More"}}, {"sleep": 1}, {"tap": "Popover menu"}, {"sleep": 2},
     {"tap": "Open the menu"}, {"sleep": 1},
     {"shot": "popover-menu"},
-    {"stop": null}, {"launch": null}, {"wait": {"text": "Zoom to fit", "timeout": 20}},
+    {"flow": "open-library"},
 
     {"tap": {"desc": "More"}}, {"sleep": 1}, {"tap": "Lists"},
     {"wait": {"text": "Scroll the list", "timeout": 10}},
     {"shell": "input swipe 1000 1300 1000 1000 120"}, {"sleep": 0.2},
-    {"shell": "nohup input swipe 2001 590 2001 1500 4000 >/dev/null 2>&1 &"}, {"sleep": 2.2},
+    {"shell": "input swipe 2001 590 2001 1500 4000"}, {"sleep": 3},
     {"shot": "lists"},
-    {"sleep": 3},
 
     {"tap": {"desc": "More"}}, {"sleep": 1}, {"tap": "Popups and hosts"}, {"sleep": 2},
     {"tap": "Play the intro again"}, {"sleep": 2.5},
@@ -31,7 +28,7 @@
     {"tap": {"desc": "More"}}, {"sleep": 1}, {"tap": "QR share"}, {"sleep": 2},
     {"tap": "Open the share popup"}, {"sleep": 2},
     {"shot": "qr-share"},
-    {"stop": null}, {"launch": null}, {"wait": {"text": "Zoom to fit", "timeout": 20}},
+    {"flow": "open-library"},
 
     {"tap": {"desc": "More"}}, {"sleep": 1}, {"tap": "Calendar"}, {"sleep": 2},
     {"shot": "calendar-month"},

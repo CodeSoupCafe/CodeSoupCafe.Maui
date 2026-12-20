@@ -1,6 +1,7 @@
 namespace AgentUI.Sample.Showcase;
 
 using CodeSoupCafe.Maui.Controls;
+using CodeSoupCafe.Maui.Drawing;
 using Microsoft.Maui.Controls.Shapes;
 
 /// <summary>One showcase page. The popover overlay is last in the root grid, so InfoButton, InfoNotch, and menus find it.</summary>
@@ -13,6 +14,8 @@ public abstract class ShowcasePage : ContentPage
   private const double DescriptionFontSize = 13;
   private const double DescriptionOpacity = 0.75;
   private const double ToggleSpacing = 6;
+
+  private static readonly Color BannerTextLight = Color.FromArgb("#2B2540");
 
   private readonly Grid root = [];
 
@@ -35,6 +38,16 @@ public abstract class ShowcasePage : ContentPage
     var card = new Border { Padding = SectionPadding, StrokeThickness = 1, StrokeShape = new RoundRectangle { CornerRadius = SectionCornerRadius }, Content = stack };
     card.SetAppTheme<Brush>(Border.StrokeProperty, new SolidColorBrush(Color.FromArgb("#DADCE0")), new SolidColorBrush(Color.FromArgb("#5F6368")));
     return card;
+  }
+
+  /// <summary>A banner that plays its intro when it loads. Its text has the color of the theme.</summary>
+  public static ReflectionTextView Banner(string text, string mascotSource, double height)
+  {
+    var banner = new ReflectionTextView { Text = text, MascotSource = mascotSource, HeightRequest = height, WaitsForIntro = true };
+    banner.SetAppThemeColor(ReflectionTextView.TextColorProperty, BannerTextLight, Colors.WhiteSmoke);
+    banner.SetAppThemeColor(ReflectionTextView.BlurTextColorProperty, BannerTextLight, Colors.WhiteSmoke);
+    banner.Loaded += (_, _) => banner.PlayIntro();
+    return banner;
   }
 
   /// <summary>A switch with a caption.</summary>

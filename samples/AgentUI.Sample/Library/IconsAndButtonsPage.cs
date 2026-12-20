@@ -12,6 +12,8 @@ public sealed class IconsAndButtonsPage : ShowcasePage
 {
   private const double IconSize = 32;
   private const double ToggleRowMinimumWidth = 80;
+  private const string IconStyleKey = "CscIconStyle";
+  private const string IconButtonStyleKey = "CscIconButtonStyle";
 
   private static readonly string[] LibraryIcons =
   [
@@ -39,12 +41,14 @@ public sealed class IconsAndButtonsPage : ShowcasePage
     var icons = LibraryIcons.Select(source => (View)new SvgIcon { Source = source, IconSize = IconSize }).ToList();
     icons.Add(new SvgIcon { Source = IconSvg.FromMaterialName("home"), IconSize = IconSize, TintColor = Colors.SeaGreen });
     icons.Add(new SvgIcon { Source = IconSvg.FromMaterialName("favorite"), IconSize = IconSize, TintColor = Colors.IndianRed });
+    icons.ForEach(icon => icon.SetDynamicResource(StyleProperty, IconStyleKey));
     return Wrap([.. icons]);
   }
 
   private View SvgButtonDemo()
   {
     var button = new SvgButton { Source = CscIcons.Reload, IconSize = IconSize, Command = new Command(CountTap) };
+    button.SetDynamicResource(StyleProperty, IconButtonStyleKey);
     tapCount.Text = string.Format(CultureInfo.CurrentCulture, SampleStrings.TapCountFormat, taps);
     return Wrap(button, tapCount);
   }

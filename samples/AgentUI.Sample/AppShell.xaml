@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!-- The showcase (spec 014): every library control, every A2UI behavior, and A2UI over AG-UI, one page each. -->
+<!-- The showcase (spec 014, 020): a home planner, every library control, every A2UI behavior, and A2UI over AG-UI, one page each. -->
 <Shell
     x:Class="AgentUI.Sample.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:planner="clr-namespace:AgentUI.Sample.Planner"
     xmlns:library="clr-namespace:AgentUI.Sample.Library"
     xmlns:a2ui="clr-namespace:AgentUI.Sample.A2UIPages"
     xmlns:agui="clr-namespace:AgentUI.Sample.AGUIPages"
@@ -11,6 +12,10 @@
     xmlns:strings="clr-namespace:AgentUI.Sample.Resources.Strings"
     Title="{x:Static strings:SampleStrings.AppTitle}"
     FlyoutBehavior="Flyout">
+
+    <FlyoutItem Title="{x:Static strings:SampleStrings.PlannerPageTitle}">
+        <ShellContent Title="{x:Static strings:SampleStrings.PlannerPageTitle}" ContentTemplate="{DataTemplate planner:PlannerPage}" Route="Planner" />
+    </FlyoutItem>
 
     <FlyoutItem Title="{x:Static strings:SampleStrings.LibraryGroupTitle}" FlyoutDisplayOptions="AsMultipleItems">
         <ShellContent Title="{x:Static strings:SampleStrings.CanvasTabTitle}" ContentTemplate="{DataTemplate library:VectorCanvasPage}" Route="VectorCanvas" />

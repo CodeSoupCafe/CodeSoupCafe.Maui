@@ -1,6 +1,7 @@
 ﻿namespace AgentUI.Sample;
 
 using AgentUI.Sample.Chat;
+using AgentUI.Sample.Planner;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -11,6 +12,7 @@ public partial class App : Application
 	public App()
 	{
 		InitializeComponent();
+		ThemePreference.Restore(this);
 	}
 
 	/// <summary>Opens a chat deep link on the main thread. A link that comes before the shell loads waits for it.</summary>

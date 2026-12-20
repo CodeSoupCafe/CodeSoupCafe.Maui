@@ -1,7 +1,7 @@
 namespace AgentUI.Sample.Library;
 
 using System.Globalization;
-using System.Text;
+using AgentUI.Sample.Planner;
 using AgentUI.Sample.Resources.Strings;
 using AgentUI.Sample.Showcase;
 using CodeSoupCafe.Maui.Controls;
@@ -12,22 +12,10 @@ using CodeSoupCafe.Maui.Graphics.Vector;
 public sealed class VectorCanvasPage : ShowcasePage
 {
   private const int GridStep = 20;
-  private const int PlanWidth = 1200;
-  private const int PlanHeight = 800;
   private const int CrosshairSpan = 40;
   private const double MinimapHeight = 120;
 
-  private static readonly (string Id, int X, int Y, int Width, int Height, string Fill)[] Rooms =
-  [
-    ("kitchen", 40, 40, 360, 300, "#FFE0B2"),
-    ("living_room", 420, 40, 520, 420, "#C8E6C9"),
-    ("bedroom", 960, 40, 200, 360, "#BBDEFB"),
-    ("bath", 40, 360, 200, 200, "#E1BEE7"),
-    ("office", 260, 480, 420, 280, "#FFF9C4"),
-    ("garage", 700, 480, 460, 280, "#CFD8DC"),
-  ];
-
-  private readonly string floorPlan = FloorPlanSvg;
+  private string floorPlan = FloorPlanSvg;
   private readonly VectorCanvasView canvas;
   private readonly SelectionOverlay selectionOverlay = new();
   private readonly GridOverlay gridOverlay = new() { Spacing = GridStep * 5 };
@@ -36,10 +24,11 @@ public sealed class VectorCanvasPage : ShowcasePage
   private readonly Label viewport = new();
   private bool showsGrid;
   private bool showsCrosshair = true;
+  private bool showsDrawable;
   private int roomIndex = -1;
 
-  /// <summary>The floor plan, with one group per room id. The A2UI catalog page sends it as data too.</summary>
-  public static string FloorPlanSvg { get; } = BuildFloorPlan();
+  /// <summary>The floor plan in the theme on screen now, with one group per room id. The A2UI and AG-UI pages send it as data too.</summary>
+  public static string FloorPlanSvg => Planner.FloorPlanSvg.Build(StarterHome.Rooms, Application.Current?.RequestedTheme == AppTheme.Dark);
 
   public VectorCanvasPage()
     : base(SampleStrings.CanvasTabTitle)
@@ -90,6 +79,7 @@ public sealed class VectorCanvasPage : ShowcasePage
     layout.Add(canvas, 0, 1);
     layout.Add(footer, 0, 2);
     SetBody(layout);
+    ThemePreference.Follow(this, ShowPlan);
   }
 
   // RotateGesture takes the place of PinchZoomGesture; the order is the default chain's order.
@@ -115,8 +105,8 @@ public sealed class VectorCanvasPage : ShowcasePage
 
   private void ZoomToNextRoom()
   {
-    roomIndex = (roomIndex + 1) % Rooms.Length;
-    var room = Rooms[roomIndex].Id;
+    roomIndex = (roomIndex + 1) % StarterHome.Rooms.Count;
+    var room = StarterHome.Rooms[roomIndex].Id;
     canvas.SelectedElementId = room;
     canvas.ZoomToElement(room);
   }
@@ -127,8 +117,18 @@ public sealed class VectorCanvasPage : ShowcasePage
     viewport.Text = string.Format(CultureInfo.CurrentCulture, SampleStrings.ViewportFormat, state.Scale, state.CenterX, state.CenterY, state.Rotation);
   }
 
+  private void ShowPlan(bool isDark)
+  {
+    floorPlan = Planner.FloorPlanSvg.Build(StarterHome.Rooms, isDark);
+    if (!showsDrawable)
+    {
+      canvas.Source = floorPlan;
+    }
+  }
+
   private async void ShowDrawable(bool isOn)
   {
+    showsDrawable = isOn;
     canvas.Source = null;
     if (!isOn)
     {
@@ -137,32 +137,6 @@ public sealed class VectorCanvasPage : ShowcasePage
     }
 
     canvas.Document = await new DrawableVectorSource(new BarChartDrawable(), new RectF(0, 0, 600, 400)).LoadAsync(CancellationToken.None);
-  }
-
-  // Many grid lines give the picture enough paths to show that it stays sharp at every scale.
-  private static string BuildFloorPlan()
-  {
-    var svg = new StringBuilder();
-    svg.Append(CultureInfo.InvariantCulture, $"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {PlanWidth} {PlanHeight}\">");
-    svg.Append(CultureInfo.InvariantCulture, $"<rect x=\"0\" y=\"0\" width=\"{PlanWidth}\" height=\"{PlanHeight}\" fill=\"#FAFAFA\"/>");
-    for (var x = 0; x <= PlanWidth; x += GridStep)
-    {
-      svg.Append(CultureInfo.InvariantCulture, $"<line x1=\"{x}\" y1=\"0\" x2=\"{x}\" y2=\"{PlanHeight}\" stroke=\"#E0E0E0\" stroke-width=\"0.5\"/>");
-    }
-
-    for (var y = 0; y <= PlanHeight; y += GridStep)
-    {
-      svg.Append(CultureInfo.InvariantCulture, $"<line x1=\"0\" y1=\"{y}\" x2=\"{PlanWidth}\" y2=\"{y}\" stroke=\"#E0E0E0\" stroke-width=\"0.5\"/>");
-    }
-
-    foreach (var room in Rooms)
-    {
-      svg.Append(CultureInfo.InvariantCulture, $"<g id=\"{room.Id}\"><rect x=\"{room.X}\" y=\"{room.Y}\" width=\"{room.Width}\" height=\"{room.Height}\" fill=\"{room.Fill}\" stroke=\"#455A64\" stroke-width=\"4\"/>");
-      svg.Append(CultureInfo.InvariantCulture, $"<text x=\"{room.X + 16}\" y=\"{room.Y + 36}\" font-family=\"sans-serif\" font-size=\"24\" fill=\"#263238\">{room.Id}</text></g>");
-    }
-
-    svg.Append("</svg>");
-    return svg.ToString();
   }
 
   /// <summary>A MAUI IDrawable chart. DrawableVectorSource records it once, so the canvas zooms it with no change to its drawing code.</summary>

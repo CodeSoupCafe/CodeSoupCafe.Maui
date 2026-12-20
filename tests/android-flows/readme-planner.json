@@ -1,0 +1,25 @@
+{
+  "steps": [
+    {"stop": null},
+    {"launch": null},
+    {"wait": {"text": "Scan a task", "timeout": 20}},
+    {"sleep": 3},
+    {"shot": "planner-home"},
+
+    {"tap": "Rooms"}, {"sleep": 3},
+    {"shot": "planner-rooms"},
+
+    {"tap": "Tasks"}, {"sleep": 2},
+    {"shot": "planner-tasks"},
+    {"tap": {"desc": "Task menu", "index": 1}}, {"sleep": 1},
+    {"shot": "planner-task-menu"},
+    {"tap": "Share"}, {"sleep": 2.5},
+    {"shot": "planner-share"},
+
+    {"stop": null},
+    {"launch": null},
+    {"wait": {"text": "Scan a task", "timeout": 20}},
+    {"tap": "Dates"}, {"sleep": 2.5},
+    {"shot": "planner-dates"}
+  ]
+}

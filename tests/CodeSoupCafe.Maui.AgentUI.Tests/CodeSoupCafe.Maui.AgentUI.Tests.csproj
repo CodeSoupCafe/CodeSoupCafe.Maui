@@ -11,9 +11,14 @@
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
     <PackageReference Include="FluentAssertions" Version="8.2.0" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.11.1" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="ReactiveUI.SourceGenerators" Version="7.1.0" PrivateAssets="all" />
     <!-- The CodeSoupCafe catalog tests parse SVG on Windows, so they need the Win32 natives. -->
     <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="4.157.0" />
+    <!-- The home planner sample (spec 020) uses the same SQLite packages as the Learning SDK and its tests. -->
+    <PackageReference Include="SQLite3MC.PCLRaw.bundle" Version="2.4.0" />
+    <PackageReference Include="sqlite-net-base" Version="1.9.172" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
@@ -37,6 +42,16 @@
     <Compile Include="..\..\samples\AgentUI.Sample\Chat\ChatScenarioAgent.cs" Link="SampleChat\ChatScenarioAgent.cs" />
     <Compile Include="..\..\samples\AgentUI.Sample\Chat\ChatLink.cs" Link="SampleChat\ChatLink.cs" />
     <None Include="..\..\samples\AgentUI.Sample\Resources\Raw\chat\*.json" Link="SampleChat\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The home planner's data (spec 020) has no MAUI views, so its storage, view model, floor plan and share format are tested here. -->
+    <Compile Include="..\..\samples\AgentUI.Sample\Planner\IPlannerRepository.cs" Link="SamplePlanner\IPlannerRepository.cs" />
+    <Compile Include="..\..\samples\AgentUI.Sample\Planner\SqlitePlannerRepository.cs" Link="SamplePlanner\SqlitePlannerRepository.cs" />
+    <Compile Include="..\..\samples\AgentUI.Sample\Planner\PlannerRoom.cs" Link="SamplePlanner\PlannerRoom.cs" />
+    <Compile Include="..\..\samples\AgentUI.Sample\Planner\PlannerTask.cs" Link="SamplePlanner\PlannerTask.cs" />
+    <Compile Include="..\..\samples\AgentUI.Sample\Planner\PlannerTaskItem.cs" Link="SamplePlanner\PlannerTaskItem.cs" />
+    <Compile Include="..\..\samples\AgentUI.Sample\Planner\PlannerViewModel.cs" Link="SamplePlanner\PlannerViewModel.cs" />
+    <Compile Include="..\..\samples\AgentUI.Sample\Planner\StarterHome.cs" Link="SamplePlanner\StarterHome.cs" />
+    <Compile Include="..\..\samples\AgentUI.Sample\Planner\FloorPlanSvg.cs" Link="SamplePlanner\FloorPlanSvg.cs" />
+    <Compile Include="..\..\samples\AgentUI.Sample\Planner\TaskShareCodec.cs" Link="SamplePlanner\TaskShareCodec.cs" />
     <!-- The calendar package needs a dispatcher when a calendar is created. -->
     <Compile Include="..\CodeSoupCafe.Maui.Tests\InlineDispatcher.cs" Link="InlineDispatcher.cs" />
   </ItemGroup>

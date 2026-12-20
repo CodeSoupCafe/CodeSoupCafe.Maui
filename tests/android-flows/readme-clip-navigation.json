@@ -1,9 +1,7 @@
 {
   "human": true,
   "steps": [
-    {"stop": null},
-    {"launch": null},
-    {"wait": {"text": "Zoom to fit", "timeout": 20}},
+    {"flow": "open-library"},
     {"tap": {"desc": "Navigation menu"}},
     {"wait": {"text": "NavigationMenuItem", "timeout": 10}},
     {"swipe": [1038, 1800, 1038, 400, 600]}, {"sleep": 1},

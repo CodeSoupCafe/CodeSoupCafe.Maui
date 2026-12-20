@@ -30,12 +30,15 @@ public partial class ActionMenuOverlay : Grid
   private readonly Command backCommand;
   // The scroll views and lists around the anchor; a scroll moves the open menu with the anchor.
   private readonly List<VisualElement> watchedScrollers = [];
+  // Android draws a view's shadow also at opacity 0, so the hidden menu has a shadow that draws nothing.
+  private readonly Shadow concealedShadow = new() { Opacity = 0 };
   private Action? bubbleTapped;
 
   public ActionMenuOverlay()
   {
     backCommand = new Command(ShowParentMenu);
     InitializeComponent();
+    ConcealMenu();
     Loaded += OnLoaded;
     Unloaded += OnUnloaded;
   }
@@ -192,7 +195,7 @@ public partial class ActionMenuOverlay : Grid
     placement = menuPlacement;
     positionInAnchor = pointInAnchor;
     isOpen = true;
-    menu.Opacity = 0;
+    ConcealMenu();
     menu.InputTransparent = false;
     menu.MaximumHeightRequest = double.PositiveInfinity;
     WatchRoot();
@@ -200,10 +203,23 @@ public partial class ActionMenuOverlay : Grid
     InvalidateMeasure();
   }
 
+  private void ConcealMenu()
+  {
+    menu.Opacity = 0;
+    menu.Shadow = concealedShadow;
+  }
+
+  // Without the local value, the shadow of the menu's style shows again.
+  private void RevealMenu()
+  {
+    menu.ClearValue(ShadowProperty);
+    menu.Opacity = 1;
+  }
+
   // Hidden and input-transparent, but still laid out, so the next open has real sizes at once.
   private void HideMenu()
   {
-    menu.Opacity = 0;
+    ConcealMenu();
     menu.InputTransparent = true;
     ShowBackdrop(false);
   }
@@ -289,7 +305,7 @@ public partial class ActionMenuOverlay : Grid
     // A translation moves the menu without another layout pass.
     menu.TranslationX = topLeft.X;
     menu.TranslationY = topLeft.Y;
-    menu.Opacity = 1;
+    RevealMenu();
   }
 
   // A long list stops at MaxVisibleRows and scrolls. A new cap takes one more layout pass; a menu taller than its cap waits hidden for it.
@@ -556,7 +572,7 @@ public partial class ActionMenuOverlay : Grid
   private void ShowLevel(IReadOnlyList<NavigationLink> items)
   {
     Items = items;
-    menu.Opacity = 0;
+    ConcealMenu();
     menu.MaximumHeightRequest = double.PositiveInfinity;
     InvalidateMeasure();
   }

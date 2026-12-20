@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<!-- The showcase sample (spec 014): every library control, every A2UI behavior, and A2UI over AG-UI. It uses project references, so it needs no NuGet publish. -->
+	<!-- The showcase sample (spec 014, 020): a home planner, every library control, every A2UI behavior, and A2UI over AG-UI. It uses project references, so it needs no NuGet publish. -->
 	<PropertyGroup>
 		<TargetFrameworks>net10.0-android</TargetFrameworks>
 		<TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
@@ -51,6 +51,9 @@
 		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
 		<PackageReference Include="CommunityToolkit.Maui" Version="16.0.0" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+		<PackageReference Include="ReactiveUI.SourceGenerators" Version="7.1.0" PrivateAssets="all" />
+		<PackageReference Include="SQLite3MC.PCLRaw.bundle" Version="2.4.0" />
+		<PackageReference Include="sqlite-net-base" Version="1.9.172" />
 	</ItemGroup>
 
 	<ItemGroup>

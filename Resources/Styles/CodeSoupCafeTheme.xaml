@@ -232,6 +232,12 @@
     <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CscCalendarDayTextLight}, Dark={StaticResource CscCalendarDayTextDark}}"/>
   </Style>
 
+  <!-- The weekday names above the days. The package draws them black in both themes when no style is set. -->
+  <Style x:Key="CscCalendarWeekdayStyle" TargetType="Label" BasedOn="{StaticResource CscCalendarTitleStyle}">
+    <Setter Property="HorizontalTextAlignment" Value="Center"/>
+    <Setter Property="VerticalTextAlignment" Value="Center"/>
+  </Style>
+
   <Style x:Key="CscCalendarArrowStyle" TargetType="controls:SvgButton" BasedOn="{StaticResource CscIconButtonStyle}">
     <Setter Property="TintColor" Value="{AppThemeBinding Light={StaticResource CscCalendarAccentLight}, Dark={StaticResource CscCalendarAccentDark}}"/>
     <Setter Property="VerticalOptions" Value="Center"/>
@@ -336,6 +342,8 @@
     <Setter Property="BackgroundColor" Value="Transparent"/>
     <Setter Property="DayViewTemplate" Value="{StaticResource CscCalendarDayTemplate}"/>
     <Setter Property="FooterSectionVisible" Value="False"/>
+    <Setter Property="DaysTitleLabelStyle" Value="{StaticResource CscCalendarWeekdayStyle}"/>
+    <Setter Property="WeekendTitleStyle" Value="{StaticResource CscCalendarWeekdayStyle}"/>
     <!-- With no footer, nothing brings back a grid hidden by a swipe up. -->
     <Setter Property="SwipeUpToHideEnabled" Value="False"/>
     <Setter Property="DeselectedDayTextColor" Value="{AppThemeBinding Light={StaticResource CscCalendarDayTextLight}, Dark={StaticResource CscCalendarDayTextDark}}"/>

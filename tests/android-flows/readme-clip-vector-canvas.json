@@ -1,9 +1,7 @@
 {
   "human": true,
   "steps": [
-    {"stop": null},
-    {"launch": null},
-    {"wait": {"text": "Zoom to fit", "timeout": 20}},
+    {"flow": "open-library"},
     {"sleep": 1.5},
     {"record": "vector-canvas.mp4"},
     {"sleep": 1.5},

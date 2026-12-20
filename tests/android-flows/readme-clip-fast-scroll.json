@@ -1,9 +1,7 @@
 {
   "human": true,
   "steps": [
-    {"stop": null},
-    {"launch": null},
-    {"wait": {"text": "Zoom to fit", "timeout": 20}},
+    {"flow": "open-library"},
     {"tap": {"desc": "More"}}, {"sleep": 1},
     {"tap": "Lists"},
     {"wait": {"text": "Scroll the list", "timeout": 10}},

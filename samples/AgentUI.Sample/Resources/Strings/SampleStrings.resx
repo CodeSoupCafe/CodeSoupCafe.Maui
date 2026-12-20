@@ -33,6 +33,12 @@
   <data name="AddPersonButton" xml:space="preserve">
     <value>Add a person</value>
   </data>
+  <data name="AdvanceButton" xml:space="preserve">
+    <value>Advance</value>
+  </data>
+  <data name="AgentAdvanceProgressButton" xml:space="preserve">
+    <value>Agent: advance progress</value>
+  </data>
   <data name="AgentDayViewButton" xml:space="preserve">
     <value>Agent: day view</value>
   </data>
@@ -41,6 +47,9 @@
   </data>
   <data name="AgentSelectBedroomButton" xml:space="preserve">
     <value>Agent: select the bedroom</value>
+  </data>
+  <data name="AgentToggleLoadingButton" xml:space="preserve">
+    <value>Agent: toggle loading</value>
   </data>
   <data name="AgentToolsDescription" xml:space="preserve">
     <value>These buttons send what an agent would send.</value>
@@ -144,8 +153,74 @@
   <data name="CatalogContextTitle" xml:space="preserve">
     <value>Catalog context</value>
   </data>
+  <data name="ChatBuildingText" xml:space="preserve">
+    <value>Building the card…</value>
+  </data>
+  <data name="ChatBuiltText" xml:space="preserve">
+    <value>Card ready</value>
+  </data>
+  <data name="ChatDeclinedFormat" xml:space="preserve">
+    <value>You declined {0}.</value>
+  </data>
+  <data name="ChatEditedEarlierText" xml:space="preserve">
+    <value>Updated a card in an earlier answer</value>
+  </data>
+  <data name="ChatEditFormat" xml:space="preserve">
+    <value>Changed {0} to {1}</value>
+  </data>
+  <data name="ChatFailedFormat" xml:space="preserve">
+    <value>{0} - failed: {1}</value>
+  </data>
+  <data name="ChatNextTurnButton" xml:space="preserve">
+    <value>Next turn</value>
+  </data>
+  <data name="ChatNoMoreTurns" xml:space="preserve">
+    <value>The script has no more turns. Tap Restart to play it again.</value>
+  </data>
+  <data name="ChatPageTitle" xml:space="preserve">
+    <value>Chat with A2UI</value>
+  </data>
+  <data name="ChatReloadedFormat" xml:space="preserve">
+    <value>Reloaded {0} surfaces from their snapshots. Earlier answers are read-only.</value>
+  </data>
+  <data name="ChatReloadHistoryButton" xml:space="preserve">
+    <value>Reload history</value>
+  </data>
+  <data name="ChatScenarioPickerTitle" xml:space="preserve">
+    <value>Scenario</value>
+  </data>
+  <data name="ChatSendButton" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="ChatStatusDoneFormat" xml:space="preserve">
+    <value>{0} - step {1} done</value>
+  </data>
+  <data name="ChatStatusReadyFormat" xml:space="preserve">
+    <value>{0} - ready</value>
+  </data>
+  <data name="ChatStepAnswerFormat" xml:space="preserve">
+    <value>Answered {0}</value>
+  </data>
+  <data name="ChatStepReloadedText" xml:space="preserve">
+    <value>History reloaded</value>
+  </data>
+  <data name="ChatStepTurnFormat" xml:space="preserve">
+    <value>Turn {0} of {1}</value>
+  </data>
+  <data name="ChipDescription" xml:space="preserve">
+    <value>One chip control for every look: filter chips (one on), option chips (many on), compact chips in a line, and chips with an icon. The owner sets IsSelected; a tap runs the command.</value>
+  </data>
+  <data name="ChipTitle" xml:space="preserve">
+    <value>ChipView</value>
+  </data>
   <data name="ChoseFormat" xml:space="preserve">
     <value>Chose {0}.</value>
+  </data>
+  <data name="ColumnsLabel" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="ColumnsValueFormat" xml:space="preserve">
+    <value>{0} columns</value>
   </data>
   <data name="CommitLineFormat" xml:space="preserve">
     <value>{0} = {1}  (from {2})</value>
@@ -155,6 +230,12 @@
   </data>
   <data name="CommitsHeader" xml:space="preserve">
     <value>Saved edits</value>
+  </data>
+  <data name="CommonControlsPageTitle" xml:space="preserve">
+    <value>Common controls</value>
+  </data>
+  <data name="CompactChipText" xml:space="preserve">
+    <value>Tomorrow</value>
   </data>
   <data name="ContentInPlaceToggle" xml:space="preserve">
     <value>Show content in place</value>
@@ -195,6 +276,9 @@
   <data name="DeclineText" xml:space="preserve">
     <value>Decline</value>
   </data>
+  <data name="DownloadLabel" xml:space="preserve">
+    <value>Download</value>
+  </data>
   <data name="DrawableToggle" xml:space="preserve">
     <value>Chart from an IDrawable</value>
   </data>
@@ -206,6 +290,9 @@
   </data>
   <data name="FillValidFormButton" xml:space="preserve">
     <value>Fill a valid form</value>
+  </data>
+  <data name="FilterChipNames" xml:space="preserve">
+    <value>All;Today;Week;Month</value>
   </data>
   <data name="FunctionsPageDescription" xml:space="preserve">
     <value>The format functions, pluralize, openUrl, and the checks: required, regex, length, numeric, email, and, or, not. A button with a failed check stays disabled.</value>
@@ -225,6 +312,9 @@
   </data>
   <data name="GridToggle" xml:space="preserve">
     <value>Grid</value>
+  </data>
+  <data name="IconChipText" xml:space="preserve">
+    <value>Starred</value>
   </data>
   <data name="IconsPageTitle" xml:space="preserve">
     <value>Icons and buttons</value>
@@ -292,6 +382,18 @@
   <data name="ListsPageTitle" xml:space="preserve">
     <value>Lists</value>
   </data>
+  <data name="LoadingBodyText" xml:space="preserve">
+    <value>Content under the overlay. Toggle loading to cover it.</value>
+  </data>
+  <data name="LoadingDescription" xml:space="preserve">
+    <value>Inline, it is a spinner with a message. With a body, it covers the body while loading. The spinner runs only while shown.</value>
+  </data>
+  <data name="LoadingMessage" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="LoadingTitle" xml:space="preserve">
+    <value>LoadingOverlay</value>
+  </data>
   <data name="MenuClosedFormat" xml:space="preserve">
     <value>The menu for {0} closed. {1}</value>
   </data>
@@ -358,6 +460,9 @@
   <data name="NoMessages" xml:space="preserve">
     <value>No messages yet.</value>
   </data>
+  <data name="NoneText" xml:space="preserve">
+    <value>none</value>
+  </data>
   <data name="NothingChosen" xml:space="preserve">
     <value>No row chosen yet.</value>
   </data>
@@ -388,8 +493,74 @@
   <data name="OpenShareButton" xml:space="preserve">
     <value>Open the share popup</value>
   </data>
+  <data name="OptionChipNames" xml:space="preserve">
+    <value>Work;Home;Errands;Health</value>
+  </data>
   <data name="PinText" xml:space="preserve">
     <value>Pin</value>
+  </data>
+  <data name="PlannerAddButton" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="PlannerCancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="PlannerDatesTitle" xml:space="preserve">
+    <value>Dates</value>
+  </data>
+  <data name="PlannerDoneDescription" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="PlannerDoneRow" xml:space="preserve">
+    <value>Mark as done</value>
+  </data>
+  <data name="PlannerFailedText" xml:space="preserve">
+    <value>The change was not saved. Try again.</value>
+  </data>
+  <data name="PlannerMenuDescription" xml:space="preserve">
+    <value>Task menu</value>
+  </data>
+  <data name="PlannerNewTaskPlaceholder" xml:space="preserve">
+    <value>New task</value>
+  </data>
+  <data name="PlannerPageTitle" xml:space="preserve">
+    <value>Home planner</value>
+  </data>
+  <data name="PlannerReopenRow" xml:space="preserve">
+    <value>Mark as open</value>
+  </data>
+  <data name="PlannerRoomPickerTitle" xml:space="preserve">
+    <value>Room</value>
+  </data>
+  <data name="PlannerRoomsTitle" xml:space="preserve">
+    <value>Rooms</value>
+  </data>
+  <data name="PlannerScanInstruction" xml:space="preserve">
+    <value>Point the camera at the QR code of a shared task.</value>
+  </data>
+  <data name="PlannerScanNotTask" xml:space="preserve">
+    <value>This QR code does not hold a task for a room in this home.</value>
+  </data>
+  <data name="PlannerScanQuestionFormat" xml:space="preserve">
+    <value>Add "{0}" to {1}?</value>
+  </data>
+  <data name="PlannerScanTitle" xml:space="preserve">
+    <value>Scan a task</value>
+  </data>
+  <data name="PlannerShareTextButton" xml:space="preserve">
+    <value>Share as text</value>
+  </data>
+  <data name="PlannerTasksTitle" xml:space="preserve">
+    <value>Tasks</value>
+  </data>
+  <data name="PlannerThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="PlannerThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="PlannerThemeSystem" xml:space="preserve">
+    <value>System</value>
   </data>
   <data name="PlayIntroButton" xml:space="preserve">
     <value>Play the intro again</value>
@@ -417,6 +588,12 @@
   </data>
   <data name="PreviousButton" xml:space="preserve">
     <value>Previous</value>
+  </data>
+  <data name="ProgressBarDescription" xml:space="preserve">
+    <value>A caption, a bar from 0 to 1, and the percent. Advance moves it a quarter.</value>
+  </data>
+  <data name="ProgressBarTitle" xml:space="preserve">
+    <value>ProgressBarView</value>
   </data>
   <data name="QrDefaultPayload" xml:space="preserve">
     <value>Hello from the showcase</value>
@@ -532,6 +709,9 @@
   <data name="SegmentView" xml:space="preserve">
     <value>View</value>
   </data>
+  <data name="SelectedChipsFormat" xml:space="preserve">
+    <value>Selected: {0}</value>
+  </data>
   <data name="SelectedDayFormat" xml:space="preserve">
     <value>Selected day: {0:D}</value>
   </data>
@@ -562,11 +742,29 @@
   <data name="SizeModePickerTitle" xml:space="preserve">
     <value>Size mode</value>
   </data>
+  <data name="SliderDescription" xml:space="preserve">
+    <value>A caption, a snap to steps, and a two-way value. The unit slider (0 to 1) needs no setup. The same view draws the basic A2UI Slider.</value>
+  </data>
+  <data name="SliderTitle" xml:space="preserve">
+    <value>SliderView</value>
+  </data>
+  <data name="SliderValueFormat" xml:space="preserve">
+    <value>Value {0:0.00}</value>
+  </data>
   <data name="StandaloneMinimapCaption" xml:space="preserve">
     <value>Right: a VectorMinimapView that shares the canvas viewport. Drag its frame to pan; tap it to center there.</value>
   </data>
   <data name="StartConversationButton" xml:space="preserve">
     <value>Start the run</value>
+  </data>
+  <data name="SteppedSliderLabel" xml:space="preserve">
+    <value>0 to 10 in 5 steps</value>
+  </data>
+  <data name="StepperDescription" xml:space="preserve">
+    <value>A caption, the value in its own format, and minus and plus buttons on one line.</value>
+  </data>
+  <data name="StepperTitle" xml:space="preserve">
+    <value>StepperView</value>
   </data>
   <data name="SurfaceDescription" xml:space="preserve">
     <value>The A2UI surface, drawn with native controls.</value>
@@ -613,6 +811,12 @@
   <data name="ToggleIconButtonTitle" xml:space="preserve">
     <value>ToggleIconButton</value>
   </data>
+  <data name="ToggleLoadingButton" xml:space="preserve">
+    <value>Toggle loading</value>
+  </data>
+  <data name="UnitSliderLabel" xml:space="preserve">
+    <value>Unit slider</value>
+  </data>
   <data name="ViewportFormat" xml:space="preserve">
     <value>Scale {0:0.00}, center {1:0}, {2:0}, rotation {3:0}°</value>
   </data>
@@ -624,146 +828,5 @@
   </data>
   <data name="ZoomToFitButton" xml:space="preserve">
     <value>Zoom to fit</value>
-  </data>
-  <data name="CommonControlsPageTitle" xml:space="preserve">
-    <value>Common controls</value>
-  </data>
-  <data name="ChipTitle" xml:space="preserve">
-    <value>ChipView</value>
-  </data>
-  <data name="ChipDescription" xml:space="preserve">
-    <value>One chip control for every look: filter chips (one on), option chips (many on), compact chips in a line, and chips with an icon. The owner sets IsSelected; a tap runs the command.</value>
-  </data>
-  <data name="FilterChipNames" xml:space="preserve">
-    <value>All;Today;Week;Month</value>
-  </data>
-  <data name="OptionChipNames" xml:space="preserve">
-    <value>Work;Home;Errands;Health</value>
-  </data>
-  <data name="SelectedChipsFormat" xml:space="preserve">
-    <value>Selected: {0}</value>
-  </data>
-  <data name="NoneText" xml:space="preserve">
-    <value>none</value>
-  </data>
-  <data name="CompactChipText" xml:space="preserve">
-    <value>Tomorrow</value>
-  </data>
-  <data name="IconChipText" xml:space="preserve">
-    <value>Starred</value>
-  </data>
-  <data name="SliderTitle" xml:space="preserve">
-    <value>SliderView</value>
-  </data>
-  <data name="SliderDescription" xml:space="preserve">
-    <value>A caption, a snap to steps, and a two-way value. The unit slider (0 to 1) needs no setup. The same view draws the basic A2UI Slider.</value>
-  </data>
-  <data name="SliderValueFormat" xml:space="preserve">
-    <value>Value {0:0.00}</value>
-  </data>
-  <data name="UnitSliderLabel" xml:space="preserve">
-    <value>Unit slider</value>
-  </data>
-  <data name="SteppedSliderLabel" xml:space="preserve">
-    <value>0 to 10 in 5 steps</value>
-  </data>
-  <data name="StepperTitle" xml:space="preserve">
-    <value>StepperView</value>
-  </data>
-  <data name="StepperDescription" xml:space="preserve">
-    <value>A caption, the value in its own format, and minus and plus buttons on one line.</value>
-  </data>
-  <data name="ColumnsLabel" xml:space="preserve">
-    <value>Columns</value>
-  </data>
-  <data name="ColumnsValueFormat" xml:space="preserve">
-    <value>{0} columns</value>
-  </data>
-  <data name="ProgressBarTitle" xml:space="preserve">
-    <value>ProgressBarView</value>
-  </data>
-  <data name="ProgressBarDescription" xml:space="preserve">
-    <value>A caption, a bar from 0 to 1, and the percent. Advance moves it a quarter.</value>
-  </data>
-  <data name="DownloadLabel" xml:space="preserve">
-    <value>Download</value>
-  </data>
-  <data name="AdvanceButton" xml:space="preserve">
-    <value>Advance</value>
-  </data>
-  <data name="LoadingTitle" xml:space="preserve">
-    <value>LoadingOverlay</value>
-  </data>
-  <data name="LoadingDescription" xml:space="preserve">
-    <value>Inline, it is a spinner with a message. With a body, it covers the body while loading. The spinner runs only while shown.</value>
-  </data>
-  <data name="LoadingMessage" xml:space="preserve">
-    <value>Loading…</value>
-  </data>
-  <data name="LoadingBodyText" xml:space="preserve">
-    <value>Content under the overlay. Toggle loading to cover it.</value>
-  </data>
-  <data name="ToggleLoadingButton" xml:space="preserve">
-    <value>Toggle loading</value>
-  </data>
-  <data name="AgentAdvanceProgressButton" xml:space="preserve">
-    <value>Agent: advance progress</value>
-  </data>
-  <data name="AgentToggleLoadingButton" xml:space="preserve">
-    <value>Agent: toggle loading</value>
-  </data>
-  <data name="ChatPageTitle" xml:space="preserve">
-    <value>Chat with A2UI</value>
-  </data>
-  <data name="ChatScenarioPickerTitle" xml:space="preserve">
-    <value>Scenario</value>
-  </data>
-  <data name="ChatNextTurnButton" xml:space="preserve">
-    <value>Next turn</value>
-  </data>
-  <data name="ChatReloadHistoryButton" xml:space="preserve">
-    <value>Reload history</value>
-  </data>
-  <data name="ChatSendButton" xml:space="preserve">
-    <value>Send</value>
-  </data>
-  <data name="ChatStatusReadyFormat" xml:space="preserve">
-    <value>{0} - ready</value>
-  </data>
-  <data name="ChatStatusDoneFormat" xml:space="preserve">
-    <value>{0} - step {1} done</value>
-  </data>
-  <data name="ChatStepTurnFormat" xml:space="preserve">
-    <value>Turn {0} of {1}</value>
-  </data>
-  <data name="ChatStepAnswerFormat" xml:space="preserve">
-    <value>Answered {0}</value>
-  </data>
-  <data name="ChatStepReloadedText" xml:space="preserve">
-    <value>History reloaded</value>
-  </data>
-  <data name="ChatNoMoreTurns" xml:space="preserve">
-    <value>The script has no more turns. Tap Restart to play it again.</value>
-  </data>
-  <data name="ChatEditFormat" xml:space="preserve">
-    <value>Changed {0} to {1}</value>
-  </data>
-  <data name="ChatDeclinedFormat" xml:space="preserve">
-    <value>You declined {0}.</value>
-  </data>
-  <data name="ChatReloadedFormat" xml:space="preserve">
-    <value>Reloaded {0} surfaces from their snapshots. Earlier answers are read-only.</value>
-  </data>
-  <data name="ChatBuildingText" xml:space="preserve">
-    <value>Building the card…</value>
-  </data>
-  <data name="ChatBuiltText" xml:space="preserve">
-    <value>Card ready</value>
-  </data>
-  <data name="ChatEditedEarlierText" xml:space="preserve">
-    <value>Updated a card in an earlier answer</value>
-  </data>
-  <data name="ChatFailedFormat" xml:space="preserve">
-    <value>{0} - failed: {1}</value>
   </data>
 </root>
